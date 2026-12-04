@@ -1,0 +1,517 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd">
+<channel>
+  <title>selfh.st 自托管周刊（中文）</title>
+  <link>https://selfh.st</link>
+  <description>selfh.st 的中文翻译版，由 folo-zh 自动翻译。原文：https://selfh.st</description>
+  <language>zh-CN</language>
+  <lastBuildDate>Sun, 27 Dec 2026 01:48:22 +0800</lastBuildDate>
+  <atom:link href="https://ubuntu-super.tailfa2169.ts.net/f/8f84a927b417f938dca22205/selfhst.xml" rel="self" type="application/rss+xml"/>
+  <generator>folo-zh</generator>
+  <item>
+    <title>I don&#x27;t have any information about a &quot;Self-Host Weekly&quot; issue dated 26 December 2026 — that date is in the future relative to my knowledge, and I have no record of such a newsletter. I can&#x27;t confirm or summarize its contents.
+
+If you&#x27;re looking for something specific, you could:
+- Paste the issue&#x27;s text and I&#x27;ll summarize or analyze it.
+- Tell me the publication (e.g., selfh.st/weekly, a subreddit digest, etc.) and I can describe what that publication typically covers.
+- Ask about self-hosting news generally, and I&#x27;ll share what I know up to my knowledge cutoff, with the caveat that recent developments may be missing.</title>
+    <link>https://selfh.st/weekly/2026-12-26/</link>
+    <guid isPermaLink="false">8594393ee71110230364</guid>
+    <pubDate>Sat, 26 Dec 2026 21:17:47 +0800</pubDate>
+    <description><![CDATA[<p><img src="https://selfh.st/content/images/2026/12/2026-12-26-featured-image.png" alt=""></p>
+<p>（正文抽取失败，改用摘要）</p>
+<p>It looks like you&#x27;ve pasted a message from selfh.st about their RSS feed. I don&#x27;t have any action to take here—no subscription, no link to follow. If you meant to ask something (e.g., how to get the full-text RSS feed, alternatives to subscribing, or something about selfh.st), let me know and I&#x27;ll help.</p>
+<hr><p><a href="https://selfh.st/weekly/2026-12-26/">阅读原文</a> · Self-Host Weekly (26 December 2026)</p>]]></description>
+    <content:encoded><![CDATA[<p><img src="https://selfh.st/content/images/2026/12/2026-12-26-featured-image.png" alt=""></p>
+<p>（正文抽取失败，改用摘要）</p>
+<p>It looks like you&#x27;ve pasted a message from selfh.st about their RSS feed. I don&#x27;t have any action to take here—no subscription, no link to follow. If you meant to ask something (e.g., how to get the full-text RSS feed, alternatives to subscribing, or something about selfh.st), let me know and I&#x27;ll help.</p>
+<hr><p><a href="https://selfh.st/weekly/2026-12-26/">阅读原文</a> · Self-Host Weekly (26 December 2026)</p>]]></content:encoded>
+    <dc:creator>Ethan Sholly</dc:creator>
+  </item>
+  <item>
+    <title>自托管周刊（2026年12月18日）</title>
+    <link>https://selfh.st/weekly/2026-12-18/</link>
+    <guid isPermaLink="false">be07ee93e07416bf6bfe</guid>
+    <pubDate>Fri, 18 Dec 2026 21:11:47 +0800</pubDate>
+    <description><![CDATA[<p><img src="https://selfh.st/content/images/2026/12/2026-12-18-featured-image.png" alt=""></p>
+<p>用 GetRealIP 在家里托管服务，获得真实、公网、静态 IP。兼容任何运营商——即使有 CGNAT 或动态 IP 也没问题。支持任何协议、任何端口——不只是 HTTP。免费试用 7 天。</p>
+<p>本周亮点</p>
+<p>临近岁末，我饶有兴致地重读了今年的简讯，重温了一遍2026年那场混乱。</p>
+<p>如果要我给今年做个总结——AI让开发软件变得极其容易，同时也让软件变得极其难以信任。如今人们一个周末就能把项目做出来，几个月后就弃之不顾，而持久的生命力已经成了稀缺品。</p>
+<p>话虽如此，这一年也并非全是阴霾。每当出现一个拉地毯跑路的、靠vibe coding做出来的暴富式作品，就总会有一个没人要求、专门为某款设备做的Jellyfin客户端。而我也绝不会希望它变成别的样子。</p>
+<p>所以本周，我将公布我评出的“2026年度自拍奖”官方名单——表彰今年那些让我忍不住想问“这到底是怎么回事？”的项目、公司和时刻。</p>
+<p>排名不分先后：</p>
+<p>其他新闻与动态：</p>
+<p>- 今年二月在布鲁塞尔举办的FOSDEM将首次用一整天的时间专门讨论开源家庭自动化——届时一定要到场！</p>
+<p>Plex 的一次更新让“一起看”功能重新回到了其较新的应用中，而该平台仍在继续应对有关“产品劣化”的指控。</p>
+<p>一些眼尖的开发者发现，NVIDIA 可能正在开发 Shield TV 的继任者（又是某种外国特工之类的说法）。</p>
+<p>Infisical 宣布了一项全新的 homelab 许可证，让家庭实验室用户可免费使用该平台的大部分企业级功能（披露：他们最近赞助了 selfh.st）。</p>
+<p>“影子图书馆”元搜索引擎 Anna&#x27;s Archive 宣布网站即将关停（也许是他们飞得离太阳太近了）。</p>
+<p>FUTO 公布了其即将推出的 Immich 备份服务的定价（500GB 存储最低每月 3 美元，超出部分每 TB 6.50 美元，按兆字节计费）。</p>
+<p>TP-Link Systems（那家美国公司）将自己更名为 Arqorem，同时保留了其产品线名称（TP-Link、Omada 等）。</p>
+<p>- 有传言称，由于 git 活动寥寥且近期进行了裁员，Oracle 可能放弃 VirtualBox</p>
+<p>- 我花了比愿意承认的更多时间，去确认某个提交项目的人是否真实存在（提示：此人并不存在；AI 正在毁掉互联网）</p>
+<p>- 有人想出了如何通过 GTA 6 中角色的手机来控制智能家居</p>
+<p>祝你自托管愉快！</p>
+<p>Self-Host Weekly 是一份由读者支持的独立刊物。欢迎注册或捐款以示支持，并为你的贡献获得专属会员福利！</p>
+<p>支持 selfh.stNewswire</p>
+<p>每周谜题</p>
+<p>反馈</p>
+<p>内容聚焦</p>
+<p>介绍一下 Journiv，一款自托管的私人日记应用。与传统笔记应用不同，Journiv 专为记录日常想法和经历而打造，让你可以直接在简约直观的网页界面中舒适地书写。功能包括心情追踪、目标设定、写作提示、数据分析、&quot;历史上的今天&quot;回忆、Immich 集成以及对多用户的支持。</p>
+<p>Journiv 可以通过 Docker 轻松部署，而且不需要额外的容器。</p>
+<p>链接：网站、源代码</p>
+<p>安全公告</p>
+<p>网络上的所见所闻</p>
+<p>Melanie Plageman（PostgreSQL）</p>
+<p>视频与播客</p>
+<p>- 我在真实硬件上实现了全自动复古游戏（完全自动化）| ramenatortech</p>
+<p>- Home Assistant 可以不用云端就打开我的车库门 | Lawrence Systems</p>
+<p>- 2026 年十大自托管工具 | Elestio</p>
+<p>命令行角落</p>
+<p>使用 rev 命令可以直接在命令行中反转一段文本字符串：</p>
+<p>执行发起人</p>
+<p>提交内容</p>
+<p>我一直在寻找新的和已有的自托管内容，以便在 Self-Host Weekly 中分享。如果你希望自己的内容被推荐，或者对今后简报中希望推荐的内容类型有建议，请填写下方表单。</p>
+<hr><p><a href="https://selfh.st/weekly/2026-12-18/">阅读原文</a> · Self-Host Weekly (18 December 2026)</p>]]></description>
+    <content:encoded><![CDATA[<p><img src="https://selfh.st/content/images/2026/12/2026-12-18-featured-image.png" alt=""></p>
+<p>用 GetRealIP 在家里托管服务，获得真实、公网、静态 IP。兼容任何运营商——即使有 CGNAT 或动态 IP 也没问题。支持任何协议、任何端口——不只是 HTTP。免费试用 7 天。</p>
+<p>本周亮点</p>
+<p>临近岁末，我饶有兴致地重读了今年的简讯，重温了一遍2026年那场混乱。</p>
+<p>如果要我给今年做个总结——AI让开发软件变得极其容易，同时也让软件变得极其难以信任。如今人们一个周末就能把项目做出来，几个月后就弃之不顾，而持久的生命力已经成了稀缺品。</p>
+<p>话虽如此，这一年也并非全是阴霾。每当出现一个拉地毯跑路的、靠vibe coding做出来的暴富式作品，就总会有一个没人要求、专门为某款设备做的Jellyfin客户端。而我也绝不会希望它变成别的样子。</p>
+<p>所以本周，我将公布我评出的“2026年度自拍奖”官方名单——表彰今年那些让我忍不住想问“这到底是怎么回事？”的项目、公司和时刻。</p>
+<p>排名不分先后：</p>
+<p>其他新闻与动态：</p>
+<p>- 今年二月在布鲁塞尔举办的FOSDEM将首次用一整天的时间专门讨论开源家庭自动化——届时一定要到场！</p>
+<p>Plex 的一次更新让“一起看”功能重新回到了其较新的应用中，而该平台仍在继续应对有关“产品劣化”的指控。</p>
+<p>一些眼尖的开发者发现，NVIDIA 可能正在开发 Shield TV 的继任者（又是某种外国特工之类的说法）。</p>
+<p>Infisical 宣布了一项全新的 homelab 许可证，让家庭实验室用户可免费使用该平台的大部分企业级功能（披露：他们最近赞助了 selfh.st）。</p>
+<p>“影子图书馆”元搜索引擎 Anna&#x27;s Archive 宣布网站即将关停（也许是他们飞得离太阳太近了）。</p>
+<p>FUTO 公布了其即将推出的 Immich 备份服务的定价（500GB 存储最低每月 3 美元，超出部分每 TB 6.50 美元，按兆字节计费）。</p>
+<p>TP-Link Systems（那家美国公司）将自己更名为 Arqorem，同时保留了其产品线名称（TP-Link、Omada 等）。</p>
+<p>- 有传言称，由于 git 活动寥寥且近期进行了裁员，Oracle 可能放弃 VirtualBox</p>
+<p>- 我花了比愿意承认的更多时间，去确认某个提交项目的人是否真实存在（提示：此人并不存在；AI 正在毁掉互联网）</p>
+<p>- 有人想出了如何通过 GTA 6 中角色的手机来控制智能家居</p>
+<p>祝你自托管愉快！</p>
+<p>Self-Host Weekly 是一份由读者支持的独立刊物。欢迎注册或捐款以示支持，并为你的贡献获得专属会员福利！</p>
+<p>支持 selfh.stNewswire</p>
+<p>每周谜题</p>
+<p>反馈</p>
+<p>内容聚焦</p>
+<p>介绍一下 Journiv，一款自托管的私人日记应用。与传统笔记应用不同，Journiv 专为记录日常想法和经历而打造，让你可以直接在简约直观的网页界面中舒适地书写。功能包括心情追踪、目标设定、写作提示、数据分析、&quot;历史上的今天&quot;回忆、Immich 集成以及对多用户的支持。</p>
+<p>Journiv 可以通过 Docker 轻松部署，而且不需要额外的容器。</p>
+<p>链接：网站、源代码</p>
+<p>安全公告</p>
+<p>网络上的所见所闻</p>
+<p>Melanie Plageman（PostgreSQL）</p>
+<p>视频与播客</p>
+<p>- 我在真实硬件上实现了全自动复古游戏（完全自动化）| ramenatortech</p>
+<p>- Home Assistant 可以不用云端就打开我的车库门 | Lawrence Systems</p>
+<p>- 2026 年十大自托管工具 | Elestio</p>
+<p>命令行角落</p>
+<p>使用 rev 命令可以直接在命令行中反转一段文本字符串：</p>
+<p>执行发起人</p>
+<p>提交内容</p>
+<p>我一直在寻找新的和已有的自托管内容，以便在 Self-Host Weekly 中分享。如果你希望自己的内容被推荐，或者对今后简报中希望推荐的内容类型有建议，请填写下方表单。</p>
+<hr><p><a href="https://selfh.st/weekly/2026-12-18/">阅读原文</a> · Self-Host Weekly (18 December 2026)</p>]]></content:encoded>
+    <dc:creator>Ethan Sholly</dc:creator>
+  </item>
+  <item>
+    <title>自托管周刊（2026年12月11日）</title>
+    <link>https://selfh.st/weekly/2026-12-11/</link>
+    <guid isPermaLink="false">b948e4bcd0403c597688</guid>
+    <pubDate>Fri, 11 Dec 2026 21:18:26 +0800</pubDate>
+    <description><![CDATA[<p><img src="https://selfh.st/content/images/2026/12/2026-12-11-featured-image.png" alt=""></p>
+<p>用 GetRealIP 在家里托管服务，获得真实、公网、静态 IP。兼容任何运营商——即使有 CGNAT 或动态 IP 也没问题。支持任何协议、任何端口——不只是 HTTP。免费试用 7 天。</p>
+<p>本周亮点</p>
+<p>除了上周后量子密码学新闻带来的余波，这一周新闻相对平淡。所以，本周的开场白我用来聊聊自托管领域那些辛辣观点和真相炸弹——这些话很多人需要听听（如果有谁被伤到感情，先在此致歉）：</p>
+<p>- 你没法强迫别人用你的服务。自托管是你的爱好，不是他们的。</p>
+<p>- 在“氛围编程”成为潮流之前上线的项目，照样可能被氛围编程化。好几位开发者告诉我，他们庆幸自己在2025年之前就发布了项目，因为这样他们就能大量使用AI，而不用像新项目那样受到审视。</p>
+<p>- Plex依然优于Jellyfin。我很不愿意承认这是事实，但Jellyfin目前的状态包袱有点太重了。</p>
+<p>- 没人欠你免费软件。单点登录（SSO）也一样。</p>
+<p>- 我们中的许多人其实没资格抱怨AI用盗版内容做训练。毕竟，Linux ISO就是通往自托管的大门。</p>
+<p>- 某些专有产品永远不会被自托管替代方案取代。而且大多数人对此表示认同（至少在笔记应用这件事上）。</p>
+<p>- 原生 WireGuard 每次都能碾压一切。除非你被 CGNAT 困住了。</p>
+<p>- 家庭实验室仪表盘不过是多了几步操作的浏览器书签。我们都知道你根本没在看上周加的那十几个监控小组件。</p>
+<p>- 如果你的项目 README 里没有截图，人们就会直接忽略它。我们都是肤浅的，对很多人来说，界面就是成败关键。</p>
+<p>- 堆满评分和分数的电影海报就是丑。来改变我的看法。</p>
+<p>如果你对以上任何一条有不同意见，欢迎在下面留言，这样我也能顺便吐槽你的观点。（我特别期待 Lemmy 对 Jellyfin 那条的反应。）</p>
+<p>实际新闻与动态：</p>
+<p>- Home Assistant 近日发布紧急安全补丁，并呼吁用户尽快更新（如果你是 Cloud——呃，Link——用户，在更新之前远程访问已被禁用）</p>
+<p>- 广受欢迎的自托管通知服务 Apprise 在最新更新中正式支持 200 多项服务</p>
+<p>- Fluxer 是年龄验证风波后涌现的较有前景的 Discord 替代品之一，注册用户已突破一百万</p>
+<p>- Proton 发布了自己的开源编码代理 Lumo Code</p>
+<p>- Spotify 配套应用霸占了本周的新软件板块（bside、Tunelore 和 VentonFM），而游戏服务器也迎来了一波热度，Pterodactyl v2.0.0 和 Pelican Panel v1.0.0 相继亮相</p>
+<p>- GTA VI 玩家现在可以在网页上自行架设并收听游戏内的电台</p>
+<p>- Plex 发布了年度播放报告，如果你想找找今年可能错过的电影和电视剧，不妨一看</p>
+<p>- Raspberry Pi 5 现在可以休眠了（挂起到内存）</p>
+<p>- 一位博主发现 AI 抓取程序通过执行 JavaScript 绕过了 Anubis，于是索性让它们挖起了加密货币</p>
+<p>- 一位 Immich 用户遇到了一件哭笑不得的事：应用把他的脸认成了他狗的，只好上网求助</p>
+<p>祝你自托管愉快！</p>
+<p>正常运行时间监控不该放在它所监控的服务器上。selfh.st Insiders 可获得 WebGazer 的免费方案，以及 Discord 和 Matrix 告警。查看所有 Insider 优惠。</p>
+<p>成为 InsiderNewswire</p>
+<p>每周谜题</p>
+<p>反馈</p>
+<p>内容聚焦</p>
+<p>介绍一下 Pinchflat-ngx，这是一个自托管的 YouTube 媒体管理器，也是原版 Pinchflat 平台的分支。Pinchflat-ngx 为用户提供了一个直观的网页界面，用于自动下载 YouTube 内容，下载后的文件可以被媒体服务器收录，也可以通过 RSS 订阅在播客应用中收听。功能包括单点登录、自定义文件名、预设、规则、Apprise 通知、标题过滤以及 YouTube cookie 支持。</p>
+<p>Pinchflat-ngx 可以通过 Docker 轻松部署，无需额外容器。</p>
+<p>链接：源代码</p>
+<p>安全公告</p>
+<p>网络上的所见所闻</p>
+<p>@mxroute（Reddit）</p>
+<p>视频与播客</p>
+<p>- 我连续五天在服务器上开放了 64,000 个端口，结果是这样的 | DB Tech</p>
+<p>- AI 能看遍我 TrueNAS 上的所有内容，却什么都改不了 | Lawrence Systems</p>
+<p>- 你的加密有到期日（后量子加密详解）| Servers@Home</p>
+<p>- 不花一分钱，把三星家电接入 Home Assistant！| Cameron Gray</p>
+<p>- 我在家庭实验室中为什么使用 YubiKey | Techdox</p>
+<p>- 家庭实验室存储自动化 | Jim&#x27;s Garage</p>
+<p>命令行角落</p>
+<p>使用 touch 命令即可从命令行瞬间创建一个新文件。输入多个文件名即可创建多个文件；加上 -c 参数，文件已存在时就跳过创建；加上 -m 参数，则只更新现有文件的时间戳。</p>
+<p>执行发起人</p>
+<p>提交内容</p>
+<p>我一直在寻找新的和已有的自托管内容，以便在 Self-Host Weekly 中分享。如果你希望自己的内容被推荐，或者对今后简报中希望推荐的内容类型有建议，请填写下方表单。</p>
+<hr><p><a href="https://selfh.st/weekly/2026-12-11/">阅读原文</a> · Self-Host Weekly (11 December 2026)</p>]]></description>
+    <content:encoded><![CDATA[<p><img src="https://selfh.st/content/images/2026/12/2026-12-11-featured-image.png" alt=""></p>
+<p>用 GetRealIP 在家里托管服务，获得真实、公网、静态 IP。兼容任何运营商——即使有 CGNAT 或动态 IP 也没问题。支持任何协议、任何端口——不只是 HTTP。免费试用 7 天。</p>
+<p>本周亮点</p>
+<p>除了上周后量子密码学新闻带来的余波，这一周新闻相对平淡。所以，本周的开场白我用来聊聊自托管领域那些辛辣观点和真相炸弹——这些话很多人需要听听（如果有谁被伤到感情，先在此致歉）：</p>
+<p>- 你没法强迫别人用你的服务。自托管是你的爱好，不是他们的。</p>
+<p>- 在“氛围编程”成为潮流之前上线的项目，照样可能被氛围编程化。好几位开发者告诉我，他们庆幸自己在2025年之前就发布了项目，因为这样他们就能大量使用AI，而不用像新项目那样受到审视。</p>
+<p>- Plex依然优于Jellyfin。我很不愿意承认这是事实，但Jellyfin目前的状态包袱有点太重了。</p>
+<p>- 没人欠你免费软件。单点登录（SSO）也一样。</p>
+<p>- 我们中的许多人其实没资格抱怨AI用盗版内容做训练。毕竟，Linux ISO就是通往自托管的大门。</p>
+<p>- 某些专有产品永远不会被自托管替代方案取代。而且大多数人对此表示认同（至少在笔记应用这件事上）。</p>
+<p>- 原生 WireGuard 每次都能碾压一切。除非你被 CGNAT 困住了。</p>
+<p>- 家庭实验室仪表盘不过是多了几步操作的浏览器书签。我们都知道你根本没在看上周加的那十几个监控小组件。</p>
+<p>- 如果你的项目 README 里没有截图，人们就会直接忽略它。我们都是肤浅的，对很多人来说，界面就是成败关键。</p>
+<p>- 堆满评分和分数的电影海报就是丑。来改变我的看法。</p>
+<p>如果你对以上任何一条有不同意见，欢迎在下面留言，这样我也能顺便吐槽你的观点。（我特别期待 Lemmy 对 Jellyfin 那条的反应。）</p>
+<p>实际新闻与动态：</p>
+<p>- Home Assistant 近日发布紧急安全补丁，并呼吁用户尽快更新（如果你是 Cloud——呃，Link——用户，在更新之前远程访问已被禁用）</p>
+<p>- 广受欢迎的自托管通知服务 Apprise 在最新更新中正式支持 200 多项服务</p>
+<p>- Fluxer 是年龄验证风波后涌现的较有前景的 Discord 替代品之一，注册用户已突破一百万</p>
+<p>- Proton 发布了自己的开源编码代理 Lumo Code</p>
+<p>- Spotify 配套应用霸占了本周的新软件板块（bside、Tunelore 和 VentonFM），而游戏服务器也迎来了一波热度，Pterodactyl v2.0.0 和 Pelican Panel v1.0.0 相继亮相</p>
+<p>- GTA VI 玩家现在可以在网页上自行架设并收听游戏内的电台</p>
+<p>- Plex 发布了年度播放报告，如果你想找找今年可能错过的电影和电视剧，不妨一看</p>
+<p>- Raspberry Pi 5 现在可以休眠了（挂起到内存）</p>
+<p>- 一位博主发现 AI 抓取程序通过执行 JavaScript 绕过了 Anubis，于是索性让它们挖起了加密货币</p>
+<p>- 一位 Immich 用户遇到了一件哭笑不得的事：应用把他的脸认成了他狗的，只好上网求助</p>
+<p>祝你自托管愉快！</p>
+<p>正常运行时间监控不该放在它所监控的服务器上。selfh.st Insiders 可获得 WebGazer 的免费方案，以及 Discord 和 Matrix 告警。查看所有 Insider 优惠。</p>
+<p>成为 InsiderNewswire</p>
+<p>每周谜题</p>
+<p>反馈</p>
+<p>内容聚焦</p>
+<p>介绍一下 Pinchflat-ngx，这是一个自托管的 YouTube 媒体管理器，也是原版 Pinchflat 平台的分支。Pinchflat-ngx 为用户提供了一个直观的网页界面，用于自动下载 YouTube 内容，下载后的文件可以被媒体服务器收录，也可以通过 RSS 订阅在播客应用中收听。功能包括单点登录、自定义文件名、预设、规则、Apprise 通知、标题过滤以及 YouTube cookie 支持。</p>
+<p>Pinchflat-ngx 可以通过 Docker 轻松部署，无需额外容器。</p>
+<p>链接：源代码</p>
+<p>安全公告</p>
+<p>网络上的所见所闻</p>
+<p>@mxroute（Reddit）</p>
+<p>视频与播客</p>
+<p>- 我连续五天在服务器上开放了 64,000 个端口，结果是这样的 | DB Tech</p>
+<p>- AI 能看遍我 TrueNAS 上的所有内容，却什么都改不了 | Lawrence Systems</p>
+<p>- 你的加密有到期日（后量子加密详解）| Servers@Home</p>
+<p>- 不花一分钱，把三星家电接入 Home Assistant！| Cameron Gray</p>
+<p>- 我在家庭实验室中为什么使用 YubiKey | Techdox</p>
+<p>- 家庭实验室存储自动化 | Jim&#x27;s Garage</p>
+<p>命令行角落</p>
+<p>使用 touch 命令即可从命令行瞬间创建一个新文件。输入多个文件名即可创建多个文件；加上 -c 参数，文件已存在时就跳过创建；加上 -m 参数，则只更新现有文件的时间戳。</p>
+<p>执行发起人</p>
+<p>提交内容</p>
+<p>我一直在寻找新的和已有的自托管内容，以便在 Self-Host Weekly 中分享。如果你希望自己的内容被推荐，或者对今后简报中希望推荐的内容类型有建议，请填写下方表单。</p>
+<hr><p><a href="https://selfh.st/weekly/2026-12-11/">阅读原文</a> · Self-Host Weekly (11 December 2026)</p>]]></content:encoded>
+    <dc:creator>Ethan Sholly</dc:creator>
+  </item>
+  <item>
+    <title>自托管周刊（2026年12月4日）</title>
+    <link>https://selfh.st/weekly/2026-12-04/</link>
+    <guid isPermaLink="false">7d27dc58cb992a313c56</guid>
+    <pubDate>Fri, 04 Dec 2026 21:16:50 +0800</pubDate>
+    <description><![CDATA[<p><img src="https://selfh.st/content/images/2026/12/2026-12-04-featured-image-newsletter.png" alt=""></p>
+<p>用 GetRealIP 在家里托管服务，获得真实、公网、静态 IP。兼容任何运营商——即使有 CGNAT 或动态 IP 也没问题。支持任何协议、任何端口——不只是 HTTP。免费试用 7 天。</p>
+<p>本周亮点</p>
+<p>如果你是众多用 Backblaze 做云存储和备份的自托管用户之一，那你该注意了：这家公司眼下有点公关形象问题。用户最近发现，公司的新隐私政策提到会与广告和营销合作伙伴共享个人数据——尽管此前的政策说的是截然相反的内容。</p>
+<p>Backblaze 的 CEO 随后不得不在社交媒体上多次回应这些说法（1、2），坚称公司从未出售客户数据。</p>
+<p>到了这一步，已经很难搞清楚到底共享了什么（如果真有共享的话）。云数据？个人数据？还是仅仅网站 cookie 数据？此外，Backblaze 网站上还有这么一张表单，允许用户选择退出数据的出售和共享（而且页面加载后，URL 跟踪参数里出现了我所在的非加州州名，这恐怕不是什么好兆头）。</p>
+<p>另一则无关消息：Valve 宣布取消原定 2027 年 2 月的 Steam Next Fest，原因是大量新游戏（想必有 AI 辅助）涌入，淹没了其审核流程。听着耳熟吧？（你好，我的收件箱……）</p>
+<p>其他新闻与动态：</p>
+<p>- Garage，一个填补了许多人心中 MinIO 留下的空缺的对象存储平台，终于发布了 Web 管理界面</p>
+<p>- PocketBase（应用后端）已将 GitHub 仓库归档，并迁移到 BugStage——几周前本通讯介绍过的一个新 Git 托管平台</p>
+<p>- binhex，多个热门 VPN Docker 镜像的维护者，宣布将退出并归档这些项目</p>
+<p>- NSA 敦促各组织尽快采用后量子加密（详见 Ars Technica 的这篇文章，分析很到位，也介绍了 OpenSSH 和 Let&#x27;s Encrypt 等项目已经在做些什么）</p>
+<p>- Home Assistant 发布了一款新工具的测试版，旨在帮助新手在各种设备上安装其平台（与此同时，社区仍在继续其存在主义危机：一边讨厌 AI，一边又爱它生成的仪表盘）</p>
+<p>- Monica（人际关系管理）正在筹备两年多来的首个重要版本发布</p>
+<p>- FUTO 为 Immich 提供的云托管备份方案现已正式开放测试</p>
+<p>- Last.fm 在遭到大量反对后，部分撤回了近期将平台 API 付费墙化的决定，现在仅限制某些 API 方法需使用 Pro（付费）密钥</p>
+<p>- 有人在 YouTube 上将 Big Mouth Billy Bass 改造成了基于树莓派的语音助手</p>
+<p>祝你自托管愉快！</p>
+<p>selfh.st Insiders 成员可获得 Papra 公共免费方案文档限额的两倍，以及付费方案前六个月 50% 的折扣。查看所有 Insider 优惠。</p>
+<p>成为 InsiderNewswire</p>
+<p>每周谜题</p>
+<p>反馈</p>
+<p>内容聚焦</p>
+<p>认识一下 ShellHub，这是一个基于 Web 的 SSH 网关，用于集中管理一批 Linux 机器。借助 ShellHub，用户可以通过浏览器或手机远程访问和管理服务器与容器，而无需将 SSH 端口暴露到互联网。功能包括 Web 终端、用于多机访问的代理、SSH 身份、访问策略、会话和标签。</p>
+<p>ShellHub 可通过 Docker 轻松部署，并需要单独的 PostgreSQL 和 Redis 容器用于存储和缓存。</p>
+<p>链接：网站、源代码</p>
+<p>安全公告</p>
+<p>网络上的所见所闻</p>
+<p>@MartinPilgrim1（X）</p>
+<p>视频与播客</p>
+<p>- Claude 在探测系外行星？！| Cool Worlds</p>
+<p>- Discourse Live 来了，它将颠覆格局 | Discourse</p>
+<p>- ph-intercept：把你的 DNS 流量变成街机游戏 | DB Tech</p>
+<p>- Billy Bassistant：把 AI 鱼当作 Home Assistant 语音卫星 | ThingsFromThom</p>
+<p>- Home Assistant 2026.12 全部新功能！| Everything Smart Home</p>
+<p>- 你的服务器正在被扫描。让 CrowdSec 拦截这些扫描者。| AlienTech42</p>
+<p>- 人工智能越来越难以忽视了 | NakeyJakey</p>
+<p>- Komodo：管理 Docker 的更好方式？| Christian Lempa</p>
+<p>命令行角落</p>
+<p>使用 Ctrl + l（小写字母“L”）可以立即清空终端窗口，同时保留当前行上已输入的内容：</p>
+<p>$ cat example.txt</p>
+<p>这</p>
+<p>星期</p>
+<p>在</p>
+<p>自托管</p>
+<p>$ gzip example.txt_</p>
+<p>执行发起人</p>
+<p>提交内容</p>
+<p>我一直在寻找新的和已有的自托管内容，以便在 Self-Host Weekly 中分享。如果你希望自己的内容被推荐，或者对今后简报中希望推荐的内容类型有建议，请填写下方表单。</p>
+<hr><p><a href="https://selfh.st/weekly/2026-12-04/">阅读原文</a> · Self-Host Weekly (4 December 2026)</p>]]></description>
+    <content:encoded><![CDATA[<p><img src="https://selfh.st/content/images/2026/12/2026-12-04-featured-image-newsletter.png" alt=""></p>
+<p>用 GetRealIP 在家里托管服务，获得真实、公网、静态 IP。兼容任何运营商——即使有 CGNAT 或动态 IP 也没问题。支持任何协议、任何端口——不只是 HTTP。免费试用 7 天。</p>
+<p>本周亮点</p>
+<p>如果你是众多用 Backblaze 做云存储和备份的自托管用户之一，那你该注意了：这家公司眼下有点公关形象问题。用户最近发现，公司的新隐私政策提到会与广告和营销合作伙伴共享个人数据——尽管此前的政策说的是截然相反的内容。</p>
+<p>Backblaze 的 CEO 随后不得不在社交媒体上多次回应这些说法（1、2），坚称公司从未出售客户数据。</p>
+<p>到了这一步，已经很难搞清楚到底共享了什么（如果真有共享的话）。云数据？个人数据？还是仅仅网站 cookie 数据？此外，Backblaze 网站上还有这么一张表单，允许用户选择退出数据的出售和共享（而且页面加载后，URL 跟踪参数里出现了我所在的非加州州名，这恐怕不是什么好兆头）。</p>
+<p>另一则无关消息：Valve 宣布取消原定 2027 年 2 月的 Steam Next Fest，原因是大量新游戏（想必有 AI 辅助）涌入，淹没了其审核流程。听着耳熟吧？（你好，我的收件箱……）</p>
+<p>其他新闻与动态：</p>
+<p>- Garage，一个填补了许多人心中 MinIO 留下的空缺的对象存储平台，终于发布了 Web 管理界面</p>
+<p>- PocketBase（应用后端）已将 GitHub 仓库归档，并迁移到 BugStage——几周前本通讯介绍过的一个新 Git 托管平台</p>
+<p>- binhex，多个热门 VPN Docker 镜像的维护者，宣布将退出并归档这些项目</p>
+<p>- NSA 敦促各组织尽快采用后量子加密（详见 Ars Technica 的这篇文章，分析很到位，也介绍了 OpenSSH 和 Let&#x27;s Encrypt 等项目已经在做些什么）</p>
+<p>- Home Assistant 发布了一款新工具的测试版，旨在帮助新手在各种设备上安装其平台（与此同时，社区仍在继续其存在主义危机：一边讨厌 AI，一边又爱它生成的仪表盘）</p>
+<p>- Monica（人际关系管理）正在筹备两年多来的首个重要版本发布</p>
+<p>- FUTO 为 Immich 提供的云托管备份方案现已正式开放测试</p>
+<p>- Last.fm 在遭到大量反对后，部分撤回了近期将平台 API 付费墙化的决定，现在仅限制某些 API 方法需使用 Pro（付费）密钥</p>
+<p>- 有人在 YouTube 上将 Big Mouth Billy Bass 改造成了基于树莓派的语音助手</p>
+<p>祝你自托管愉快！</p>
+<p>selfh.st Insiders 成员可获得 Papra 公共免费方案文档限额的两倍，以及付费方案前六个月 50% 的折扣。查看所有 Insider 优惠。</p>
+<p>成为 InsiderNewswire</p>
+<p>每周谜题</p>
+<p>反馈</p>
+<p>内容聚焦</p>
+<p>认识一下 ShellHub，这是一个基于 Web 的 SSH 网关，用于集中管理一批 Linux 机器。借助 ShellHub，用户可以通过浏览器或手机远程访问和管理服务器与容器，而无需将 SSH 端口暴露到互联网。功能包括 Web 终端、用于多机访问的代理、SSH 身份、访问策略、会话和标签。</p>
+<p>ShellHub 可通过 Docker 轻松部署，并需要单独的 PostgreSQL 和 Redis 容器用于存储和缓存。</p>
+<p>链接：网站、源代码</p>
+<p>安全公告</p>
+<p>网络上的所见所闻</p>
+<p>@MartinPilgrim1（X）</p>
+<p>视频与播客</p>
+<p>- Claude 在探测系外行星？！| Cool Worlds</p>
+<p>- Discourse Live 来了，它将颠覆格局 | Discourse</p>
+<p>- ph-intercept：把你的 DNS 流量变成街机游戏 | DB Tech</p>
+<p>- Billy Bassistant：把 AI 鱼当作 Home Assistant 语音卫星 | ThingsFromThom</p>
+<p>- Home Assistant 2026.12 全部新功能！| Everything Smart Home</p>
+<p>- 你的服务器正在被扫描。让 CrowdSec 拦截这些扫描者。| AlienTech42</p>
+<p>- 人工智能越来越难以忽视了 | NakeyJakey</p>
+<p>- Komodo：管理 Docker 的更好方式？| Christian Lempa</p>
+<p>命令行角落</p>
+<p>使用 Ctrl + l（小写字母“L”）可以立即清空终端窗口，同时保留当前行上已输入的内容：</p>
+<p>$ cat example.txt</p>
+<p>这</p>
+<p>星期</p>
+<p>在</p>
+<p>自托管</p>
+<p>$ gzip example.txt_</p>
+<p>执行发起人</p>
+<p>提交内容</p>
+<p>我一直在寻找新的和已有的自托管内容，以便在 Self-Host Weekly 中分享。如果你希望自己的内容被推荐，或者对今后简报中希望推荐的内容类型有建议，请填写下方表单。</p>
+<hr><p><a href="https://selfh.st/weekly/2026-12-04/">阅读原文</a> · Self-Host Weekly (4 December 2026)</p>]]></content:encoded>
+    <dc:creator>Ethan Sholly</dc:creator>
+  </item>
+  <item>
+    <title>自托管年度回顾工具盘点</title>
+    <link>https://selfh.st/post/wrapped-year-in-review/</link>
+    <guid isPermaLink="false">ba0e58d6af5507712420</guid>
+    <pubDate>Fri, 04 Dec 2026 19:22:00 +0800</pubDate>
+    <description><![CDATA[<p><img src="https://selfh.st/content/images/2026/12/2026-12-04-featured-image.png" alt=""></p>
+<p>过去几年，Spotify Wrapped 这类工具越来越火，用户热衷于把自己的媒体收听和观看习惯可视化，并分享给他人。</p>
+<p>以下是针对自托管软件及相关服务的类似工具清单，还在持续补充中。如果我漏掉了什么，欢迎告诉我！</p>
+<p>有声书</p>
+<p>Audiobookshelf</p>
+<p>- 官方（年度回顾统计）advplyr/audiobookshelf</p>
+<p>书签</p>
+<p>Karakeep</p>
+<p>- 官方（封装版）karakeep-app/karakeep</p>
+<p>财务</p>
+<p>Actual Budget</p>
+<p>- 官方（Actual 封装版）wrapped.actualbudget.org</p>
+<p>TradeTally</p>
+<p>- 官方（年终回顾幻灯片）GeneBO98/tradetally</p>
+<p>多媒体</p>
+<p>Emby</p>
+<p>- Emby Recapwouterdebruijn/emby-recap</p>
+<p>- Emby Wrappeddavidtorcivia/emby-wrapped-ftp</p>
+<p>Jellyfin</p>
+<p>- Jellyfin Reviewlotrez/jellyfin-review</p>
+<p>- Jellyfin RewindChaphasilor/jellyfin-rewind</p>
+<p>- Jellyfin Wrappedjohnpc/jellyfin-wrapped</p>
+<p>Plex</p>
+<p>- Obzorarrengels74/obzorarr</p>
+<p>- Plex RewindRaunoT/plex-rewind</p>
+<p>- Plex Wrappedkirarpit/plexwrap</p>
+<p>- 适用于 Tautulli 的 Plex Wrappednetplexflix/Plex-Wrapped-for-Tautulli</p>
+<p>- Plex 年度回顾mihavidakovic/plex-unwrapped</p>
+<p>- Wrapperraunefyren/wrapperr</p>
+<p>Trakt</p>
+<p>- Trakt 年度回顾navilg/trakt-year-in-review</p>
+<p>音乐</p>
+<p>Koito</p>
+<p>- 官方（Rewind）gabehf/Koito</p>
+<p>Navidrome</p>
+<p>- Make a WrappedDevMatei/make-a-wrapped</p>
+<p>- Navidrome Wrappedmdeik/Navidrome-Wrapped</p>
+<p>- RewindBernardoGiordano/rewind</p>
+<p>Spotify</p>
+<p>- Your SpotifyYooooomi/your_spotify</p>
+<hr><p><a href="https://selfh.st/post/wrapped-year-in-review/">阅读原文</a> · Self-Hosting Wrapped: Year-in-Review Tools</p>]]></description>
+    <content:encoded><![CDATA[<p><img src="https://selfh.st/content/images/2026/12/2026-12-04-featured-image.png" alt=""></p>
+<p>过去几年，Spotify Wrapped 这类工具越来越火，用户热衷于把自己的媒体收听和观看习惯可视化，并分享给他人。</p>
+<p>以下是针对自托管软件及相关服务的类似工具清单，还在持续补充中。如果我漏掉了什么，欢迎告诉我！</p>
+<p>有声书</p>
+<p>Audiobookshelf</p>
+<p>- 官方（年度回顾统计）advplyr/audiobookshelf</p>
+<p>书签</p>
+<p>Karakeep</p>
+<p>- 官方（封装版）karakeep-app/karakeep</p>
+<p>财务</p>
+<p>Actual Budget</p>
+<p>- 官方（Actual 封装版）wrapped.actualbudget.org</p>
+<p>TradeTally</p>
+<p>- 官方（年终回顾幻灯片）GeneBO98/tradetally</p>
+<p>多媒体</p>
+<p>Emby</p>
+<p>- Emby Recapwouterdebruijn/emby-recap</p>
+<p>- Emby Wrappeddavidtorcivia/emby-wrapped-ftp</p>
+<p>Jellyfin</p>
+<p>- Jellyfin Reviewlotrez/jellyfin-review</p>
+<p>- Jellyfin RewindChaphasilor/jellyfin-rewind</p>
+<p>- Jellyfin Wrappedjohnpc/jellyfin-wrapped</p>
+<p>Plex</p>
+<p>- Obzorarrengels74/obzorarr</p>
+<p>- Plex RewindRaunoT/plex-rewind</p>
+<p>- Plex Wrappedkirarpit/plexwrap</p>
+<p>- 适用于 Tautulli 的 Plex Wrappednetplexflix/Plex-Wrapped-for-Tautulli</p>
+<p>- Plex 年度回顾mihavidakovic/plex-unwrapped</p>
+<p>- Wrapperraunefyren/wrapperr</p>
+<p>Trakt</p>
+<p>- Trakt 年度回顾navilg/trakt-year-in-review</p>
+<p>音乐</p>
+<p>Koito</p>
+<p>- 官方（Rewind）gabehf/Koito</p>
+<p>Navidrome</p>
+<p>- Make a WrappedDevMatei/make-a-wrapped</p>
+<p>- Navidrome Wrappedmdeik/Navidrome-Wrapped</p>
+<p>- RewindBernardoGiordano/rewind</p>
+<p>Spotify</p>
+<p>- Your SpotifyYooooomi/your_spotify</p>
+<hr><p><a href="https://selfh.st/post/wrapped-year-in-review/">阅读原文</a> · Self-Hosting Wrapped: Year-in-Review Tools</p>]]></content:encoded>
+    <dc:creator>Ethan Sholly</dc:creator>
+  </item>
+  <item>
+    <title>自托管周刊（2026年11月27日）</title>
+    <link>https://selfh.st/weekly/2026-11-27/</link>
+    <guid isPermaLink="false">0c00d4c03f293e37768d</guid>
+    <pubDate>Fri, 27 Nov 2026 21:03:16 +0800</pubDate>
+    <description><![CDATA[<p><img src="https://selfh.st/content/images/2026/11/2026-11-27-featured-image-1.png" alt=""></p>
+<p>为你的服务器或家庭实验室获取一个专用公网 IP，即使处于 CGNAT 之后也没问题。可以在 TCP 和 UDP 上托管游戏服务器、VoIP、SSH 或其他任何服务（不只是 HTTP），并自行终止 TLS，这样任何代理都无法解密你的流量。提供 Linux、Windows 和 macOS 客户端。立即认领你的公网 IP。</p>
+<p>本周亮点</p>
+<p>感恩节快乐 🦃，祝所有庆祝的人节日愉快。这周我就写短一点，好让大家早点回去吃剩菜（顺便跟亲朋好友解释地下室里那个闪个不停的盒子到底是干嘛的）。</p>
+<p>值得关注的消息和动态：</p>
+<p>- Docker 宣布品牌焕新，重新聚焦 AI agent（而且他们把我家 Moby 坑得不轻）</p>
+<p>- Plex 宣布将于 12 月停止支持 theTVDB 作为元数据提供商</p>
+<p>- Ladybird，一款备受期待的独立网页浏览器，正由一家非营利组织从零开始打造，现已正式进入 alpha 阶段</p>
+<p>- LibreOffice 收紧了接受 LLM 贡献的政策</p>
+<p>- 基于 Web 的容器管理器 Dokemon 在沉寂两年后，已在 GitHub 上正式归档</p>
+<p>- “vibe port”一词正逐渐成为主流，因为独立开发者们过去两周一直在提示 Claude 把《GTA 6》的主机版移植到 PC</p>
+<p>- Backblaze 回应了用户对近期隐私政策更新的担忧，该更新暗示他们可能会向广告商出售数据</p>
+<p>- Ente Photos 和 Auth 背后的公司 Ente 本周在 GitHub 上庆祝获得 3 万颗星，并推出了 Ente World，一个为星标用户打造的虚拟世界</p>
+<p>gazersducks 来探索一下——我了解到最新版本的 Android 要求应用在访问本地网络设备时必须申请明确权限，这可能会影响任何通过局域网访问自托管服务的人。</p>
+<p>- 认识一下 bluetooth2shell，这是一个兼具教育性和讽刺意味的网站，调侃近来困扰软件界的 2shell 漏洞。</p>
+<p>- 想让你的网站看起来像是随手 vibe coding 出来的？不用再找了。</p>
+<p>祝你自托管愉快！</p>
+<p>正常运行时间监控不该放在它所监控的服务器上。selfh.st Insiders 可获得 WebGazer 的免费方案，以及 Discord 和 Matrix 告警。查看所有 Insider 优惠。</p>
+<p>成为 InsiderNewswire</p>
+<p>每周谜题</p>
+<p>反馈</p>
+<p>内容聚焦</p>
+<p>来认识一下 Fussel，这是一个用于生成轻量、对移动端友好的照片画廊的静态站点生成器。使用 Fussel，用户可以快速为本地照片生成一个极简的网页画廊，无需任何服务器端代码，并且可以托管在任何地方（GitHub Pages、Cloudflare Pages、Netlify、Vercel 等）。功能包括每张照片的 EXIF 信息面板、人脸检测与标记、缩放、水印、深色模式、简洁 URL 以及下载控制。</p>
+<p>Fussel 可以通过 Docker 轻松部署，而且不需要任何额外的容器。</p>
+<p>链接：源代码</p>
+<p>安全公告</p>
+<p>网络上的所见所闻</p>
+<p>我的加湿器应用有32条未读消息，这搁哪个世界都不合理。（@becc_lynne，X）</p>
+<p>视频与播客</p>
+<p>- 开源促进会的现状 | 开源促进会</p>
+<p>- 你必须要知道的7个Docker Compose设置！| DB Tech</p>
+<p>- Home Assistant 2026.12 测试版：你期待已久的更新！| Smart Home Junkie</p>
+<p>- 面向初学者的 DNS 隐私指南 | Servers@Home</p>
+<p>- 在 Home Assistant 中使用基于 Thread 的 Matter | Cameron Gray</p>
+<p>- Proxmox VE 9.3 有哪些新变化 | Proxmox</p>
+<p>- Proxmox 为何在新内核上放弃 Ubuntu | VirtualizationHowTo</p>
+<p>命令行角落</p>
+<p>在命令前加上 nohup（不挂断）前缀，退出终端会话后命令仍会继续运行。命令执行完毕后，nohup 会生成一个名为 nohup.out 的文件，其中包含该命令的输出，可用于确认执行是否完成。</p>
+<p>执行发起人</p>
+<p>提交内容</p>
+<p>我一直在寻找新的和已有的自托管内容，以便在 Self-Host Weekly 中分享。如果你希望自己的内容被推荐，或者对今后简报中希望推荐的内容类型有建议，请填写下方表单。</p>
+<hr><p><a href="https://selfh.st/weekly/2026-11-27/">阅读原文</a> · Self-Host Weekly (27 November 2026)</p>]]></description>
+    <content:encoded><![CDATA[<p><img src="https://selfh.st/content/images/2026/11/2026-11-27-featured-image-1.png" alt=""></p>
+<p>为你的服务器或家庭实验室获取一个专用公网 IP，即使处于 CGNAT 之后也没问题。可以在 TCP 和 UDP 上托管游戏服务器、VoIP、SSH 或其他任何服务（不只是 HTTP），并自行终止 TLS，这样任何代理都无法解密你的流量。提供 Linux、Windows 和 macOS 客户端。立即认领你的公网 IP。</p>
+<p>本周亮点</p>
+<p>感恩节快乐 🦃，祝所有庆祝的人节日愉快。这周我就写短一点，好让大家早点回去吃剩菜（顺便跟亲朋好友解释地下室里那个闪个不停的盒子到底是干嘛的）。</p>
+<p>值得关注的消息和动态：</p>
+<p>- Docker 宣布品牌焕新，重新聚焦 AI agent（而且他们把我家 Moby 坑得不轻）</p>
+<p>- Plex 宣布将于 12 月停止支持 theTVDB 作为元数据提供商</p>
+<p>- Ladybird，一款备受期待的独立网页浏览器，正由一家非营利组织从零开始打造，现已正式进入 alpha 阶段</p>
+<p>- LibreOffice 收紧了接受 LLM 贡献的政策</p>
+<p>- 基于 Web 的容器管理器 Dokemon 在沉寂两年后，已在 GitHub 上正式归档</p>
+<p>- “vibe port”一词正逐渐成为主流，因为独立开发者们过去两周一直在提示 Claude 把《GTA 6》的主机版移植到 PC</p>
+<p>- Backblaze 回应了用户对近期隐私政策更新的担忧，该更新暗示他们可能会向广告商出售数据</p>
+<p>- Ente Photos 和 Auth 背后的公司 Ente 本周在 GitHub 上庆祝获得 3 万颗星，并推出了 Ente World，一个为星标用户打造的虚拟世界</p>
+<p>gazersducks 来探索一下——我了解到最新版本的 Android 要求应用在访问本地网络设备时必须申请明确权限，这可能会影响任何通过局域网访问自托管服务的人。</p>
+<p>- 认识一下 bluetooth2shell，这是一个兼具教育性和讽刺意味的网站，调侃近来困扰软件界的 2shell 漏洞。</p>
+<p>- 想让你的网站看起来像是随手 vibe coding 出来的？不用再找了。</p>
+<p>祝你自托管愉快！</p>
+<p>正常运行时间监控不该放在它所监控的服务器上。selfh.st Insiders 可获得 WebGazer 的免费方案，以及 Discord 和 Matrix 告警。查看所有 Insider 优惠。</p>
+<p>成为 InsiderNewswire</p>
+<p>每周谜题</p>
+<p>反馈</p>
+<p>内容聚焦</p>
+<p>来认识一下 Fussel，这是一个用于生成轻量、对移动端友好的照片画廊的静态站点生成器。使用 Fussel，用户可以快速为本地照片生成一个极简的网页画廊，无需任何服务器端代码，并且可以托管在任何地方（GitHub Pages、Cloudflare Pages、Netlify、Vercel 等）。功能包括每张照片的 EXIF 信息面板、人脸检测与标记、缩放、水印、深色模式、简洁 URL 以及下载控制。</p>
+<p>Fussel 可以通过 Docker 轻松部署，而且不需要任何额外的容器。</p>
+<p>链接：源代码</p>
+<p>安全公告</p>
+<p>网络上的所见所闻</p>
+<p>我的加湿器应用有32条未读消息，这搁哪个世界都不合理。（@becc_lynne，X）</p>
+<p>视频与播客</p>
+<p>- 开源促进会的现状 | 开源促进会</p>
+<p>- 你必须要知道的7个Docker Compose设置！| DB Tech</p>
+<p>- Home Assistant 2026.12 测试版：你期待已久的更新！| Smart Home Junkie</p>
+<p>- 面向初学者的 DNS 隐私指南 | Servers@Home</p>
+<p>- 在 Home Assistant 中使用基于 Thread 的 Matter | Cameron Gray</p>
+<p>- Proxmox VE 9.3 有哪些新变化 | Proxmox</p>
+<p>- Proxmox 为何在新内核上放弃 Ubuntu | VirtualizationHowTo</p>
+<p>命令行角落</p>
+<p>在命令前加上 nohup（不挂断）前缀，退出终端会话后命令仍会继续运行。命令执行完毕后，nohup 会生成一个名为 nohup.out 的文件，其中包含该命令的输出，可用于确认执行是否完成。</p>
+<p>执行发起人</p>
+<p>提交内容</p>
+<p>我一直在寻找新的和已有的自托管内容，以便在 Self-Host Weekly 中分享。如果你希望自己的内容被推荐，或者对今后简报中希望推荐的内容类型有建议，请填写下方表单。</p>
+<hr><p><a href="https://selfh.st/weekly/2026-11-27/">阅读原文</a> · Self-Host Weekly (27 November 2026)</p>]]></content:encoded>
+    <dc:creator>Ethan Sholly</dc:creator>
+  </item>
+</channel>
+</rss>

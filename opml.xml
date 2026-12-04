@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<opml version="2.0">
+  <head>
+    <title>中文信息流订阅</title>
+    <dateCreated>Sun, 27 Dec 2026 01:48:23 +0800</dateCreated>
+  </head>
+  <body>
+    <outline type="rss" text="OpenAI 动态" title="OpenAI 动态" xmlUrl="https://ubuntu-super.tailfa2169.ts.net/f/8f84a927b417f938dca22205/openai-news.xml" htmlUrl="https://openai.com/news"/>
+    <outline type="rss" text="GitHub 官方博客" title="GitHub 官方博客" xmlUrl="https://ubuntu-super.tailfa2169.ts.net/f/8f84a927b417f938dca22205/github-blog.xml" htmlUrl="https://github.blog"/>
+    <outline type="rss" text="GitHub 趋势榜" title="GitHub 趋势榜" xmlUrl="https://ubuntu-super.tailfa2169.ts.net/f/8f84a927b417f938dca22205/github-trending.xml" htmlUrl="https://github.com/trending"/>
+    <outline type="rss" text="selfh.st 自托管周刊" title="selfh.st 自托管周刊" xmlUrl="https://ubuntu-super.tailfa2169.ts.net/f/8f84a927b417f938dca22205/selfhst.xml" htmlUrl="https://selfh.st"/>
+    <outline type="rss" text="MacRumors 苹果圈" title="MacRumors 苹果圈" xmlUrl="https://ubuntu-super.tailfa2169.ts.net/f/8f84a927b417f938dca22205/macrumors.xml" htmlUrl="https://www.macrumors.com"/>
+    <outline type="rss" text="The Verge 科技" title="The Verge 科技" xmlUrl="https://ubuntu-super.tailfa2169.ts.net/f/8f84a927b417f938dca22205/the-verge.xml" htmlUrl="https://www.theverge.com"/>
+    <outline type="rss" text="Vox 解释" title="Vox 解释" xmlUrl="https://ubuntu-super.tailfa2169.ts.net/f/8f84a927b417f938dca22205/vox.xml" htmlUrl="https://www.vox.com"/>
+    <outline type="rss" text="Huberman Lab 播客" title="Huberman Lab 播客" xmlUrl="https://ubuntu-super.tailfa2169.ts.net/f/8f84a927b417f938dca22205/huberman-lab.xml" htmlUrl="https://www.hubermanlab.com"/>
+    <outline type="rss" text="TED Talks 每日演讲" title="TED Talks 每日演讲" xmlUrl="https://ubuntu-super.tailfa2169.ts.net/f/8f84a927b417f938dca22205/ted-talks-daily.xml" htmlUrl="https://www.ted.com/podcasts/ted-talks-daily"/>
+    <outline type="rss" text="The Daily 播客" title="The Daily 播客" xmlUrl="https://ubuntu-super.tailfa2169.ts.net/f/8f84a927b417f938dca22205/the-daily.xml" htmlUrl="https://www.nytimes.com/column/the-daily"/>
+  </body>
+</opml>

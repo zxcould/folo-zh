@@ -1,0 +1,2394 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd">
+<channel>
+  <title>GitHub 官方博客（中文）</title>
+  <link>https://github.blog</link>
+  <description>The GitHub Blog 的中文翻译版，由 folo-zh 自动翻译。原文：https://github.blog</description>
+  <language>zh-CN</language>
+  <lastBuildDate>Sun, 27 Dec 2026 01:48:22 +0800</lastBuildDate>
+  <atom:link href="https://ubuntu-super.tailfa2169.ts.net/f/8f84a927b417f938dca22205/github-blog.xml" rel="self" type="application/rss+xml"/>
+  <generator>folo-zh</generator>
+  <item>
+    <title>如果你的数据分析代理能在请求间隙中学习会怎样</title>
+    <link>https://blog.github.com/ai-and-ml/github-copilot/qubot-season-two-how-githubs-in-house-analytics-agent-learned-to-dream/</link>
+    <guid isPermaLink="false">0c7bb3b6f1ed59a771da</guid>
+    <pubDate>Wed, 23 Dec 2026 00:00:00 +0800</pubDate>
+    <description><![CDATA[<p><img src="https://blog.github.com/media/blog/qubot-season-two-how-githubs-in-house-analytics-agent-learned-to-dream/nightly-query-library-pipeline.png" alt=""></p>
+<p>如果你的数据分析智能体能在请求之间学习会怎样？</p>
+<p>这是迈向自我改进型分析智能体的第一步。</p>
+<p>今年早些时候，我们构建了一个由 Copilot 驱动的分析智能体，用于检索数据，让各团队能够轻松地自助获取数据和洞察。</p>
+<p>我们把这个智能体称为 Qubot。在实验中，一个精心整理的上下文层帮助它更准确、也更快地回答关于 GitHub 数据仓库的问题，速度提升至原来的三倍。我们在关于 Qubot 的第一篇博文中对此做了深入介绍。</p>
+<p>但一些最有用的上下文并不在目录中，而是存在于 Hubbers 每天编写的查询里，以及 Qubot 自己的会话日志中——那里反复出现相同的错误和重试。</p>
+<p>如果每次提问都要搜索数月的历史记录，会耗费过多的时间和成本。因此，我们构建了两个自动学习循环，让它们在请求之间运行。</p>
+<p>这是我们迈向自我改进智能体的第一步。下面介绍我们如何构建这两个学习循环、如何决定哪些经验值得保留，以及 Qubot 在回答难题方面的进步有多大。</p>
+<p>我们为什么要构建两个学习循环</p>
+<p>这些自动化流程与 Qubot 由用户驱动的任务分开运行，因此它们能够检索比 Qubot 在响应用户请求时所能搜索到的更多的历史记录。</p>
+<p>两个学习循环都会生成上下文产物，但每个产物都必须遵循三项核心原则：</p>
+<p>- 可操作：应当切实改进 Qubot 今后的行为或能力。</p>
+<p>- 可泛化：应当提炼出可复用的知识，适用于某一类未来任务，而不只是某个具体例子。</p>
+<p>- 不显而易见：它应当提供 Qubot 已掌握的知识之外真正新增的信息。</p>
+<p>如果某个工件不符合这些原则，它很可能只是噪音，应当被舍弃，因为它会浪费 token、与更有用的知识竞争，甚至可能把智能体引入歧途。这里的目标是提炼出能让 Qubot 在解决未来任务时表现更好的经验教训，而不是尽可能多地堆积上下文。</p>
+<p>在 Qubot 上，我们通过两套不同的调度和输出方式践行了这一理念。每晚运行一次的自动化任务会基于 Hubbers 已经写过的查询构建一个可搜索的查询库。每周运行一次的自动化任务会审查 Qubot 的会话日志，并通过 pull request 提出有针对性的修复建议。每个学习循环都会尽可能频繁地运行，但前提是已经积累了足够的证据、能让其输出真正有意义。</p>
+<p>利用每晚运行的自动化任务从查询历史中学习</p>
+<p>我们的查询日志里充斥着仪表盘刷新、健康检查，以及一遍又一遍、只是换个日期重跑的查询。要构建一个 Qubot 可以从中学习的查询库，我们需要找出那些体现了解答真实问题的可复用方式的查询。我们的每晚任务分四个阶段完成这项工作。</p>
+<p>观察广泛的工作范围：从两个查询引擎中拉取一段滚动回溯窗口内的原始查询历史。</p>
+<p>筛选查询：原始查询日志可能充斥着噪声。要把这些噪声转化为值得学习的查询库，需要经过三个阶段。</p>
+<p>- 形态筛选。我们选择成功执行、由人工发起的即席查询，且具有有意义的分析结构，比如连接、分组、CTE 或窗口函数，并过滤掉 Airflow 这类编排工具生成的查询。</p>
+<p>- 指纹识别。我们对每条查询文本进行归一化，使同一条查询即使日期、限制条件、字面量、注释或格式不同，也会归并为同一个指纹，然后每个指纹只保留一个代表。这样可以避免重复模式淹没查询库。</p>
+<p>- 质量评分。我们依据多用户、多天的采用情况、时间衰减、分析丰富度和成本惩罚对候选查询进行排序。然后按用户和 schema 做多样性上限控制，避免某个高级用户或某个业务领域占据主导。关键假设是：被多人在多天里运行过的查询，很可能蕴含了一种重要的查询模式。</p>
+<p>一个智能体查看每条查询，并生成描述，说明它回答了什么业务问题，或提供了哪些洞察。这样每条查询都可以按意图检索，而不是按 SQL 或 KQL 查询文本检索。我们按引擎、指纹、提示词版本和模型存储这些描述，因此不必每晚都重复花费 token 来描述同一查询。</p>
+<p>每条经过丰富处理的查询随后会被写入一张按天分区的表，Qubot 在请求时可以检索这张表。</p>
+<p>这有效吗？</p>
+<p>我们用离线评估框架对查询历史自动化功能进行了评估，Qubot 的每次改动都会经过这个框架。我们针对禁用该功能的基线版本，运行了一套包含简单、中等和困难问题的测试集。</p>
+<p>启用这个库后，困难问题的准确率提升了约 20 个百分点，响应时间没有明显增加。</p>
+<p>当 Qubot 找到一条能回答类似问题的历史查询时，这个示例会告诉它该用哪些表、如何连接这些表，以及如何聚合结果。在某些情况下，Qubot 只需做少量改动就能改写这条查询。</p>
+<p>通过每周自动化从反复出现的失败中学习</p>
+<p>第二个自动化会分析 Qubot 过去的会话日志，寻找改进方法。</p>
+<p>回顾一下 Qubot 的工作方式：当有人通过 Qubot 聊天界面提出问题，Qubot GitHub 仓库中就会触发一个 Copilot Cloud Agent 会话。每次对话都会留下一份完整的会话日志，记录了 Qubot 的推理过程、工具调用、失败的查询、重试以及用户的纠正。</p>
+<p>我们从未利用过这些日志，尽管我们怀疑它们蕴含着关于 Qubot 弱点最丰富的信号，但我们没有便捷的方式来依据它们采取行动。人工阅读一周的会话日志相当于一份全职工作，而任何单份日志的收益都几乎为零。价值只有在汇总时才会显现，这使得这项工作特别适合自动化。</p>
+<p>在这个学习闭环中，我们安排了针对特定仓库的 Copilot 自动化任务，用于分析 Qubot 过去的 agent 会话，找出对其技能、agent 指令和数据目录的改进点。它会寻找反复出现的失败模式，比如同一个错误、用户纠正、缺失的指令或数据目录缺口。一旦发现某种模式，它会对照仓库的当前状态进行核实，并创建一个 pull request。该任务每周运行一次，自上线以来我们一直在持续合并改进。</p>
+<p>这里有两个例子：</p>
+<p>-</p>
+<p>数据目录修复：在某一周的自动化任务中，Qubot 反复尝试使用数据目录中提到的一个表路径，但每次都失败。每次会话最终都成功了，所以用户从未察觉到这个问题。该 agent 能够将问题归因于未被注意到的过时文档，并创建了一个 pull request 来更正数据目录条目。</p>
+<p>-</p>
+<p>技能修复：另一周，自动化任务发现 Qubot 的 KQL 指南假设各数据库的列类型是一致的。当类型不一致时，Qubot 的首次查询就会失败，不得不重试。自动化任务创建了一个 pull request 来更新该指南，让 Qubot 第一次尝试时就能考虑到这些差异。</p>
+<p>Qubot 在这两种情况下都恢复了正常，因此忙碌的团队很容易忽略背后的根本问题。一起复盘会话能让自动化机制发现反复出现的故障，并在 Qubot 再次不得不绕开这些问题之前提出修复方案。</p>
+<p>下一步</p>
+<p>Qubot 现在有两种在两次请求之间进行学习的方式。每晚，它会从真实 Hubber 运行过的查询中获取新示例。每周，它会复盘会话日志，查找反复出现的问题，并通过 pull request 提出修复方案。</p>
+<p>我们的使命始终是让 GitHub 上的数据和洞察真正实现自助获取。让 Qubot 能在两次运行之间学习，让我们离这一目标更近一步，也标志着我们朝着能够随时间自我改进的智能体迈出了有意义的一步。</p>
+<hr><p><a href="https://blog.github.com/ai-and-ml/github-copilot/qubot-season-two-how-githubs-in-house-analytics-agent-learned-to-dream/">阅读原文</a> · What if your data analytics agent can learn in between requests?</p>]]></description>
+    <content:encoded><![CDATA[<p><img src="https://blog.github.com/media/blog/qubot-season-two-how-githubs-in-house-analytics-agent-learned-to-dream/nightly-query-library-pipeline.png" alt=""></p>
+<p>如果你的数据分析智能体能在请求之间学习会怎样？</p>
+<p>这是迈向自我改进型分析智能体的第一步。</p>
+<p>今年早些时候，我们构建了一个由 Copilot 驱动的分析智能体，用于检索数据，让各团队能够轻松地自助获取数据和洞察。</p>
+<p>我们把这个智能体称为 Qubot。在实验中，一个精心整理的上下文层帮助它更准确、也更快地回答关于 GitHub 数据仓库的问题，速度提升至原来的三倍。我们在关于 Qubot 的第一篇博文中对此做了深入介绍。</p>
+<p>但一些最有用的上下文并不在目录中，而是存在于 Hubbers 每天编写的查询里，以及 Qubot 自己的会话日志中——那里反复出现相同的错误和重试。</p>
+<p>如果每次提问都要搜索数月的历史记录，会耗费过多的时间和成本。因此，我们构建了两个自动学习循环，让它们在请求之间运行。</p>
+<p>这是我们迈向自我改进智能体的第一步。下面介绍我们如何构建这两个学习循环、如何决定哪些经验值得保留，以及 Qubot 在回答难题方面的进步有多大。</p>
+<p>我们为什么要构建两个学习循环</p>
+<p>这些自动化流程与 Qubot 由用户驱动的任务分开运行，因此它们能够检索比 Qubot 在响应用户请求时所能搜索到的更多的历史记录。</p>
+<p>两个学习循环都会生成上下文产物，但每个产物都必须遵循三项核心原则：</p>
+<p>- 可操作：应当切实改进 Qubot 今后的行为或能力。</p>
+<p>- 可泛化：应当提炼出可复用的知识，适用于某一类未来任务，而不只是某个具体例子。</p>
+<p>- 不显而易见：它应当提供 Qubot 已掌握的知识之外真正新增的信息。</p>
+<p>如果某个工件不符合这些原则，它很可能只是噪音，应当被舍弃，因为它会浪费 token、与更有用的知识竞争，甚至可能把智能体引入歧途。这里的目标是提炼出能让 Qubot 在解决未来任务时表现更好的经验教训，而不是尽可能多地堆积上下文。</p>
+<p>在 Qubot 上，我们通过两套不同的调度和输出方式践行了这一理念。每晚运行一次的自动化任务会基于 Hubbers 已经写过的查询构建一个可搜索的查询库。每周运行一次的自动化任务会审查 Qubot 的会话日志，并通过 pull request 提出有针对性的修复建议。每个学习循环都会尽可能频繁地运行，但前提是已经积累了足够的证据、能让其输出真正有意义。</p>
+<p>利用每晚运行的自动化任务从查询历史中学习</p>
+<p>我们的查询日志里充斥着仪表盘刷新、健康检查，以及一遍又一遍、只是换个日期重跑的查询。要构建一个 Qubot 可以从中学习的查询库，我们需要找出那些体现了解答真实问题的可复用方式的查询。我们的每晚任务分四个阶段完成这项工作。</p>
+<p>观察广泛的工作范围：从两个查询引擎中拉取一段滚动回溯窗口内的原始查询历史。</p>
+<p>筛选查询：原始查询日志可能充斥着噪声。要把这些噪声转化为值得学习的查询库，需要经过三个阶段。</p>
+<p>- 形态筛选。我们选择成功执行、由人工发起的即席查询，且具有有意义的分析结构，比如连接、分组、CTE 或窗口函数，并过滤掉 Airflow 这类编排工具生成的查询。</p>
+<p>- 指纹识别。我们对每条查询文本进行归一化，使同一条查询即使日期、限制条件、字面量、注释或格式不同，也会归并为同一个指纹，然后每个指纹只保留一个代表。这样可以避免重复模式淹没查询库。</p>
+<p>- 质量评分。我们依据多用户、多天的采用情况、时间衰减、分析丰富度和成本惩罚对候选查询进行排序。然后按用户和 schema 做多样性上限控制，避免某个高级用户或某个业务领域占据主导。关键假设是：被多人在多天里运行过的查询，很可能蕴含了一种重要的查询模式。</p>
+<p>一个智能体查看每条查询，并生成描述，说明它回答了什么业务问题，或提供了哪些洞察。这样每条查询都可以按意图检索，而不是按 SQL 或 KQL 查询文本检索。我们按引擎、指纹、提示词版本和模型存储这些描述，因此不必每晚都重复花费 token 来描述同一查询。</p>
+<p>每条经过丰富处理的查询随后会被写入一张按天分区的表，Qubot 在请求时可以检索这张表。</p>
+<p>这有效吗？</p>
+<p>我们用离线评估框架对查询历史自动化功能进行了评估，Qubot 的每次改动都会经过这个框架。我们针对禁用该功能的基线版本，运行了一套包含简单、中等和困难问题的测试集。</p>
+<p>启用这个库后，困难问题的准确率提升了约 20 个百分点，响应时间没有明显增加。</p>
+<p>当 Qubot 找到一条能回答类似问题的历史查询时，这个示例会告诉它该用哪些表、如何连接这些表，以及如何聚合结果。在某些情况下，Qubot 只需做少量改动就能改写这条查询。</p>
+<p>通过每周自动化从反复出现的失败中学习</p>
+<p>第二个自动化会分析 Qubot 过去的会话日志，寻找改进方法。</p>
+<p>回顾一下 Qubot 的工作方式：当有人通过 Qubot 聊天界面提出问题，Qubot GitHub 仓库中就会触发一个 Copilot Cloud Agent 会话。每次对话都会留下一份完整的会话日志，记录了 Qubot 的推理过程、工具调用、失败的查询、重试以及用户的纠正。</p>
+<p>我们从未利用过这些日志，尽管我们怀疑它们蕴含着关于 Qubot 弱点最丰富的信号，但我们没有便捷的方式来依据它们采取行动。人工阅读一周的会话日志相当于一份全职工作，而任何单份日志的收益都几乎为零。价值只有在汇总时才会显现，这使得这项工作特别适合自动化。</p>
+<p>在这个学习闭环中，我们安排了针对特定仓库的 Copilot 自动化任务，用于分析 Qubot 过去的 agent 会话，找出对其技能、agent 指令和数据目录的改进点。它会寻找反复出现的失败模式，比如同一个错误、用户纠正、缺失的指令或数据目录缺口。一旦发现某种模式，它会对照仓库的当前状态进行核实，并创建一个 pull request。该任务每周运行一次，自上线以来我们一直在持续合并改进。</p>
+<p>这里有两个例子：</p>
+<p>-</p>
+<p>数据目录修复：在某一周的自动化任务中，Qubot 反复尝试使用数据目录中提到的一个表路径，但每次都失败。每次会话最终都成功了，所以用户从未察觉到这个问题。该 agent 能够将问题归因于未被注意到的过时文档，并创建了一个 pull request 来更正数据目录条目。</p>
+<p>-</p>
+<p>技能修复：另一周，自动化任务发现 Qubot 的 KQL 指南假设各数据库的列类型是一致的。当类型不一致时，Qubot 的首次查询就会失败，不得不重试。自动化任务创建了一个 pull request 来更新该指南，让 Qubot 第一次尝试时就能考虑到这些差异。</p>
+<p>Qubot 在这两种情况下都恢复了正常，因此忙碌的团队很容易忽略背后的根本问题。一起复盘会话能让自动化机制发现反复出现的故障，并在 Qubot 再次不得不绕开这些问题之前提出修复方案。</p>
+<p>下一步</p>
+<p>Qubot 现在有两种在两次请求之间进行学习的方式。每晚，它会从真实 Hubber 运行过的查询中获取新示例。每周，它会复盘会话日志，查找反复出现的问题，并通过 pull request 提出修复方案。</p>
+<p>我们的使命始终是让 GitHub 上的数据和洞察真正实现自助获取。让 Qubot 能在两次运行之间学习，让我们离这一目标更近一步，也标志着我们朝着能够随时间自我改进的智能体迈出了有意义的一步。</p>
+<hr><p><a href="https://blog.github.com/ai-and-ml/github-copilot/qubot-season-two-how-githubs-in-house-analytics-agent-learned-to-dream/">阅读原文</a> · What if your data analytics agent can learn in between requests?</p>]]></content:encoded>
+    <dc:creator>Tobias Tschuemperlin</dc:creator>
+  </item>
+  <item>
+    <title>Git 2.98 亮点速览</title>
+    <link>https://blog.github.com/open-source/git/highlights-from-git-2-98/</link>
+    <guid isPermaLink="false">a3d2299fd36f2319ed85</guid>
+    <pubDate>Tue, 22 Dec 2026 01:30:16 +0800</pubDate>
+    <description><![CDATA[<p>Git 2.98 亮点</p>
+<p>Git 2.98 加快了大仓库的推送速度，并改善了通过 alternates 共享对象的仓库的性能，同时项目也在为 Git 3.0 做准备。</p>
+<p>开源 Git 项目刚刚发布了 Git 2.98。本次发布包含 707 个非合并提交，并归功于 161 位贡献者。我们上次介绍进展时，Git 2.56 刚刚发布。如果觉得要补的版本太多，不必担心：在 2.56.1 维护版本之后，下一个功能版本就是 2.98。项目有意跳过了中间的版本号。</p>
+<p>为什么是 2.98？</p>
+<p>从 2.56.1 直接跳到 2.98.0，意在传递一个信号：Git 3.0 即将到来。主版本号升级到 3.0 将包含一系列重大变化，可能需要用户采取行动或有所了解。至少其中一些是对基于 Git 的第三方工具造成破坏性影响的变更，例如将 SHA-256 设为新仓库对象 ID 的默认值、将 reftable 设为新建仓库中存储分支、标签和其他引用的默认方式，以及要求使用 Rust 从源码构建 Git。目前计划如下：</p>
+<p>- 今天发布的 v2.98.0 是一个常规功能版本。</p>
+<p>- 下一个版本 v2.99.0 也将是一个常规功能版本。</p>
+<p>- 再下一个版本将是修复缺陷的版本，分为两种：</p>
+<p>- v3.0.0 将包含自 v2.99.0 以来的所有缺陷修复，并会更改那些足以触发主版本号变更的默认设置。</p>
+<p>- v2.99.1 将包含相同的缺陷修复，但不会更改默认设置。</p>
+<p>- 从那时起，Git 版本将在 v3.x 系列上继续进行常规发布，而部分维护版本可能仍会应用到 v2.99.*。</p>
+<p>如果你维护的工具假定使用 SHA-1，或直接从磁盘读取引用，那么你现在就可以针对 SHA-256 和 reftable 进行测试。如果你从源码构建 Git，请检查你的构建环境是否配备了 Rust 工具链。时间表尚未最终确定，但相关工作正在逐步推进。</p>
+<p>向大型仓库推送更快</p>
+<p>服务器在接收推送之前，会检查收到的数据是否完整：从你更新的分支可达的每一个提交、目录和文件，都必须在其端存在。客户端可能有意或无意地发送截断或错误的数据，而如果更新某个引用使其指向缺少对象的历史，就会导致仓库损坏。你自己的 git fetch</p>
+<p>会在相反方向上运行同样的连通性检查。</p>
+<p>长期以来，这项检查的实现方式相当于 git rev-list --objects &lt;new tips&gt; --not &lt;existing refs&gt;</p>
+<p>。为了确定哪些对象可以跳过，Git 首先会把新历史边缘处已有提交中的所有内容都标记为已存在。这意味着要读取这些提交的完整目录树。在一个拥有数十万个文件的仓库中，即使一次只改动两个文件的单提交推送，也仍然需要读取其父提交中的每一个目录。其开销取决于仓库的规模，而不是推送的大小。</p>
+<p>Git 2.98 新增了一种由 Kristofer Karlsson 贡献的替代方案，可通过新的 transfer.connectivityCheck 选项来启用</p>
+<p>设置，该设置同时适用于获取和推送。在增量</p>
+<p>模式下，Git 会从最旧到最新依次查看传入的提交，并将每个提交的顶层树与其父提交的树进行比较。它只深入到对象 ID 不同的条目，因此一个未发生变化的子目录无论多大，也只需一次比较。随后，Git 会检查它是否拥有这些已变更条目所指向的全部对象。项目的新技术文档更详细地介绍了这两种算法。</p>
+<p>代价在于，增量检查会逐个检查每个传入的提交，因此大批量的提交可能使其比现有检查更慢。auto</p>
+<p>模式会在两者之间做选择：目前，传入提交不超过 1,000 个时使用增量检查，也可以自行通过 auto=&lt;n&gt;</p>
+<p>选择截止值，否则回退到全量检查。克隆、向空仓库推送，以及设置新浅层边界的获取（使用 --depth</p>
+<p>、--deepen</p>
+<p>等类似选项）始终使用完整检查。默认仍为完整</p>
+<p>；要在服务器（或客户端）上启用，请运行：</p>
+<p>git config transfer.connectivityCheck auto</p>
+<p>在一个包含 200,000 个文件、分布在 200 个目录中的合成仓库上，将单文件改动推送到本地裸仓库副本，使用完整</p>
+<p>端到端耗时 68 至 72 ms，而使用增量</p>
+<p>则为 19 至 20 ms（各运行三次，Git 2.98.0-rc1）。这种工作负载有利于增量检查，因为大部分目录树未发生变化。GitHub 的测量结果则展示了它在真实仓库中的表现。</p>
+<p>我们已经把这些补丁部署到 GitHub 上，以 auto</p>
+<p>模式启用，并用于我们自己的 Git 构建。在十一个大型 monorepo 上，用于连通性检查的 CPU 时间下降了 68% 到 98%；由于这项检查直接位于推送路径上，我们的服务器处理其中几个仓库推送的中位耗时减少了 1.5 到 3.3 秒。在整个 GitHub 上，检查耗时的第 95 百分位从 147 毫秒降至 58 毫秒。</p>
+<p>下一节介绍 Kristofer 带来的一项相关修复，它从每次推送的同一项检查中又消除了一处无用功。</p>
+<p>借助共享对象存储实现更快的读取、抓取和推送</p>
+<p>Git 允许一个仓库从另一个仓库借用对象。只要把另一个仓库的对象目录列在 objects/info/alternates 中</p>
+<p>，Git 就会把那里的对象当作自己的对象。这正是 git clone --reference 的工作方式。</p>
+<p>以及 git clone --shared</p>
+<p>避免复制历史记录，CI 系统如何在众多短生命周期任务之间共享一份大型克隆，以及托管服务如何在不复制数据的情况下存储 fork。Git 还可以把 alternates 的 refs 当作线索，假定这些 refs 指向的提交以及它们能到达的所有内容都已存在。</p>
+<p>Git 2.98 包含三项修复，使这种借用更省开销，这些问题由在 Atlassian、GitLab 和 Spotify 运行 Git 的人员报告或编写。</p>
+<p>读取对象。Git 存储对象的方式有两种：要么各自单独存储为松散文件，要么打包存放在 packfile 中。检查 pack 开销很小，但查找松散对象需要一次文件系统查询（一次 stat()</p>
+<p>调用），即便该对象实际上位于别处的 pack 中也是如此。直到 Git 2.52，对象查找会先检查每个对象目录的 packfile，再回退到松散对象。一次内部存储重构使 Git 2.53 改为一次只检查一个目录，先查 pack 再查松散对象。对于对象大多位于 alternate 的 pack 中的仓库，几乎每次查找都会多付出一次 stat()</p>
+<p>的开销。在 Wolfgang Kritzinger 报告了这一性能下降后，Patrick Steinhardt 恢复了先查 pack 的顺序。在他的基准测试中，从原本为空的仓库经 alternate 读取 git.git 的每个提交，git cat-file --batch-check --unordered</p>
+<p>运行速度为原来的 1.89 倍（95 ms 而非 179 ms）。</p>
+<p>浅抓取。抓取之后，Git 会执行上一节所述的连通性检查，并在已有的历史处停止，包括从 alternate 的 ref 可到达的历史。如果一次抓取设置了新的浅边界，例如 git fetch --depth=1</p>
+<p>，就不能在仓库现有的 ref 处停止：它需要遍历新历史，一直走到那个边界。多年来，Git 在丢弃这些停止点时，也把 alternate 的 ref 变成了起点，因此检查会遍历 alternate 的全部历史。GitLab 的 Igor Wiedler 在 CI runner 上发现了这个问题：这些 runner 在多个任务之间共享同一个大型克隆。对于一个有 700 万对象的 alternate，git fetch --depth 1</p>
+<p>在不到一秒内收到空包，随后花了 227 秒检查连通性。修复之后，同样的检查立即完成。Git 现在还会忽略那些本身是浅仓库或被嫁接的 alternate 的 ref，因为它们背后的历史可能缺失；在此之前，一次抓取可能成功，却导致之后的 git log</p>
+<p>失败，并报错&quot;Could not read&quot;</p>
+<p>.</p>
+<p>推送。服务器收到推送时，会把传入的对象保存在一个临时的隔离目录中，直到其连通性检查和 pre-receive</p>
+<p>钩子已经接受了它们，而仓库自身的对象目录则作为该隔离区的备用对象目录。结果，这次推送的连通性检查把仓库中的每个引用都作为备用引用再次列出，包括那些用 receive.hideRefs 隐藏的引用</p>
+<p>而该检查原本配置为跳过这些引用。前面介绍过增量检查的 Kristofer Karlsson 让 Git 不再把仓库自身的引用当作备用引用。在他的性能测试中，向一个拥有约 200,000 个隐藏引用的仓库推送一个提交，耗时从 0.29 秒降到 0.10 秒；向一个这些引用均可见的副本推送，耗时则从 1.20 秒降到 1.00 秒。</p>
+<p>对象读取来源 | 浅获取来源 | 推送隔离区来源</p>
+<p>冰山一角……</p>
+<p>-</p>
+<p>无需变基待办清单即可压缩一段提交。实验性的</p>
+<p>git 历史</p>
+<p>command，在 Git 2.54 中引入，作为一种更简单的方式进行针对性编辑，例如改写提交消息或拆分提交，它有一个新的 squash</p>
+<p>子命令，用于将由 base..tip</p>
+<p>指定的一组提交合并为一个，并把之后的所有提交重放到其上。例如，git history squash HEAD~3..HEAD~1</p>
+<p>会合并 HEAD~2</p>
+<p>和 HEAD~1</p>
+<p>，保留最旧提交的作者信息和最新提交的快照。与交互式 rebase 不同，它目前还无法重放合并，而且遇到冲突时会直接中止，而不是停下来让你解决冲突。默认情况下，它还会移动基于该范围顶端构建的其他本地分支；如果某个分支从该范围内部岔出，它则会拒绝执行。可使用 --update-refs=head</p>
+<p>只重写当前分支，或使用--dry-run</p>
+<p>预览引用更新。如果你的上游已经越过分叉点，请使用实际的共同祖先作为基准：使用已经前进的上游名称可能会产生空范围错误。git history</p>
+<p>现在也会遵循 commit.gpgSign</p>
+<p>并接受 --gpg-sign</p>
+<p>和 --no-gpg-sign</p>
+<p>。Squash 源 | 签名源 -</p>
+<p>git status</p>
+<p>会提示运行git merge --continue</p>
+<p>。解决冲突后，用git rebase完成</p>
+<p>、git cherry-pick</p>
+<p>和git revert</p>
+<p>的--continue操作</p>
+<p>git merge --continue</p>
+<p>自 Git 2.12 起就已存在，但 git status</p>
+<p>仍然会提示你用 git commit 来完成有冲突的合并</p>
+<p>。Julia Evans 在编写 Git 新的合并冲突指南时注意到了这一不一致（见下一项），并修复了它。git commit</p>
+<p>仍然可用。来源 -</p>
+<p>在不丢失标签的情况下重现冲突。如果你用以下命令撤销尚未解决路径上的工作：</p>
+<p>git checkout -m -- &lt;path&gt;</p>
+<p>，Git 现在会在记录了原始标签时恢复这些标签，而不是用通用标签替换分支名称。如果你对冲突还不够熟练，Julia Evans 的 newgitmergeconflicts</p>
+<p>指南会带你逐步了解如何阅读和解决冲突。来源 -</p>
+<p>Blame 无需额外设置即可忽略格式化提交。从 Git 2.23 起，你可以给</p>
+<p>git blame</p>
+<p>提供一个要忽略的提交列表，例如大规模重新格式化的提交，但每个贡献者都必须传入--ignore-revs-file</p>
+<p>或者设置 blame.ignoreRevsFile</p>
+<p>。Git 2.98 会读取 .git-blame-ignore-revs</p>
+<p>，默认从工作区根目录自动读取，或者从裸仓库中的 HEAD 读取</p>
+<p>。这正是 GitHub 的 blame 视图自 2022 年以来一直采用的同一个文件，因此已有该文件的仓库现在可以在本地直接使用这份忽略列表，无需为每个克隆单独设置。有一点需要注意：文件中必须列出完整的 commit ID。条目若被缩写或格式无效，普通的 git blame</p>
+<p>命令就会失败；请修正该文件，或者用 --no-ignore-revs-file</p>
+<p>绕过它，这也会显示原始的归属信息。来源 -</p>
+<p>git log --follow</p>
+<p>又快起来了。我们在 Git 2.56 的文章中介绍过一项改动，它让 --follow</p>
+<p>可以让一个路径分别沿着合并的每个父提交进行追踪。结果发现这代价太高：在 linux.git 中用 git log --stat --follow</p>
+<p>追踪一个文件，耗时从大约 28 秒增加到 6 分 43 秒。在 Git 2.98 中，普通的 --follow</p>
+<p>恢复为以前的行为，而逐父提交追踪则可通过 --follow=merges</p>
+<p>或 log.follow=merges 启用</p>
+<p>设置。来源 -</p>
+<p>Reflog 条目再次按预定时间过期。默认情况下，Git 会保留 reflog 条目 90 天，对于不再能从引用到达的提交则保留 30 天。从 Git 2.50 开始，这两个默认值被意外对调了，因此</p>
+<p>git gc</p>
+<p>可能在仅仅 30 天后就让可达提交的条目过期。Git 2.98 恢复了文档中记录的默认值。如果你自己设置了 gc.reflogExpire</p>
+<p>和 gc.reflogExpireUnreachable</p>
+<p>就不会受影响。来源 -</p>
+<p>减少索引争用</p>
+<p>git status</p>
+<p>。status 可以刷新索引中缓存的文件系统信息，从而让后续命令少做工作。过去它在检查工作区时会一直持有索引锁，妨碍了 git add 等命令</p>
+<p>。现在它只在准备写入时才获取锁，并检查是否会覆盖另一个进程已更新的索引。而如果另一个进程确实持有锁，git rebase</p>
+<p>现在会跳过可选的 cache-tree 写入，而不是在 pick 过程中途失败，导致 rebase 无法继续。来源 | rebase 修复 -</p>
+<p>无需从每个引用出发即可更新 commit-graph。借助</p>
+<p>fetch.writeCommitGraph</p>
+<p>启用后，Git 会在每次 fetch 后刷新 commit-graph，并通过链式图文件避免重写整个图文件。但此前每次刷新都会先扫描仓库中的每一个 ref，即便这次 fetch 只改动了其中一个。现在，如果仓库已有图文件，且只从单一远程 fetch，写入时会只以发生更新的 ref 作为起点；若没有任何变化，则完全跳过写入。在 Kristofer Karlsson 对 git.git 副本（约 206,000 个 ref）所做的基准测试中，单 ref 更新时图文件写入这一步的中位耗时从 357 ms 降至 9.3 ms。这些数字仅包含这一步的耗时，不包括整个 fetch。首次创建图文件以及多远程 fetch 的路径仍会扫描所有 ref，该设置默认仍处于关闭状态。来源 -</p>
+<p>在包含大量 refspec 时加快 push 速度。Jon Simons 替换了</p>
+<p>git push</p>
+<p>（原文较长，以上为节选，完整内容请点开原文）</p>
+<hr><p><a href="https://blog.github.com/open-source/git/highlights-from-git-2-98/">阅读原文</a> · Highlights from Git 2.98</p>]]></description>
+    <content:encoded><![CDATA[<p>Git 2.98 亮点</p>
+<p>Git 2.98 加快了大仓库的推送速度，并改善了通过 alternates 共享对象的仓库的性能，同时项目也在为 Git 3.0 做准备。</p>
+<p>开源 Git 项目刚刚发布了 Git 2.98。本次发布包含 707 个非合并提交，并归功于 161 位贡献者。我们上次介绍进展时，Git 2.56 刚刚发布。如果觉得要补的版本太多，不必担心：在 2.56.1 维护版本之后，下一个功能版本就是 2.98。项目有意跳过了中间的版本号。</p>
+<p>为什么是 2.98？</p>
+<p>从 2.56.1 直接跳到 2.98.0，意在传递一个信号：Git 3.0 即将到来。主版本号升级到 3.0 将包含一系列重大变化，可能需要用户采取行动或有所了解。至少其中一些是对基于 Git 的第三方工具造成破坏性影响的变更，例如将 SHA-256 设为新仓库对象 ID 的默认值、将 reftable 设为新建仓库中存储分支、标签和其他引用的默认方式，以及要求使用 Rust 从源码构建 Git。目前计划如下：</p>
+<p>- 今天发布的 v2.98.0 是一个常规功能版本。</p>
+<p>- 下一个版本 v2.99.0 也将是一个常规功能版本。</p>
+<p>- 再下一个版本将是修复缺陷的版本，分为两种：</p>
+<p>- v3.0.0 将包含自 v2.99.0 以来的所有缺陷修复，并会更改那些足以触发主版本号变更的默认设置。</p>
+<p>- v2.99.1 将包含相同的缺陷修复，但不会更改默认设置。</p>
+<p>- 从那时起，Git 版本将在 v3.x 系列上继续进行常规发布，而部分维护版本可能仍会应用到 v2.99.*。</p>
+<p>如果你维护的工具假定使用 SHA-1，或直接从磁盘读取引用，那么你现在就可以针对 SHA-256 和 reftable 进行测试。如果你从源码构建 Git，请检查你的构建环境是否配备了 Rust 工具链。时间表尚未最终确定，但相关工作正在逐步推进。</p>
+<p>向大型仓库推送更快</p>
+<p>服务器在接收推送之前，会检查收到的数据是否完整：从你更新的分支可达的每一个提交、目录和文件，都必须在其端存在。客户端可能有意或无意地发送截断或错误的数据，而如果更新某个引用使其指向缺少对象的历史，就会导致仓库损坏。你自己的 git fetch</p>
+<p>会在相反方向上运行同样的连通性检查。</p>
+<p>长期以来，这项检查的实现方式相当于 git rev-list --objects &lt;new tips&gt; --not &lt;existing refs&gt;</p>
+<p>。为了确定哪些对象可以跳过，Git 首先会把新历史边缘处已有提交中的所有内容都标记为已存在。这意味着要读取这些提交的完整目录树。在一个拥有数十万个文件的仓库中，即使一次只改动两个文件的单提交推送，也仍然需要读取其父提交中的每一个目录。其开销取决于仓库的规模，而不是推送的大小。</p>
+<p>Git 2.98 新增了一种由 Kristofer Karlsson 贡献的替代方案，可通过新的 transfer.connectivityCheck 选项来启用</p>
+<p>设置，该设置同时适用于获取和推送。在增量</p>
+<p>模式下，Git 会从最旧到最新依次查看传入的提交，并将每个提交的顶层树与其父提交的树进行比较。它只深入到对象 ID 不同的条目，因此一个未发生变化的子目录无论多大，也只需一次比较。随后，Git 会检查它是否拥有这些已变更条目所指向的全部对象。项目的新技术文档更详细地介绍了这两种算法。</p>
+<p>代价在于，增量检查会逐个检查每个传入的提交，因此大批量的提交可能使其比现有检查更慢。auto</p>
+<p>模式会在两者之间做选择：目前，传入提交不超过 1,000 个时使用增量检查，也可以自行通过 auto=&lt;n&gt;</p>
+<p>选择截止值，否则回退到全量检查。克隆、向空仓库推送，以及设置新浅层边界的获取（使用 --depth</p>
+<p>、--deepen</p>
+<p>等类似选项）始终使用完整检查。默认仍为完整</p>
+<p>；要在服务器（或客户端）上启用，请运行：</p>
+<p>git config transfer.connectivityCheck auto</p>
+<p>在一个包含 200,000 个文件、分布在 200 个目录中的合成仓库上，将单文件改动推送到本地裸仓库副本，使用完整</p>
+<p>端到端耗时 68 至 72 ms，而使用增量</p>
+<p>则为 19 至 20 ms（各运行三次，Git 2.98.0-rc1）。这种工作负载有利于增量检查，因为大部分目录树未发生变化。GitHub 的测量结果则展示了它在真实仓库中的表现。</p>
+<p>我们已经把这些补丁部署到 GitHub 上，以 auto</p>
+<p>模式启用，并用于我们自己的 Git 构建。在十一个大型 monorepo 上，用于连通性检查的 CPU 时间下降了 68% 到 98%；由于这项检查直接位于推送路径上，我们的服务器处理其中几个仓库推送的中位耗时减少了 1.5 到 3.3 秒。在整个 GitHub 上，检查耗时的第 95 百分位从 147 毫秒降至 58 毫秒。</p>
+<p>下一节介绍 Kristofer 带来的一项相关修复，它从每次推送的同一项检查中又消除了一处无用功。</p>
+<p>借助共享对象存储实现更快的读取、抓取和推送</p>
+<p>Git 允许一个仓库从另一个仓库借用对象。只要把另一个仓库的对象目录列在 objects/info/alternates 中</p>
+<p>，Git 就会把那里的对象当作自己的对象。这正是 git clone --reference 的工作方式。</p>
+<p>以及 git clone --shared</p>
+<p>避免复制历史记录，CI 系统如何在众多短生命周期任务之间共享一份大型克隆，以及托管服务如何在不复制数据的情况下存储 fork。Git 还可以把 alternates 的 refs 当作线索，假定这些 refs 指向的提交以及它们能到达的所有内容都已存在。</p>
+<p>Git 2.98 包含三项修复，使这种借用更省开销，这些问题由在 Atlassian、GitLab 和 Spotify 运行 Git 的人员报告或编写。</p>
+<p>读取对象。Git 存储对象的方式有两种：要么各自单独存储为松散文件，要么打包存放在 packfile 中。检查 pack 开销很小，但查找松散对象需要一次文件系统查询（一次 stat()</p>
+<p>调用），即便该对象实际上位于别处的 pack 中也是如此。直到 Git 2.52，对象查找会先检查每个对象目录的 packfile，再回退到松散对象。一次内部存储重构使 Git 2.53 改为一次只检查一个目录，先查 pack 再查松散对象。对于对象大多位于 alternate 的 pack 中的仓库，几乎每次查找都会多付出一次 stat()</p>
+<p>的开销。在 Wolfgang Kritzinger 报告了这一性能下降后，Patrick Steinhardt 恢复了先查 pack 的顺序。在他的基准测试中，从原本为空的仓库经 alternate 读取 git.git 的每个提交，git cat-file --batch-check --unordered</p>
+<p>运行速度为原来的 1.89 倍（95 ms 而非 179 ms）。</p>
+<p>浅抓取。抓取之后，Git 会执行上一节所述的连通性检查，并在已有的历史处停止，包括从 alternate 的 ref 可到达的历史。如果一次抓取设置了新的浅边界，例如 git fetch --depth=1</p>
+<p>，就不能在仓库现有的 ref 处停止：它需要遍历新历史，一直走到那个边界。多年来，Git 在丢弃这些停止点时，也把 alternate 的 ref 变成了起点，因此检查会遍历 alternate 的全部历史。GitLab 的 Igor Wiedler 在 CI runner 上发现了这个问题：这些 runner 在多个任务之间共享同一个大型克隆。对于一个有 700 万对象的 alternate，git fetch --depth 1</p>
+<p>在不到一秒内收到空包，随后花了 227 秒检查连通性。修复之后，同样的检查立即完成。Git 现在还会忽略那些本身是浅仓库或被嫁接的 alternate 的 ref，因为它们背后的历史可能缺失；在此之前，一次抓取可能成功，却导致之后的 git log</p>
+<p>失败，并报错&quot;Could not read&quot;</p>
+<p>.</p>
+<p>推送。服务器收到推送时，会把传入的对象保存在一个临时的隔离目录中，直到其连通性检查和 pre-receive</p>
+<p>钩子已经接受了它们，而仓库自身的对象目录则作为该隔离区的备用对象目录。结果，这次推送的连通性检查把仓库中的每个引用都作为备用引用再次列出，包括那些用 receive.hideRefs 隐藏的引用</p>
+<p>而该检查原本配置为跳过这些引用。前面介绍过增量检查的 Kristofer Karlsson 让 Git 不再把仓库自身的引用当作备用引用。在他的性能测试中，向一个拥有约 200,000 个隐藏引用的仓库推送一个提交，耗时从 0.29 秒降到 0.10 秒；向一个这些引用均可见的副本推送，耗时则从 1.20 秒降到 1.00 秒。</p>
+<p>对象读取来源 | 浅获取来源 | 推送隔离区来源</p>
+<p>冰山一角……</p>
+<p>-</p>
+<p>无需变基待办清单即可压缩一段提交。实验性的</p>
+<p>git 历史</p>
+<p>command，在 Git 2.54 中引入，作为一种更简单的方式进行针对性编辑，例如改写提交消息或拆分提交，它有一个新的 squash</p>
+<p>子命令，用于将由 base..tip</p>
+<p>指定的一组提交合并为一个，并把之后的所有提交重放到其上。例如，git history squash HEAD~3..HEAD~1</p>
+<p>会合并 HEAD~2</p>
+<p>和 HEAD~1</p>
+<p>，保留最旧提交的作者信息和最新提交的快照。与交互式 rebase 不同，它目前还无法重放合并，而且遇到冲突时会直接中止，而不是停下来让你解决冲突。默认情况下，它还会移动基于该范围顶端构建的其他本地分支；如果某个分支从该范围内部岔出，它则会拒绝执行。可使用 --update-refs=head</p>
+<p>只重写当前分支，或使用--dry-run</p>
+<p>预览引用更新。如果你的上游已经越过分叉点，请使用实际的共同祖先作为基准：使用已经前进的上游名称可能会产生空范围错误。git history</p>
+<p>现在也会遵循 commit.gpgSign</p>
+<p>并接受 --gpg-sign</p>
+<p>和 --no-gpg-sign</p>
+<p>。Squash 源 | 签名源 -</p>
+<p>git status</p>
+<p>会提示运行git merge --continue</p>
+<p>。解决冲突后，用git rebase完成</p>
+<p>、git cherry-pick</p>
+<p>和git revert</p>
+<p>的--continue操作</p>
+<p>git merge --continue</p>
+<p>自 Git 2.12 起就已存在，但 git status</p>
+<p>仍然会提示你用 git commit 来完成有冲突的合并</p>
+<p>。Julia Evans 在编写 Git 新的合并冲突指南时注意到了这一不一致（见下一项），并修复了它。git commit</p>
+<p>仍然可用。来源 -</p>
+<p>在不丢失标签的情况下重现冲突。如果你用以下命令撤销尚未解决路径上的工作：</p>
+<p>git checkout -m -- &lt;path&gt;</p>
+<p>，Git 现在会在记录了原始标签时恢复这些标签，而不是用通用标签替换分支名称。如果你对冲突还不够熟练，Julia Evans 的 newgitmergeconflicts</p>
+<p>指南会带你逐步了解如何阅读和解决冲突。来源 -</p>
+<p>Blame 无需额外设置即可忽略格式化提交。从 Git 2.23 起，你可以给</p>
+<p>git blame</p>
+<p>提供一个要忽略的提交列表，例如大规模重新格式化的提交，但每个贡献者都必须传入--ignore-revs-file</p>
+<p>或者设置 blame.ignoreRevsFile</p>
+<p>。Git 2.98 会读取 .git-blame-ignore-revs</p>
+<p>，默认从工作区根目录自动读取，或者从裸仓库中的 HEAD 读取</p>
+<p>。这正是 GitHub 的 blame 视图自 2022 年以来一直采用的同一个文件，因此已有该文件的仓库现在可以在本地直接使用这份忽略列表，无需为每个克隆单独设置。有一点需要注意：文件中必须列出完整的 commit ID。条目若被缩写或格式无效，普通的 git blame</p>
+<p>命令就会失败；请修正该文件，或者用 --no-ignore-revs-file</p>
+<p>绕过它，这也会显示原始的归属信息。来源 -</p>
+<p>git log --follow</p>
+<p>又快起来了。我们在 Git 2.56 的文章中介绍过一项改动，它让 --follow</p>
+<p>可以让一个路径分别沿着合并的每个父提交进行追踪。结果发现这代价太高：在 linux.git 中用 git log --stat --follow</p>
+<p>追踪一个文件，耗时从大约 28 秒增加到 6 分 43 秒。在 Git 2.98 中，普通的 --follow</p>
+<p>恢复为以前的行为，而逐父提交追踪则可通过 --follow=merges</p>
+<p>或 log.follow=merges 启用</p>
+<p>设置。来源 -</p>
+<p>Reflog 条目再次按预定时间过期。默认情况下，Git 会保留 reflog 条目 90 天，对于不再能从引用到达的提交则保留 30 天。从 Git 2.50 开始，这两个默认值被意外对调了，因此</p>
+<p>git gc</p>
+<p>可能在仅仅 30 天后就让可达提交的条目过期。Git 2.98 恢复了文档中记录的默认值。如果你自己设置了 gc.reflogExpire</p>
+<p>和 gc.reflogExpireUnreachable</p>
+<p>就不会受影响。来源 -</p>
+<p>减少索引争用</p>
+<p>git status</p>
+<p>。status 可以刷新索引中缓存的文件系统信息，从而让后续命令少做工作。过去它在检查工作区时会一直持有索引锁，妨碍了 git add 等命令</p>
+<p>。现在它只在准备写入时才获取锁，并检查是否会覆盖另一个进程已更新的索引。而如果另一个进程确实持有锁，git rebase</p>
+<p>现在会跳过可选的 cache-tree 写入，而不是在 pick 过程中途失败，导致 rebase 无法继续。来源 | rebase 修复 -</p>
+<p>无需从每个引用出发即可更新 commit-graph。借助</p>
+<p>fetch.writeCommitGraph</p>
+<p>启用后，Git 会在每次 fetch 后刷新 commit-graph，并通过链式图文件避免重写整个图文件。但此前每次刷新都会先扫描仓库中的每一个 ref，即便这次 fetch 只改动了其中一个。现在，如果仓库已有图文件，且只从单一远程 fetch，写入时会只以发生更新的 ref 作为起点；若没有任何变化，则完全跳过写入。在 Kristofer Karlsson 对 git.git 副本（约 206,000 个 ref）所做的基准测试中，单 ref 更新时图文件写入这一步的中位耗时从 357 ms 降至 9.3 ms。这些数字仅包含这一步的耗时，不包括整个 fetch。首次创建图文件以及多远程 fetch 的路径仍会扫描所有 ref，该设置默认仍处于关闭状态。来源 -</p>
+<p>在包含大量 refspec 时加快 push 速度。Jon Simons 替换了</p>
+<p>git push</p>
+<p>（原文较长，以上为节选，完整内容请点开原文）</p>
+<hr><p><a href="https://blog.github.com/open-source/git/highlights-from-git-2-98/">阅读原文</a> · Highlights from Git 2.98</p>]]></content:encoded>
+    <dc:creator>Elijah Newren</dc:creator>
+  </item>
+  <item>
+    <title>这些是 GitHub 员工每天都在用的 Copilot 技能</title>
+    <link>https://blog.github.com/ai-and-ml/github-copilot/these-are-the-copilot-skills-github-employees-use-every-day/</link>
+    <guid isPermaLink="false">706ae80d5a7104170254</guid>
+    <pubDate>Tue, 22 Dec 2026 00:00:00 +0800</pubDate>
+    <description><![CDATA[<p>这些是 GitHub 员工每天都在用的 Copilot 技能</p>
+<p>五位 GitHub 员工分享了自己的工作方式、自动化了哪些任务，以及你如何打造属于自己的技能。</p>
+<p>你在一个被其他文档页面复用的代码片段中改动了一句话。你的 pull request 显示只改了一个文件。你会检查哪些文档页面，才能看到这个片段在上下文中的显示效果？</p>
+<p>GitHub 的技术文档工程师 Laura Coursen（@lecoursen）打造了一个 Copilot 技能，用来查找并打开她需要检查的页面。审阅工作仍然由 Laura 亲自完成。</p>
+<p>我很认同 Laura 划定的这条界线。她把准备工作交给了 Copilot，判断权仍留给自己。不妨问问自己：我希望 Copilot 帮我准备好什么？</p>
+<p>agent skill 就是一个包含 SKILL.md 的文件夹</p>
+<p>告诉 Copilot 何时以及如何执行任务的文件夹。你可以与队友共享该文件夹、在拉取请求中审查更改，并共同完善指令。</p>
+<p>在 GitHub Copilot 应用中试用你的第一个技能</p>
+<p>首先，让 Copilot 根据文件路径学会区分文章和共享片段。你不需要 GitHub Docs 仓库或任何示例文件。Copilot 会对你提供的名称进行分类。</p>
+<p>下载 GitHub Copilot 应用并登录。在你信任的仓库中启动本地会话。</p>
+<p>1. 编写指令</p>
+<p>让 Copilot 创建 .github/skills/sort-docs/SKILL.md</p>
+<p>本次会话中，使用以下文本。请在“更改”中查看该文件。</p>
+<p>---</p>
+<p>name: sort-docs</p>
+<p>description: 在审查前对文档路径列表进行分类。</p>
+<p>---</p>
+<p>仅使用提示中提供的路径。不要使用工具。</p>
+<p>按顺序为每条路径打印一行：标签、冒号、空格、路径。</p>
+<p>使用以下标签：</p>
+<p>- 用于 content/ 下 .md 路径的文章</p>
+<p>- 用于 data/reusables/ 下 .md 路径的共享片段</p>
+<p>- 其余内容请手动检查</p>
+<p>2. 运行技能</p>
+<p>输入 /skills reload</p>
+<p>，然后提问：</p>
+<p>使用 sort-docs 技能对 content/start.md 进行分类</p>
+<p>以及 data/reusables/auth.md。</p>
+<p>检查 Copilot 是否使用了 sort-docs。将结果与下方示例进行比较。</p>
+<p>文章：content/start.md</p>
+<p>共享片段：data/reusables/auth.md</p>
+<p>如果没有出现该技能，请检查 Changes 中的文件路径，并在应用中打开 Customize &gt; Skills。</p>
+<p>3. 测试一个陌生的文件路径</p>
+<p>问：“使用 sort-docs 技能对 README.md 进行分类。”你应该会得到 Check manually: README.md</p>
+<p>。这是有意为之。这些文件夹名称是我们为本示例选定的约定。你的项目可能会使用不同的名称。</p>
+<p>现在回到那个拉取请求。假设唯一发生变更的文件是 data/reusables/auth.md</p>
+<p>。我们的技能会把它标记为共享片段。你如何找到使用它的页面？</p>
+<p>在按文件名引入片段的项目中，搜索 auth.md</p>
+<p>在你的编辑器中。如果 content/sign-in.md</p>
+<p>引用了它，就把登录指南加入你的审查清单。那个页面从未出现在 diff 中。Laura 的技能有助于完成下一步。我们的技能只会对路径进行排序。</p>
+<p>GitHub 上还有四个工作流</p>
+<p>你可以根据自己使用的工具和权限，调整这些示例提示词。Dan 的插件也已公开。</p>
+<p>对照原文核查合同摘要</p>
+<p>工作流程：GitHub 法务部门的 Dan Velton（@dvelton）会对照原文核查 AI 生成的摘要。条款编号能告诉你该去哪里查找，却无法告诉你摘要是否准确地概括了该条款。</p>
+<p>提示词：“让我看看这份摘要中每个论断背后的确切原文。”</p>
+<p>这项技能是：Dan&#x27;s Eyeball 插件包含一项技能，可以在 Word 文档中把相关摘录的高亮截图放在分析内容旁边。</p>
+<p>为什么有效：Dan 可以把 AI 工具的论断与条款原文进行比对，再判断自己是否认同这种解读。</p>
+<p>让字幕避开视频控制按钮</p>
+<p>这个工作流：Amanda Evans Kramer（@al-evans）在 GitHub 负责社交媒体。自动转录稿可能每个字都准确无误，但观众还是会发现字幕被按钮挡住，根本没法读。</p>
+<p>提示词：“用附带的 SRT 文件为这段竖屏视频添加字幕。确保文字避开 Instagram Reels 和 TikTok 的应用界面。”</p>
+<p>技能：embed-captions</p>
+<p>将提供的字幕拆分成简短的字幕段并烧录进视频。使用圆角框中的 Mona Sans 字体，字幕放在避开平台控件的安全区域内。</p>
+<p>起作用的原因：该工作流让字幕在各片段中的位置保持一致。它还会将字幕与语音和场景切换对齐，然后检查渲染后的视频是否存在时间问题和闪烁。</p>
+<p>跟进前先检查是否有回复</p>
+<p>如果我在一条消息里提出了问题，而有人在 GitHub Issue 上作出了回答，我希望在发送跟进邮件之前先找到那条回复。</p>
+<p>所以我问：“这周我在等谁？”</p>
+<p>我给自己的技能取名叫“牧猫人”。它会在它能访问的各个对话、电子邮件和 GitHub 讨论串中查找回复。如果找不到答案，它会替我起草一封跟进消息供我审阅。</p>
+<p>有时我查看一下讨论串，判断没人需要再催一次。如果有人需要，我会修改草稿，然后自己发送。</p>
+<p>将运行时间目标与团队规范进行对比</p>
+<p>工作流程：Mike Crittenden（@crittermike）是 GitHub 的一名工程经理，他会将某项服务的运行时间目标与 GitHub 的内部规范进行对比。</p>
+<p>提示词：“这项服务的运行时间目标与我们的规范有哪些差异？”</p>
+<p>技能：Mike 的 slo-review</p>
+<p>将服务级别目标（SLO）与指导原则进行对比，并列出差异供团队审阅。</p>
+<p>为什么这样做有效：团队可以从一个具体的差异入手，决定是调整目标，还是对例外情况作出解释。</p>
+<p>给队友一次机会</p>
+<p>选一个你会重复执行的工作流程。写下一个输入、你期望的结果，以及一个你更希望 Copilot 先问你、而不是自行猜测的场景。第一版要足够小，以便手动检查。</p>
+<p>要与项目共享你的技能，请提交一个包含 .github/skills/&lt;name&gt;/SKILL.md 的拉取请求。</p>
+<p>。在 README 中添加指向它的链接。附上命令、示例输入和预期输出。</p>
+<p>请一位队友在你不作解释的情况下，在分支上试用这个 skill。用对方提出的第一个问题来改进 SKILL.md。</p>
+<p>.</p>
+<p>每个人都必须能访问仓库、Copilot，以及工作流中用到的工具或数据。说明文字不会授予或限制权限。请使用工具中的权限设置来限制 skill 能做什么。</p>
+<p>下一步</p>
+<p>跨项目使用 skill。若供个人使用，放在 ~/.copilot/skills/&lt;name&gt;/SKILL.md。</p>
+<p>若用作团队共享，可创建一个私有仓库，例如 my-skills。</p>
+<p>然后在其中放置 skills/&lt;name&gt;/SKILL.md。</p>
+<p>文件夹结构。给团队成员授予读取权限。仅此还不能加载技能。审阅过某个技能后，他们可以将整个文件夹复制到 ~/.copilot/skills/</p>
+<p>然后在应用中启动一个新的本地会话。</p>
+<p>更喜欢用终端？启动 copilot</p>
+<p>在同一项目中，输入 /sort-docs content/start.md data/reusables/auth.md</p>
+<p>.</p>
+<p>也可以选择用 GitHub CLI 预览公共技能。如果你想使用这条可选路径，请安装 GitHub CLI。它与 GitHub Copilot 应用和 Copilot CLI 是不同的工具。使用 GitHub CLI 2.90.0 或更高版本，在终端中运行：</p>
+<p>gh skill preview github/awesome-copilot documentation-writer</p>
+<p>这里展示的是说明内容。它不会安装技能，也不会写入文档。在安装技能之前，请先审阅相关文件和任何脚本。如果你改编了别人的作品，请检查许可协议，并保留所有必需的署名。</p>
+<p>贡献你自己的技能。去掉私人信息，并确认你拥有分享权限。如果它能填补 Awesome Copilot 的空白，请按照贡献指南提交。</p>
+<p>你可以在 GitHub Community 中寻求帮助。关于在不同工具之间共享技能的更多信息，请参阅“构建一次，在任意智能体上运行”。</p>
+<p>准备好试一试了吗？下载 GitHub Copilot 应用，构建 sort-docs，然后修改其中一条规则，使其符合你们团队的工作方式。</p>
+<hr><p><a href="https://blog.github.com/ai-and-ml/github-copilot/these-are-the-copilot-skills-github-employees-use-every-day/">阅读原文</a> · These are the Copilot skills GitHub employees use every day</p>]]></description>
+    <content:encoded><![CDATA[<p>这些是 GitHub 员工每天都在用的 Copilot 技能</p>
+<p>五位 GitHub 员工分享了自己的工作方式、自动化了哪些任务，以及你如何打造属于自己的技能。</p>
+<p>你在一个被其他文档页面复用的代码片段中改动了一句话。你的 pull request 显示只改了一个文件。你会检查哪些文档页面，才能看到这个片段在上下文中的显示效果？</p>
+<p>GitHub 的技术文档工程师 Laura Coursen（@lecoursen）打造了一个 Copilot 技能，用来查找并打开她需要检查的页面。审阅工作仍然由 Laura 亲自完成。</p>
+<p>我很认同 Laura 划定的这条界线。她把准备工作交给了 Copilot，判断权仍留给自己。不妨问问自己：我希望 Copilot 帮我准备好什么？</p>
+<p>agent skill 就是一个包含 SKILL.md 的文件夹</p>
+<p>告诉 Copilot 何时以及如何执行任务的文件夹。你可以与队友共享该文件夹、在拉取请求中审查更改，并共同完善指令。</p>
+<p>在 GitHub Copilot 应用中试用你的第一个技能</p>
+<p>首先，让 Copilot 根据文件路径学会区分文章和共享片段。你不需要 GitHub Docs 仓库或任何示例文件。Copilot 会对你提供的名称进行分类。</p>
+<p>下载 GitHub Copilot 应用并登录。在你信任的仓库中启动本地会话。</p>
+<p>1. 编写指令</p>
+<p>让 Copilot 创建 .github/skills/sort-docs/SKILL.md</p>
+<p>本次会话中，使用以下文本。请在“更改”中查看该文件。</p>
+<p>---</p>
+<p>name: sort-docs</p>
+<p>description: 在审查前对文档路径列表进行分类。</p>
+<p>---</p>
+<p>仅使用提示中提供的路径。不要使用工具。</p>
+<p>按顺序为每条路径打印一行：标签、冒号、空格、路径。</p>
+<p>使用以下标签：</p>
+<p>- 用于 content/ 下 .md 路径的文章</p>
+<p>- 用于 data/reusables/ 下 .md 路径的共享片段</p>
+<p>- 其余内容请手动检查</p>
+<p>2. 运行技能</p>
+<p>输入 /skills reload</p>
+<p>，然后提问：</p>
+<p>使用 sort-docs 技能对 content/start.md 进行分类</p>
+<p>以及 data/reusables/auth.md。</p>
+<p>检查 Copilot 是否使用了 sort-docs。将结果与下方示例进行比较。</p>
+<p>文章：content/start.md</p>
+<p>共享片段：data/reusables/auth.md</p>
+<p>如果没有出现该技能，请检查 Changes 中的文件路径，并在应用中打开 Customize &gt; Skills。</p>
+<p>3. 测试一个陌生的文件路径</p>
+<p>问：“使用 sort-docs 技能对 README.md 进行分类。”你应该会得到 Check manually: README.md</p>
+<p>。这是有意为之。这些文件夹名称是我们为本示例选定的约定。你的项目可能会使用不同的名称。</p>
+<p>现在回到那个拉取请求。假设唯一发生变更的文件是 data/reusables/auth.md</p>
+<p>。我们的技能会把它标记为共享片段。你如何找到使用它的页面？</p>
+<p>在按文件名引入片段的项目中，搜索 auth.md</p>
+<p>在你的编辑器中。如果 content/sign-in.md</p>
+<p>引用了它，就把登录指南加入你的审查清单。那个页面从未出现在 diff 中。Laura 的技能有助于完成下一步。我们的技能只会对路径进行排序。</p>
+<p>GitHub 上还有四个工作流</p>
+<p>你可以根据自己使用的工具和权限，调整这些示例提示词。Dan 的插件也已公开。</p>
+<p>对照原文核查合同摘要</p>
+<p>工作流程：GitHub 法务部门的 Dan Velton（@dvelton）会对照原文核查 AI 生成的摘要。条款编号能告诉你该去哪里查找，却无法告诉你摘要是否准确地概括了该条款。</p>
+<p>提示词：“让我看看这份摘要中每个论断背后的确切原文。”</p>
+<p>这项技能是：Dan&#x27;s Eyeball 插件包含一项技能，可以在 Word 文档中把相关摘录的高亮截图放在分析内容旁边。</p>
+<p>为什么有效：Dan 可以把 AI 工具的论断与条款原文进行比对，再判断自己是否认同这种解读。</p>
+<p>让字幕避开视频控制按钮</p>
+<p>这个工作流：Amanda Evans Kramer（@al-evans）在 GitHub 负责社交媒体。自动转录稿可能每个字都准确无误，但观众还是会发现字幕被按钮挡住，根本没法读。</p>
+<p>提示词：“用附带的 SRT 文件为这段竖屏视频添加字幕。确保文字避开 Instagram Reels 和 TikTok 的应用界面。”</p>
+<p>技能：embed-captions</p>
+<p>将提供的字幕拆分成简短的字幕段并烧录进视频。使用圆角框中的 Mona Sans 字体，字幕放在避开平台控件的安全区域内。</p>
+<p>起作用的原因：该工作流让字幕在各片段中的位置保持一致。它还会将字幕与语音和场景切换对齐，然后检查渲染后的视频是否存在时间问题和闪烁。</p>
+<p>跟进前先检查是否有回复</p>
+<p>如果我在一条消息里提出了问题，而有人在 GitHub Issue 上作出了回答，我希望在发送跟进邮件之前先找到那条回复。</p>
+<p>所以我问：“这周我在等谁？”</p>
+<p>我给自己的技能取名叫“牧猫人”。它会在它能访问的各个对话、电子邮件和 GitHub 讨论串中查找回复。如果找不到答案，它会替我起草一封跟进消息供我审阅。</p>
+<p>有时我查看一下讨论串，判断没人需要再催一次。如果有人需要，我会修改草稿，然后自己发送。</p>
+<p>将运行时间目标与团队规范进行对比</p>
+<p>工作流程：Mike Crittenden（@crittermike）是 GitHub 的一名工程经理，他会将某项服务的运行时间目标与 GitHub 的内部规范进行对比。</p>
+<p>提示词：“这项服务的运行时间目标与我们的规范有哪些差异？”</p>
+<p>技能：Mike 的 slo-review</p>
+<p>将服务级别目标（SLO）与指导原则进行对比，并列出差异供团队审阅。</p>
+<p>为什么这样做有效：团队可以从一个具体的差异入手，决定是调整目标，还是对例外情况作出解释。</p>
+<p>给队友一次机会</p>
+<p>选一个你会重复执行的工作流程。写下一个输入、你期望的结果，以及一个你更希望 Copilot 先问你、而不是自行猜测的场景。第一版要足够小，以便手动检查。</p>
+<p>要与项目共享你的技能，请提交一个包含 .github/skills/&lt;name&gt;/SKILL.md 的拉取请求。</p>
+<p>。在 README 中添加指向它的链接。附上命令、示例输入和预期输出。</p>
+<p>请一位队友在你不作解释的情况下，在分支上试用这个 skill。用对方提出的第一个问题来改进 SKILL.md。</p>
+<p>.</p>
+<p>每个人都必须能访问仓库、Copilot，以及工作流中用到的工具或数据。说明文字不会授予或限制权限。请使用工具中的权限设置来限制 skill 能做什么。</p>
+<p>下一步</p>
+<p>跨项目使用 skill。若供个人使用，放在 ~/.copilot/skills/&lt;name&gt;/SKILL.md。</p>
+<p>若用作团队共享，可创建一个私有仓库，例如 my-skills。</p>
+<p>然后在其中放置 skills/&lt;name&gt;/SKILL.md。</p>
+<p>文件夹结构。给团队成员授予读取权限。仅此还不能加载技能。审阅过某个技能后，他们可以将整个文件夹复制到 ~/.copilot/skills/</p>
+<p>然后在应用中启动一个新的本地会话。</p>
+<p>更喜欢用终端？启动 copilot</p>
+<p>在同一项目中，输入 /sort-docs content/start.md data/reusables/auth.md</p>
+<p>.</p>
+<p>也可以选择用 GitHub CLI 预览公共技能。如果你想使用这条可选路径，请安装 GitHub CLI。它与 GitHub Copilot 应用和 Copilot CLI 是不同的工具。使用 GitHub CLI 2.90.0 或更高版本，在终端中运行：</p>
+<p>gh skill preview github/awesome-copilot documentation-writer</p>
+<p>这里展示的是说明内容。它不会安装技能，也不会写入文档。在安装技能之前，请先审阅相关文件和任何脚本。如果你改编了别人的作品，请检查许可协议，并保留所有必需的署名。</p>
+<p>贡献你自己的技能。去掉私人信息，并确认你拥有分享权限。如果它能填补 Awesome Copilot 的空白，请按照贡献指南提交。</p>
+<p>你可以在 GitHub Community 中寻求帮助。关于在不同工具之间共享技能的更多信息，请参阅“构建一次，在任意智能体上运行”。</p>
+<p>准备好试一试了吗？下载 GitHub Copilot 应用，构建 sort-docs，然后修改其中一条规则，使其符合你们团队的工作方式。</p>
+<hr><p><a href="https://blog.github.com/ai-and-ml/github-copilot/these-are-the-copilot-skills-github-employees-use-every-day/">阅读原文</a> · These are the Copilot skills GitHub employees use every day</p>]]></content:encoded>
+    <dc:creator>Ashley Wolf</dc:creator>
+  </item>
+  <item>
+    <title>将自定义 CodeQL 查询添加到代码扫描</title>
+    <link>https://blog.github.com/security/adding-custom-codeql-queries-to-code-scanning/</link>
+    <guid isPermaLink="false">d805e3fc59e33dcd6beb</guid>
+    <pubDate>Sat, 19 Dec 2026 00:00:00 +0800</pubDate>
+    <description><![CDATA[<p>将自定义 CodeQL 查询添加到 Code Scanning</p>
+<p>了解如何在高级设置中配置选项并添加自定义 CodeQL 查询。</p>
+<p>CodeQL 是一种静态代码分析工具，用于发现代码中的漏洞，并内置于 GitHub 的 Code Scanning 中。在大多数情况下，默认设置已经足够，但在某些情况下，例如，当你希望捕获特定于你的代码库的缺陷类别时，设置自定义 CodeQL 查询可能会有所帮助。</p>
+<p>CodeQL 通过获取项目的源代码，将代码解析为关于源代码的事实数据库（即 CodeQL 数据库），然后运行专门的 CodeQL 查询来发现代码中的漏洞模式，从而找出漏洞。GitHub 上开源仓库的维护者可以免费启用基于 CodeQL 的 Code Scanning，以检测其项目中的漏洞。</p>
+<p>Code Scanning 会启动一个 GitHub Actions 工作流，运行 CodeQL 分析以检测各种漏洞类型，然后将结果上传到仓库的 Code Scanning 选项卡。</p>
+<p>你可以通过以下三种方式之一配置基于 CodeQL 的 Code Scanning：</p>
+<p>- 默认设置：自动选择要分析的语言、要运行的查询套件，以及触发扫描的事件。</p>
+<p>- 高级设置：将 CodeQL 工作流添加到你的仓库。由于 CodeQL 是通过 actions 工作流运行的，因此可以像其他 actions 工作流一样进行自定义，以最好地满足你的项目需求，例如在每次 push、每次 pull request、按计划运行时触发等。</p>
+<p>- 在外部 CI 系统中：直接运行 CodeQL CLI，并将结果上传到 GitHub。</p>
+<p>使用默认设置非常简单，只需点击几下即可启用。不过，如果你想借助 CodeQL 从代码扫描中获得更多收益，可能就需要在高级设置中配置各项选项，并添加自定义 CodeQL 查询。在本篇博客中，我们将逐步介绍具体的操作方法。</p>
+<p>Code Scanning 高级设置</p>
+<p>我们将以 Exiv2/exiv2 和 pypi/warehouse 中的 code scanning 配置为例，让你更直观地了解有哪些可用选项。</p>
+<p>在 GitHub 上启用 CodeQL 代码扫描时，系统会提供两种选择：默认设置和高级设置。如果选择高级设置，系统会自动为你生成一个专门用于扫描仓库代码的 actions 工作流文件。你也可以自行添加 actions 工作流。从整体上看，该 actions 工作流会执行以下操作：</p>
+<p>- 使用以下方式检出代码：</p>
+<p>actions/checkout</p>
+<p>。你可以在这里添加下载子模块和依赖项的步骤。- 使用以下方式初始化 CodeQL：</p>
+<p>github/codeql-action/init</p>
+<p>以开始 CodeQL 分析。你可以直接在工作流中或单独的 yaml 文件中添加 CodeQL 配置选项（参见“CodeQL 配置”章节）。- 可选：使用以下方式构建代码：</p>
+<p>github/codeql-action/autobuild</p>
+<p>或者，你也可以提供手动构建步骤（请参阅“语言与构建模式选择”和“其他构建步骤（可选）”部分）。- 使用以下操作执行 CodeQL 分析：</p>
+<p>github/codeql-action/analyze</p>
+<p>.</p>
+<p>如需了解 Actions 工作流如何运作以及如何配置的提示，请参阅这份 Actions 速查表。</p>
+<p>工作流配置选项</p>
+<p>你可以为 Code Scanning 自定义 Actions 工作流。下面列出了 Code Scanning 最常用的一些 Actions 配置选项，部分要点设有单独章节：</p>
+<p>- 触发选项 -</p>
+<p>push</p>
+<p>、pull_request</p>
+<p>、schedule</p>
+<p>等。更多选项请参阅文档。- 要扫描的语言和要使用的构建模式，这些将根据你仓库中使用的语言自动填写。</p>
+<p>- 安装额外的依赖项和子模块，以便它们被纳入所分析的代码中。例如，</p>
+<p>仓库</p>
+<p>包含安装 Python 和依赖项的设置步骤。- 使用以下方式过滤掉要忽略的文件和路径：</p>
+<p>paths-ignore</p>
+<p>，这样就不会为这些文件创建警报。如果你对某种语言使用手动</p>
+<p>构建模式，请遵循“过滤掉无关文件夹中的结果”一节中的指南。- 当然还有 CodeQL 配置！我们将在单独的配置文件中完成这项配置：</p>
+<p>codeql-config.yml</p>
+<p>并在下方的“CodeQL 配置”部分列出可选方案。</p>
+<p>可参阅 exiv2 和 warehouse 的 CodeQL 分析 actions 工作流作为示例。</p>
+<p>语言与构建模式选择</p>
+<p>生成的 Actions 工作流将包含一个部分，以矩阵形式列出要分析的语言和使用的构建模式。默认情况下，工作流会指定一个语言矩阵，包含创建该工作流时仓库中所有 CodeQL 支持的语言。例如，要让 CodeQL 同时扫描 actions 工作流以及仓库中的 C/C++ 和 Python 代码：</p>
+<p>strategy:</p>
+<p>fail-fast: false</p>
+<p>matrix:</p>
+<p>include:</p>
+<p>- language: actions</p>
+<p>build-mode: none</p>
+<p>- language: cpp</p>
+<p>build-mode: manual</p>
+<p>- language: python</p>
+<p>build-mode: none</p>
+<p>在大多数情况下，你可以保持语言</p>
+<p>和构建模式</p>
+<p>选项在生成的 Actions 工作流矩阵中不变。不过，对于一些用编译型语言编写的代码库，你可能需要使用 autobuild</p>
+<p>模式，在该模式下 CodeQL 会尝试推断构建步骤应该是什么，或者使用手动</p>
+<p>模式，在该模式下，我们会在工作流后续的某个步骤中明确列出构建步骤应该是什么。有关编译型语言的构建模式的更多信息，请参阅相应内容。</p>
+<p>CodeQL 配置</p>
+<p>在使用 github/codeql-action/init</p>
+<p>操作的步骤中，我们可以配置要运行的额外 CodeQL 查询套件或自定义查询。</p>
+<p>查询选择</p>
+<p>GitHub 为每种语言提供了三个查询套件：</p>
+<p>- 默认查询套件，包含在 Default Code Scanning 设置中，收录了误报率最低的精选查询。</p>
+<p>security-extended</p>
+<p>，包含默认套件中的查询，以及与安全相关的额外查询，这些查询的误报率可能更高。security-and-quality</p>
+<p>，包含 security-extended 中的查询</p>
+<p>，以及用于发现代码质量相关问题的额外查询。</p>
+<p>你可以在文档中查看每种语言各自的查询套件包含哪些查询，例如这里的 Python 查询套件。</p>
+<p>你也可以使用其他查询套件或查询包，或者创建自己的（在“创建和共享自定义 CodeQL 查询”一节中会详细介绍）。下面是几个常用示例：</p>
+<p>如果你想使用默认套件，这里无需做任何改动。若要使用例如 security-extended</p>
+<p>，请使用 queries: security-extended</p>
+<p>放在 with: 下：</p>
+<p>。对于外部查询包，请使用 packs: scope/pack</p>
+<p>。例如：</p>
+<p>- uses: github/codeql-action/init@v4</p>
+<p>with:</p>
+<p>languages: ${{ matrix.language }}</p>
+<p>build-mode: ${{ matrix.build-mode }}</p>
+<p>packs: githubsecuritylab/codeql-${{ matrix.language }}-queries</p>
+<p>注意</p>
+<p>关于所用 action 的版本，这里以 v4 为例</p>
+<p>：我们建议使用工作流锁文件。锁文件会把工作流所依赖的每个 action 固定到某个 commit SHA，确保实际运行的 action 代码版本与你预期的一致。关于如何在仓库中使用工作流锁文件，请参阅这份快速入门指南。或者，也可以把工作流固定到你所用 action 版本标签对应的 commit SHA。</p>
+<p>单独的 CodeQL 配置文件</p>
+<p>我们还可以在单独的配置文件中设置查询配置。例如，可以放在一个单独的 codeql-config.yml</p>
+<p>文件中，该文件位于 .github/codeql</p>
+<p>文件夹下（注意：文件名可任意指定，位置也可任意放置，这里的命名方式只是一种约定）。把查询配置放在单独的文件中会更便于移植。此外，也可以配置一个 codeql-config.yml</p>
+<p>以在一个组织内的多个仓库中使用。</p>
+<p>- name: 初始化 CodeQL</p>
+<p>uses: github/codeql-action/init@v4</p>
+<p>with:</p>
+<p>config-file: .github/codeql/codeql-config.yml</p>
+<p>在我们的示例中，codeql-config.yml</p>
+<p>文件配置为运行 security-extended 查询套件</p>
+<p>以及 .github/codeql-queries/cpp-queries 文件夹中的任何查询</p>
+<p>查询过滤器还排除了一些不相关的查询。</p>
+<p>.github/codeql/codeql-config.yml</p>
+<p>query-filters:</p>
+<p>- exclude:</p>
+<p>id:</p>
+<p>- cpp/openssl-heartbleed</p>
+<p>- cpp/cgi-xss</p>
+<p>附加构建步骤（可选）</p>
+<p>在大多数情况下，你可以使用 build-mode: none</p>
+<p>来配置高级代码扫描，但如果你的代码库使用了会在构建过程中生成文件、且这些文件需要纳入 CodeQL 分析的构建步骤，则存在例外。对于大多数编译型语言，使用构建模式 none</p>
+<p>或 autobuild</p>
+<p>就足够了，但如果你遇到 CodeQL 构建错误，可能需要为代码库添加构建步骤。例如，你可能需要指定要使用的构建过程。</p>
+<p>- name: Build (manual)</p>
+<p>if: matrix.build-mode == &#x27;manual&#x27;</p>
+<p>shell: bash</p>
+<p>run: |</p>
+<p>spin build</p>
+<p>请记住，如果你的代码库在构建时需要子模块或依赖项，可以在这一步运行相应的步骤，或者在 actions/checkout 步骤之后运行。</p>
+<p>step.</p>
+<p>过滤掉无关文件夹的结果</p>
+<p>CodeQL 分析完成后，会以 SARIF 格式生成告警结果。</p>
+<p>对于解释型语言以及没有自定义构建步骤的编译型语言，我们可以通过添加 paths-ignore 将不相关的文件夹从分析中过滤掉</p>
+<p>到自定义配置文件中。例如，warehouse 排除了多个文件夹。</p>
+<p>不过，如果我们使用的是 build-mode: manual</p>
+<p>，那么与使用 paths-ignore 不同，</p>
+<p>我们可以在分析完成后使用单独的 filter-sarif 将不相关的文件夹从结果中过滤掉</p>
+<p>action。使用 filter-sarif</p>
+<p>从 SARIF 中移除无关文件夹中的结果。例如：</p>
+<p>- name: Perform CodeQL Analysis</p>
+<p>uses: github/codeql-action/analyze@v4</p>
+<p>with:</p>
+<p>category: &quot;/language:${{matrix.language}}&quot;</p>
+<p>output: sarif-results</p>
+<p>upload: failure-only</p>
+<p>- name: 筛选 SARIF 结果</p>
+<p>if: matrix.language == &#x27;cpp&#x27;</p>
+<p>uses: advanced-security/filter-sarif@v1</p>
+<p>with:</p>
+<p>patterns: |</p>
+<p>-dist/**</p>
+<p>-build/**</p>
+<p>-test/**</p>
+<p>input: sarif-results/cpp.sarif</p>
+<p>output: sarif-results/cpp.sarif</p>
+<p>- name: 上传 SARIF</p>
+<p>uses: github/codeql-action/upload-sarif@v4</p>
+<p>with:</p>
+<p>sarif_file: sarif-results</p>
+<p>这里我们过滤掉来自 dist 的结果</p>
+<p>，以构建</p>
+<p>，并进行测试</p>
+<p>文件夹。</p>
+<p>创建自定义 CodeQL 查询并将其添加到代码扫描</p>
+<p>如果你想捕获特定于代码库的缺陷或漏洞，可以为它们创建 CodeQL 查询，并将其添加到代码扫描配置中，这样每次运行 CodeQL 时都会执行这些查询。</p>
+<p>另外，如果你的项目是一个供他人使用的库，它可能拥有自己的源点、汇点或不安全的使用方式，例如未使用安全默认值。在这种情况下，你可能需要为源点和汇点创建 CodeQL 模型，或编写查询，使用你的库的项目可以将这些内容添加到自己的代码扫描配置中。</p>
+<p>创建和测试 CodeQL 查询或模型最简单的方法是使用 VS Code CodeQL Starter Workspace。</p>
+<p>使用 Copilot 创建自定义 CodeQL 查询和模型</p>
+<p>要了解你的代码库可以编写哪些查询，需要深入了解代码库、可能影响它的安全漏洞，以及知道如何编写 CodeQL。取决于你的项目是独立应用还是库，你可能想编写查询来发现代码库中常见的 bug，或者编写 CodeQL 模型，以防你的项目可能被以不安全的方式使用（例如，如果它允许不太安全的默认设置，你可能希望用户能够用 CodeQL 发现这种情况）。</p>
+<p>你可以提示 Copilot 建议可用于代码扫描设置的 CodeQL 查询和模型。openapistack/openapi-backend 的维护者 anttiviljami 向 Copilot 提供了代码库的威胁模型和一个提示：</p>
+<p>研究这个库是否存在不安全的设置 / 用法 / 配置，我们可以为此分发一个 CodeQL 查询</p>
+<p>随后，Copilot 创建了包含查询和模型的 QL 包，这些包可以检测该库可能被使用的不安全方式，openapi-backend 的用户</p>
+<p>可以在其高级代码扫描设置中添加这些包和模型。这些包可在 openapistack/openapi-backend-codeql 中找到。</p>
+<p>在 VS Code CodeQL Starter 工作区中创建 QL 包</p>
+<p>要运行 CodeQL 查询，我们需要 CodeQL 包，这些包是包含 qlpack.yml 的目录。</p>
+<p>该文件包含运行该目录中查询所需的依赖项信息，并用于打包和版本化查询。</p>
+<p>VS Code CodeQL Starter 工作区包含适用于每种语言的 CodeQL 包，你可以用它们来编写和测试查询；不过如果你想创建并分享查询，就需要创建自己的 CodeQL 包。你可以使用 CodeQL CLI 来创建，方式包括使用 gh</p>
+<p>CLI 扩展、自行安装，或使用 VS Code CodeQL 扩展自带的 CodeQL CLI。</p>
+<p>简而言之，你需要先创建一个包：</p>
+<p>codeql pack init my-repo/repo-codeql-queries-cpp</p>
+<p>然后添加并安装它的依赖项：</p>
+<p>codeql pack add codeql/cpp-all</p>
+<p>codeql pack install</p>
+<p>这将创建一个内容如下的 QL 包：</p>
+<p>---</p>
+<p>library: false</p>
+<p>warnOnImplicitThis: false</p>
+<p>name: my-repo/repo-codeql-queries-cpp</p>
+<p>version: 1.0.0</p>
+<p>dependencies:</p>
+<p>codeql/cpp-all: ^8.0.1</p>
+<p>详细步骤请参阅本指南，了解如何使用 CodeQL 包创建和共享 CodeQL 查询。</p>
+<p>编写 CodeQL 查询并上传到你的仓库</p>
+<p>《CodeQL 从零到精通 第 2 部分：CodeQL 入门》更深入地介绍了如何编写 CodeQL 查询。简而言之：先获取代码库的 CodeQL 数据库，在 VS Code CodeQL Starter Workspace 中带有 CodeQL 包的文件夹里编写查询并对代码库运行，然后根据高级代码扫描设置将包和查询上传到仓库，或者发布该包并在 CodeQL 配置中引用它。</p>
+<p>在“单独的 CodeQL 配置文件”一节中，我们介绍了 CodeQL 配置，这里再次列出以便参考：</p>
+<p>name: &quot;Advanced CodeQL config&quot;</p>
+<p>查询：</p>
+<p>- 使用：security-extended</p>
+<p>- 使用：./.github/codeql-queries/cpp-queries</p>
+<p>查询过滤器：</p>
+<p>- 排除：</p>
+<p>id：</p>
+<p>（原文较长，以上为节选，完整内容请点开原文）</p>
+<hr><p><a href="https://blog.github.com/security/adding-custom-codeql-queries-to-code-scanning/">阅读原文</a> · Adding custom CodeQL queries to Code Scanning</p>]]></description>
+    <content:encoded><![CDATA[<p>将自定义 CodeQL 查询添加到 Code Scanning</p>
+<p>了解如何在高级设置中配置选项并添加自定义 CodeQL 查询。</p>
+<p>CodeQL 是一种静态代码分析工具，用于发现代码中的漏洞，并内置于 GitHub 的 Code Scanning 中。在大多数情况下，默认设置已经足够，但在某些情况下，例如，当你希望捕获特定于你的代码库的缺陷类别时，设置自定义 CodeQL 查询可能会有所帮助。</p>
+<p>CodeQL 通过获取项目的源代码，将代码解析为关于源代码的事实数据库（即 CodeQL 数据库），然后运行专门的 CodeQL 查询来发现代码中的漏洞模式，从而找出漏洞。GitHub 上开源仓库的维护者可以免费启用基于 CodeQL 的 Code Scanning，以检测其项目中的漏洞。</p>
+<p>Code Scanning 会启动一个 GitHub Actions 工作流，运行 CodeQL 分析以检测各种漏洞类型，然后将结果上传到仓库的 Code Scanning 选项卡。</p>
+<p>你可以通过以下三种方式之一配置基于 CodeQL 的 Code Scanning：</p>
+<p>- 默认设置：自动选择要分析的语言、要运行的查询套件，以及触发扫描的事件。</p>
+<p>- 高级设置：将 CodeQL 工作流添加到你的仓库。由于 CodeQL 是通过 actions 工作流运行的，因此可以像其他 actions 工作流一样进行自定义，以最好地满足你的项目需求，例如在每次 push、每次 pull request、按计划运行时触发等。</p>
+<p>- 在外部 CI 系统中：直接运行 CodeQL CLI，并将结果上传到 GitHub。</p>
+<p>使用默认设置非常简单，只需点击几下即可启用。不过，如果你想借助 CodeQL 从代码扫描中获得更多收益，可能就需要在高级设置中配置各项选项，并添加自定义 CodeQL 查询。在本篇博客中，我们将逐步介绍具体的操作方法。</p>
+<p>Code Scanning 高级设置</p>
+<p>我们将以 Exiv2/exiv2 和 pypi/warehouse 中的 code scanning 配置为例，让你更直观地了解有哪些可用选项。</p>
+<p>在 GitHub 上启用 CodeQL 代码扫描时，系统会提供两种选择：默认设置和高级设置。如果选择高级设置，系统会自动为你生成一个专门用于扫描仓库代码的 actions 工作流文件。你也可以自行添加 actions 工作流。从整体上看，该 actions 工作流会执行以下操作：</p>
+<p>- 使用以下方式检出代码：</p>
+<p>actions/checkout</p>
+<p>。你可以在这里添加下载子模块和依赖项的步骤。- 使用以下方式初始化 CodeQL：</p>
+<p>github/codeql-action/init</p>
+<p>以开始 CodeQL 分析。你可以直接在工作流中或单独的 yaml 文件中添加 CodeQL 配置选项（参见“CodeQL 配置”章节）。- 可选：使用以下方式构建代码：</p>
+<p>github/codeql-action/autobuild</p>
+<p>或者，你也可以提供手动构建步骤（请参阅“语言与构建模式选择”和“其他构建步骤（可选）”部分）。- 使用以下操作执行 CodeQL 分析：</p>
+<p>github/codeql-action/analyze</p>
+<p>.</p>
+<p>如需了解 Actions 工作流如何运作以及如何配置的提示，请参阅这份 Actions 速查表。</p>
+<p>工作流配置选项</p>
+<p>你可以为 Code Scanning 自定义 Actions 工作流。下面列出了 Code Scanning 最常用的一些 Actions 配置选项，部分要点设有单独章节：</p>
+<p>- 触发选项 -</p>
+<p>push</p>
+<p>、pull_request</p>
+<p>、schedule</p>
+<p>等。更多选项请参阅文档。- 要扫描的语言和要使用的构建模式，这些将根据你仓库中使用的语言自动填写。</p>
+<p>- 安装额外的依赖项和子模块，以便它们被纳入所分析的代码中。例如，</p>
+<p>仓库</p>
+<p>包含安装 Python 和依赖项的设置步骤。- 使用以下方式过滤掉要忽略的文件和路径：</p>
+<p>paths-ignore</p>
+<p>，这样就不会为这些文件创建警报。如果你对某种语言使用手动</p>
+<p>构建模式，请遵循“过滤掉无关文件夹中的结果”一节中的指南。- 当然还有 CodeQL 配置！我们将在单独的配置文件中完成这项配置：</p>
+<p>codeql-config.yml</p>
+<p>并在下方的“CodeQL 配置”部分列出可选方案。</p>
+<p>可参阅 exiv2 和 warehouse 的 CodeQL 分析 actions 工作流作为示例。</p>
+<p>语言与构建模式选择</p>
+<p>生成的 Actions 工作流将包含一个部分，以矩阵形式列出要分析的语言和使用的构建模式。默认情况下，工作流会指定一个语言矩阵，包含创建该工作流时仓库中所有 CodeQL 支持的语言。例如，要让 CodeQL 同时扫描 actions 工作流以及仓库中的 C/C++ 和 Python 代码：</p>
+<p>strategy:</p>
+<p>fail-fast: false</p>
+<p>matrix:</p>
+<p>include:</p>
+<p>- language: actions</p>
+<p>build-mode: none</p>
+<p>- language: cpp</p>
+<p>build-mode: manual</p>
+<p>- language: python</p>
+<p>build-mode: none</p>
+<p>在大多数情况下，你可以保持语言</p>
+<p>和构建模式</p>
+<p>选项在生成的 Actions 工作流矩阵中不变。不过，对于一些用编译型语言编写的代码库，你可能需要使用 autobuild</p>
+<p>模式，在该模式下 CodeQL 会尝试推断构建步骤应该是什么，或者使用手动</p>
+<p>模式，在该模式下，我们会在工作流后续的某个步骤中明确列出构建步骤应该是什么。有关编译型语言的构建模式的更多信息，请参阅相应内容。</p>
+<p>CodeQL 配置</p>
+<p>在使用 github/codeql-action/init</p>
+<p>操作的步骤中，我们可以配置要运行的额外 CodeQL 查询套件或自定义查询。</p>
+<p>查询选择</p>
+<p>GitHub 为每种语言提供了三个查询套件：</p>
+<p>- 默认查询套件，包含在 Default Code Scanning 设置中，收录了误报率最低的精选查询。</p>
+<p>security-extended</p>
+<p>，包含默认套件中的查询，以及与安全相关的额外查询，这些查询的误报率可能更高。security-and-quality</p>
+<p>，包含 security-extended 中的查询</p>
+<p>，以及用于发现代码质量相关问题的额外查询。</p>
+<p>你可以在文档中查看每种语言各自的查询套件包含哪些查询，例如这里的 Python 查询套件。</p>
+<p>你也可以使用其他查询套件或查询包，或者创建自己的（在“创建和共享自定义 CodeQL 查询”一节中会详细介绍）。下面是几个常用示例：</p>
+<p>如果你想使用默认套件，这里无需做任何改动。若要使用例如 security-extended</p>
+<p>，请使用 queries: security-extended</p>
+<p>放在 with: 下：</p>
+<p>。对于外部查询包，请使用 packs: scope/pack</p>
+<p>。例如：</p>
+<p>- uses: github/codeql-action/init@v4</p>
+<p>with:</p>
+<p>languages: ${{ matrix.language }}</p>
+<p>build-mode: ${{ matrix.build-mode }}</p>
+<p>packs: githubsecuritylab/codeql-${{ matrix.language }}-queries</p>
+<p>注意</p>
+<p>关于所用 action 的版本，这里以 v4 为例</p>
+<p>：我们建议使用工作流锁文件。锁文件会把工作流所依赖的每个 action 固定到某个 commit SHA，确保实际运行的 action 代码版本与你预期的一致。关于如何在仓库中使用工作流锁文件，请参阅这份快速入门指南。或者，也可以把工作流固定到你所用 action 版本标签对应的 commit SHA。</p>
+<p>单独的 CodeQL 配置文件</p>
+<p>我们还可以在单独的配置文件中设置查询配置。例如，可以放在一个单独的 codeql-config.yml</p>
+<p>文件中，该文件位于 .github/codeql</p>
+<p>文件夹下（注意：文件名可任意指定，位置也可任意放置，这里的命名方式只是一种约定）。把查询配置放在单独的文件中会更便于移植。此外，也可以配置一个 codeql-config.yml</p>
+<p>以在一个组织内的多个仓库中使用。</p>
+<p>- name: 初始化 CodeQL</p>
+<p>uses: github/codeql-action/init@v4</p>
+<p>with:</p>
+<p>config-file: .github/codeql/codeql-config.yml</p>
+<p>在我们的示例中，codeql-config.yml</p>
+<p>文件配置为运行 security-extended 查询套件</p>
+<p>以及 .github/codeql-queries/cpp-queries 文件夹中的任何查询</p>
+<p>查询过滤器还排除了一些不相关的查询。</p>
+<p>.github/codeql/codeql-config.yml</p>
+<p>query-filters:</p>
+<p>- exclude:</p>
+<p>id:</p>
+<p>- cpp/openssl-heartbleed</p>
+<p>- cpp/cgi-xss</p>
+<p>附加构建步骤（可选）</p>
+<p>在大多数情况下，你可以使用 build-mode: none</p>
+<p>来配置高级代码扫描，但如果你的代码库使用了会在构建过程中生成文件、且这些文件需要纳入 CodeQL 分析的构建步骤，则存在例外。对于大多数编译型语言，使用构建模式 none</p>
+<p>或 autobuild</p>
+<p>就足够了，但如果你遇到 CodeQL 构建错误，可能需要为代码库添加构建步骤。例如，你可能需要指定要使用的构建过程。</p>
+<p>- name: Build (manual)</p>
+<p>if: matrix.build-mode == &#x27;manual&#x27;</p>
+<p>shell: bash</p>
+<p>run: |</p>
+<p>spin build</p>
+<p>请记住，如果你的代码库在构建时需要子模块或依赖项，可以在这一步运行相应的步骤，或者在 actions/checkout 步骤之后运行。</p>
+<p>step.</p>
+<p>过滤掉无关文件夹的结果</p>
+<p>CodeQL 分析完成后，会以 SARIF 格式生成告警结果。</p>
+<p>对于解释型语言以及没有自定义构建步骤的编译型语言，我们可以通过添加 paths-ignore 将不相关的文件夹从分析中过滤掉</p>
+<p>到自定义配置文件中。例如，warehouse 排除了多个文件夹。</p>
+<p>不过，如果我们使用的是 build-mode: manual</p>
+<p>，那么与使用 paths-ignore 不同，</p>
+<p>我们可以在分析完成后使用单独的 filter-sarif 将不相关的文件夹从结果中过滤掉</p>
+<p>action。使用 filter-sarif</p>
+<p>从 SARIF 中移除无关文件夹中的结果。例如：</p>
+<p>- name: Perform CodeQL Analysis</p>
+<p>uses: github/codeql-action/analyze@v4</p>
+<p>with:</p>
+<p>category: &quot;/language:${{matrix.language}}&quot;</p>
+<p>output: sarif-results</p>
+<p>upload: failure-only</p>
+<p>- name: 筛选 SARIF 结果</p>
+<p>if: matrix.language == &#x27;cpp&#x27;</p>
+<p>uses: advanced-security/filter-sarif@v1</p>
+<p>with:</p>
+<p>patterns: |</p>
+<p>-dist/**</p>
+<p>-build/**</p>
+<p>-test/**</p>
+<p>input: sarif-results/cpp.sarif</p>
+<p>output: sarif-results/cpp.sarif</p>
+<p>- name: 上传 SARIF</p>
+<p>uses: github/codeql-action/upload-sarif@v4</p>
+<p>with:</p>
+<p>sarif_file: sarif-results</p>
+<p>这里我们过滤掉来自 dist 的结果</p>
+<p>，以构建</p>
+<p>，并进行测试</p>
+<p>文件夹。</p>
+<p>创建自定义 CodeQL 查询并将其添加到代码扫描</p>
+<p>如果你想捕获特定于代码库的缺陷或漏洞，可以为它们创建 CodeQL 查询，并将其添加到代码扫描配置中，这样每次运行 CodeQL 时都会执行这些查询。</p>
+<p>另外，如果你的项目是一个供他人使用的库，它可能拥有自己的源点、汇点或不安全的使用方式，例如未使用安全默认值。在这种情况下，你可能需要为源点和汇点创建 CodeQL 模型，或编写查询，使用你的库的项目可以将这些内容添加到自己的代码扫描配置中。</p>
+<p>创建和测试 CodeQL 查询或模型最简单的方法是使用 VS Code CodeQL Starter Workspace。</p>
+<p>使用 Copilot 创建自定义 CodeQL 查询和模型</p>
+<p>要了解你的代码库可以编写哪些查询，需要深入了解代码库、可能影响它的安全漏洞，以及知道如何编写 CodeQL。取决于你的项目是独立应用还是库，你可能想编写查询来发现代码库中常见的 bug，或者编写 CodeQL 模型，以防你的项目可能被以不安全的方式使用（例如，如果它允许不太安全的默认设置，你可能希望用户能够用 CodeQL 发现这种情况）。</p>
+<p>你可以提示 Copilot 建议可用于代码扫描设置的 CodeQL 查询和模型。openapistack/openapi-backend 的维护者 anttiviljami 向 Copilot 提供了代码库的威胁模型和一个提示：</p>
+<p>研究这个库是否存在不安全的设置 / 用法 / 配置，我们可以为此分发一个 CodeQL 查询</p>
+<p>随后，Copilot 创建了包含查询和模型的 QL 包，这些包可以检测该库可能被使用的不安全方式，openapi-backend 的用户</p>
+<p>可以在其高级代码扫描设置中添加这些包和模型。这些包可在 openapistack/openapi-backend-codeql 中找到。</p>
+<p>在 VS Code CodeQL Starter 工作区中创建 QL 包</p>
+<p>要运行 CodeQL 查询，我们需要 CodeQL 包，这些包是包含 qlpack.yml 的目录。</p>
+<p>该文件包含运行该目录中查询所需的依赖项信息，并用于打包和版本化查询。</p>
+<p>VS Code CodeQL Starter 工作区包含适用于每种语言的 CodeQL 包，你可以用它们来编写和测试查询；不过如果你想创建并分享查询，就需要创建自己的 CodeQL 包。你可以使用 CodeQL CLI 来创建，方式包括使用 gh</p>
+<p>CLI 扩展、自行安装，或使用 VS Code CodeQL 扩展自带的 CodeQL CLI。</p>
+<p>简而言之，你需要先创建一个包：</p>
+<p>codeql pack init my-repo/repo-codeql-queries-cpp</p>
+<p>然后添加并安装它的依赖项：</p>
+<p>codeql pack add codeql/cpp-all</p>
+<p>codeql pack install</p>
+<p>这将创建一个内容如下的 QL 包：</p>
+<p>---</p>
+<p>library: false</p>
+<p>warnOnImplicitThis: false</p>
+<p>name: my-repo/repo-codeql-queries-cpp</p>
+<p>version: 1.0.0</p>
+<p>dependencies:</p>
+<p>codeql/cpp-all: ^8.0.1</p>
+<p>详细步骤请参阅本指南，了解如何使用 CodeQL 包创建和共享 CodeQL 查询。</p>
+<p>编写 CodeQL 查询并上传到你的仓库</p>
+<p>《CodeQL 从零到精通 第 2 部分：CodeQL 入门》更深入地介绍了如何编写 CodeQL 查询。简而言之：先获取代码库的 CodeQL 数据库，在 VS Code CodeQL Starter Workspace 中带有 CodeQL 包的文件夹里编写查询并对代码库运行，然后根据高级代码扫描设置将包和查询上传到仓库，或者发布该包并在 CodeQL 配置中引用它。</p>
+<p>在“单独的 CodeQL 配置文件”一节中，我们介绍了 CodeQL 配置，这里再次列出以便参考：</p>
+<p>name: &quot;Advanced CodeQL config&quot;</p>
+<p>查询：</p>
+<p>- 使用：security-extended</p>
+<p>- 使用：./.github/codeql-queries/cpp-queries</p>
+<p>查询过滤器：</p>
+<p>- 排除：</p>
+<p>id：</p>
+<p>（原文较长，以上为节选，完整内容请点开原文）</p>
+<hr><p><a href="https://blog.github.com/security/adding-custom-codeql-queries-to-code-scanning/">阅读原文</a> · Adding custom CodeQL queries to Code Scanning</p>]]></content:encoded>
+    <dc:creator>Sylwia Budzynska</dc:creator>
+  </item>
+  <item>
+    <title>GitHub Copilot Fusion 如何选择模型，以及 GitHub Copilot Day 上的其他疑问</title>
+    <link>https://blog.github.com/ai-and-ml/how-github-copilot-fusion-picks-a-model-and-other-questions-from-github-copilot-day/</link>
+    <guid isPermaLink="false">dabf5184940eba96dbaa</guid>
+    <pubDate>Fri, 18 Dec 2026 07:34:10 +0800</pubDate>
+    <description><![CDATA[<p><img src="https://i.ytimg.com/vi/BGAVxG5_ybs/hqdefault.jpg" alt=""></p>
+<p>GitHub Copilot Fusion 如何挑选模型，以及 GitHub Copilot Day 上的其他问题</p>
+<p>获取 GitHub Copilot Day 上最受关注问题的解答，内容涵盖 Copilot Fusion 如何挑选模型、代码审查的微调、自动化构建，以及如何让 AI 成本可预测。</p>
+<p>GitHub Copilot Day 于 2026 年 12 月 15 日进行了直播，介绍了打造这些产品的人以及使用它们的开发者所带来的最新、最棒的内容。</p>
+<p>如果你错过了这场活动，以下是我们讨论的内容：</p>
+<p>- GitHub Copilot Fusion 会按照你选择的投入程度，为每项任务挑选模型或模型组合。我们还与 Microsoft AI for Good Lab 建立了合作，并公布了 Copilot Fusion 带来的新节能成果：相比 Claude Code 上的 Opus 5.5 Max，成本降低 58%，能耗降低 41%。</p>
+<p>- GitHub Copilot 中的软件工厂可将团队的标准、检查和审查融入智能体能够全天候运行的工作流。你负责把握方向、审查结果，并决定哪些内容可以合并。你可以借助 Copilot SDK 搭配决策模型和编程式工具调用（两者目前均处于公开预览阶段）来构建这些工厂。</p>
+<p>- 在云会话中使用计算机功能后，GitHub Copilot 可以在其云沙箱中运行并测试应用，然后分享截图和视频供你查看。云沙箱现在提供文件浏览器、终端、端口转发和 Tailscale 连接，且这些功能均已正式可用。</p>
+<p>- 自动化可以在仓库之间复制，通过链接共享，并把结果附加到议题和拉取请求上。</p>
+<p>在 GitHub Copilot 代码审查中，自适应和 Max 审查力度、机密保护 AI 扫描、依赖项漏洞扫描以及许可证扫描现已正式可用。</p>
+<p>- 云端的 Agent Merge 可以处理代码审查反馈和代码扫描警报，组织只需通过一项策略即可开启。</p>
+<p>- Pull request 产物已进入公开预览阶段，GitHub Noodles 则处于定向邀请的技术预览阶段。</p>
+<p>- OpenAI 的应用型 AI 工程师 Mary Shaw 在 VS Code 中为示例在线商店添加 3D 家具摆放功能，借此展示了 GitHub Copilot 中的 GPT-6.3 Astra。GPT-6.3 Astra 已在 GitHub Copilot 中全面可用，包括 GitHub Copilot Fusion。</p>
+<p>- 开发者和主播 bashbunni 以一小时在 GitHub Copilot CLI 中现场编程为当天收尾。她一边修改 Stardew Valley，加入可制作的 poutine 和袋装牛奶等加拿大特色物品，一边让 GitHub Copilot Fusion 自行挑选模型。</p>
+<p>现场观众通过活动页面、YouTube 聊天和 X 发来问题。我们整理了这篇文章，总结并回答最常被问到的 12 个问题。</p>
+<p>GitHub Copilot Fusion</p>
+<p>GitHub Copilot Fusion 如何选择模型？</p>
+<p>对于每个请求，GitHub Copilot Fusion 会先判断任务需要什么，例如推理、代码生成、调试或工具调用。然后，它会选择能满足你所设 effort 级别质量要求且最高效的方案，并在路由前检查每个模型的实时健康状况和可用性。它采用以下三种执行模式之一：</p>
+<p>- 单一：由一个模型完成工作。大多数请求都采用这种方式。</p>
+<p>- 级联（Cascade）：由一个高效模型撰写草稿，然后由评判模型决定是接受该草稿，还是将其升级交给更强的模型处理。</p>
+<p>- 评审（Critique）：一个模型撰写草稿，其他模型并行审阅，随后由第一个模型进行修订。审阅者只指出问题，从不会直接修改草稿。</p>
+<p>GitHub Copilot Fusion 会从不同提供方的模型中进行选择，但仅限于你的方案包含且你的组织允许的模型。随着 GitHub 评估新模型，这一模型池也会发生变化。要查看某条回复是由哪些模型处理的，将鼠标悬停在其下方的 effort level 上即可。如需了解完整情况，请阅读 GitHub Copilot Fusion 介绍，并查看我们的最新博客。</p>
+<p>GitHub Copilot Fusion 是一个独立产品吗？费用是多少？</p>
+<p>GitHub Copilot Fusion 是每个方案中 GitHub Copilot 的一部分。你可以在模型选择器中选用它，方式与在 GitHub Copilot 应用、GitHub Copilot CLI、VS Code、Visual Studio、JetBrains IDE、github.com 和 GitHub Mobile 中选择某个具体模型相同。</p>
+<p>GitHub Copilot Fusion 本身不收取额外费用。你只需为其调用的每个模型按该模型的标准费率付费。High 和 Max 两档 effort level 每项任务可能会调用多个模型，因此可能比 Standard 消耗更多的 AI credits。</p>
+<p>当你想为某项任务使用特定模型时，在模型选择器中选中它即可。企业管理员还可以将 GitHub Copilot Fusion 设为用户的默认模型，并支持任意推理强度档位。从现在起到 2026 年 12 月 31 日，你可以享受 Copilot Fusion 用量 7 折优惠。</p>
+<p>我可以控制 GitHub Copilot Fusion 使用哪些模型吗？</p>
+<p>GitHub Copilot Fusion 只会从你的套餐包含且组织允许的模型中进行选择。企业管理员可以单独为 GitHub Copilot Fusion 关闭某个模型，而不必在所有地方都关闭它。如果管理员关闭了 Max 推理强度档位所必需的模型，Max 就会从模型选择器中消失。</p>
+<p>你还可以添加本地模型。在公开预览阶段，标准推理强度档位在 Windows 上可以调用 MAI Code 1.1 Flash，也可以通过 Ollama 等提供方在 GitHub Copilot CLI 中调用 Qwen3.8 Flash Next。要使用本地模型，请先开启实验性功能。在 GitHub Copilot CLI 中：</p>
+<p>使用 copilot --experimental 启动会话</p>
+<p>或使用 /experimental on</p>
+<p>如果你已经处于一个会话中。</p>
+<p>在 GitHub Copilot 应用中，前往 Settings &gt; Experimental 开启 Local model auto routing。设置细节详见 Selecting local models in Copilot Fusion。Burke Holland 在直播期间用本地模型运行了他的一个自动化流程。</p>
+<p>GitHub Copilot 代码审查</p>
+<p>如何在不过度花费的情况下保持代码审查的彻底性？</p>
+<p>开启现已正式可用的 Adaptive review effort。对于每个拉取请求，Adaptive 会权衡复杂度与风险，并以 Lite、Balanced 或 Max 三个级别进行审查。它绝不会超过企业、组织或仓库所设置的最大力度，并且每次审查都会显示所选的级别。从现在起到 12 月 31 日，你可以享受 30% 的自动审查以 Adaptive 力度运行。</p>
+<p>Max 级别会使用来自不同提供商的模型运行多轮独立审查，并将其整合为一次审查。平均而言，一次审查在 Lite 级别预计消耗约 $0.25 的 AI credits，Balanced 为 $1.50，Max 为 $10。预估消耗部分会展示典型范围。从 2027 年 1 月 14 日起，在未通过其他设置指定审查力度的情况下，Adaptive 将成为默认审查力度。</p>
+<p>三项新的安全功能也已正式推出：机密保护 AI 扫描、依赖项漏洞和许可证合规。它们默认关闭，且每一项都会增加一次代码审查所消耗的 AI 额度。</p>
+<p>自动化与 Copilot SDK</p>
+<p>我怎样才能从直播内容中构建工厂？</p>
+<p>如果你跟着 Burke Holland 的术语宾果游戏一起玩，就会听到“工厂”这个词出现很多次。活动页面上的三个工作流会分别带你用自动化构建一个这样的工厂：</p>
+<p>- 一次一小步，每次改动都经过测试，逐步实现遗留代码现代化。</p>
+<p>- 通过持续运行的代理循环加快 CI：该循环会找出瓶颈，并衡量每一次修复的效果。</p>
+<p>- 测试并修复你的应用，让 bug 在合并之前就暴露出来。</p>
+<p>接着阅读 Creating automations。Automations 适用于所有付费 GitHub Copilot 套餐的私有仓库和内部仓库。你可以在 github.com 上仓库的 Agents 标签页、GitHub Copilot 应用中的 Automations 标签页，或 VS Code 中的 Agents 窗口创建它们。</p>
+<p>我可以共享 automations 并让人员参与审核吗？</p>
+<p>可以。你可以把 automation 复制到任何你有写入权限的仓库，也可以通过链接共享。两种方式都会保留其触发器、工具和提示词。共享链接是一份快照，因此修改 automation 后需要重新创建链接。</p>
+<p>Automation 只能使用你赋予它的工具，并且会在它自己的分支上运行，除非你添加 Change branch 工具。如果你希望由人员掌控某项操作，可以让 automation 使用 Write issue artifacts 或 Write PR artifacts 工具将结果写成 artifact，并让队友在任何内容发布之前进行审核。automations changelog 中列出了所有新工具。</p>
+<p>以“组织身份”运行 agent 是什么意思？</p>
+<p>这意味着 agent 以安装在你组织中的 GitHub App 身份进行认证。借助服务器到服务器认证（自 12 月 3 日起正式可用），用 Copilot SDK 构建的服务和 agent 使用短时效的 GitHub App 安装令牌代表组织发起请求，无需已登录用户的凭据。</p>
+<p>用量归属于该组织并计入其账单，组织的模型策略、预算和支出控制仍然适用。组织所有者可以在 AI 用量 CSV 报告中查看归属到应用的用量，也可以通过暂停或卸载应用来切断访问。</p>
+<p>云沙箱</p>
+<p>云沙箱中的 agent 如何访问我们的私有资源？</p>
+<p>将你的云会话连接到你的 Tailscale 网络，该功能现已正式可用。在仓库设置中添加你的认证密钥，作为名为 COPILOT_TAILSCALE_AUTH_KEY 的 Agents 密钥。</p>
+<p>也可以在组织级别为选定的仓库进行配置。然后使用 Tailscale grants 限制 agent 会话可访问的范围，例如私有软件包仓库或预发布环境。</p>
+<p>要把你自己的指令、技能和自定义 agent 带入每个沙箱，请把它们放在一个根目录下含 .copilot</p>
+<p>目录的 dotfiles 仓库中。你还可以在 github.com/copilot/customize 调整其他沙箱设置。</p>
+<p>云沙箱和 codespace 是一回事吗？</p>
+<p>云沙箱是 GitHub 为一个 GitHub Copilot 会话创建的隔离、临时的 Linux 环境。GitHub Copilot 会把你的仓库克隆进去，在其中运行命令和测试，并在你断开连接后继续运行，因此你可以同时开启多个会话，而不必占用自己的机器。自 12 月 15 日起，你可以在沙箱中打开终端、浏览其文件，并转发端口，从自己的设备上试用正在运行的应用。</p>
+<p>codespace 是由你自行设置和管理的开发环境。如果某个会话需要你自己的工具和配置，你可以将一台 Linux 机器或 codespace 注册为自定义环境，并在那里运行会话。请阅读“关于云沙箱”，比较这些选项。</p>
+<p>面向工程负责人</p>
+<p>如何在团队中保持 AI 支出可预测？</p>
+<p>- 为按用量计费设置预算，并决定团队达到限额后会发生什么。</p>
+<p>- 使用模型策略来选择人们和 GitHub Copilot Fusion 可以使用哪些模型。</p>
+<p>- 为代码审查设置最大审查强度。自适应审查会保持在该强度范围内。</p>
+<p>- 使用 GitHub Copilot 使用量指标跟踪用量。自 12 月 10 日起，代码审查活动不再计入云端代理计数，因此你可以直接比较这两项功能。</p>
+<p>- 试用程序化工具调用（公开预览版）。模型会在一个简短程序中串联多次工具调用，这意味着往返次数更少，在可预测的工作流中消耗的 token 更少。在 GitHub Copilot CLI 中，可通过以下方式开启：</p>
+<p>/settings programmaticToolCalling on</p>
+<p>.</p>
+<p>我怎样才能让安全团队支持我们？</p>
+<p>向他们逐一说明各项控制措施：</p>
+<p>- 内容排除功能会让指定文件不进入 GitHub Copilot 使用的上下文。</p>
+<p>- 模型策略决定组织内的任何人都可以使用哪些模型。</p>
+<p>- 云沙箱彼此隔离且生命周期短暂，并遵循你已为在云端运行的 GitHub Copilot 设定的策略。</p>
+<p>- Tailscale 授权限定了智能体会话可以访问哪些内部资源。</p>
+<p>- 服务器间身份验证会将智能体的使用情况归属到你的组织名下，所有者可随时停用某个应用。</p>
+<p>- 代码审查中的 Secret Protection AI Scan 会在合并前标记出泄露的密钥。</p>
+<p>然后提出一个只读工作流作为起点，明确负责人、清晰的范围以及停止它的方式。</p>
+<p>如何最优地使用 AI</p>
+<p>既然 AI 承担了更多工作，我还需要学习编程基础吗？</p>
+<p>需要。虽然智能体现在能起草更多代码，但最终决定交付什么的人仍然是你。你需要能看懂智能体生成的代码，并判断这些代码是否安全、是否实现了预期功能。为了帮你练就这些技能，可以让 GitHub Copilot 解释它所做的修改，并用 Plan 模式在它动手写代码之前审查它的思路。</p>
+<p>先从 GitHub Copilot app for Beginners 入门，然后学习 GitHub Skills 上的 Idea to Merge with the Copilot App 课程。</p>
+<p>继续构建</p>
+<p>观看 GitHub Copilot Day 的录制视频，并在你自己的仓库上尝试这三种工作流。截至 2026 年 12 月 31 日，付费 GitHub Copilot 计划通过 GitHub Copilot Fusion 可享模型费用 7 折优惠，在 Adaptive effort 下自动代码审查同样可享 7 折优惠（适用相关条款）。</p>
+<hr><p><a href="https://blog.github.com/ai-and-ml/how-github-copilot-fusion-picks-a-model-and-other-questions-from-github-copilot-day/">阅读原文</a> · How GitHub Copilot Fusion picks a model, and other questions from GitHub Copilot Day</p>]]></description>
+    <content:encoded><![CDATA[<p><img src="https://i.ytimg.com/vi/BGAVxG5_ybs/hqdefault.jpg" alt=""></p>
+<p>GitHub Copilot Fusion 如何挑选模型，以及 GitHub Copilot Day 上的其他问题</p>
+<p>获取 GitHub Copilot Day 上最受关注问题的解答，内容涵盖 Copilot Fusion 如何挑选模型、代码审查的微调、自动化构建，以及如何让 AI 成本可预测。</p>
+<p>GitHub Copilot Day 于 2026 年 12 月 15 日进行了直播，介绍了打造这些产品的人以及使用它们的开发者所带来的最新、最棒的内容。</p>
+<p>如果你错过了这场活动，以下是我们讨论的内容：</p>
+<p>- GitHub Copilot Fusion 会按照你选择的投入程度，为每项任务挑选模型或模型组合。我们还与 Microsoft AI for Good Lab 建立了合作，并公布了 Copilot Fusion 带来的新节能成果：相比 Claude Code 上的 Opus 5.5 Max，成本降低 58%，能耗降低 41%。</p>
+<p>- GitHub Copilot 中的软件工厂可将团队的标准、检查和审查融入智能体能够全天候运行的工作流。你负责把握方向、审查结果，并决定哪些内容可以合并。你可以借助 Copilot SDK 搭配决策模型和编程式工具调用（两者目前均处于公开预览阶段）来构建这些工厂。</p>
+<p>- 在云会话中使用计算机功能后，GitHub Copilot 可以在其云沙箱中运行并测试应用，然后分享截图和视频供你查看。云沙箱现在提供文件浏览器、终端、端口转发和 Tailscale 连接，且这些功能均已正式可用。</p>
+<p>- 自动化可以在仓库之间复制，通过链接共享，并把结果附加到议题和拉取请求上。</p>
+<p>在 GitHub Copilot 代码审查中，自适应和 Max 审查力度、机密保护 AI 扫描、依赖项漏洞扫描以及许可证扫描现已正式可用。</p>
+<p>- 云端的 Agent Merge 可以处理代码审查反馈和代码扫描警报，组织只需通过一项策略即可开启。</p>
+<p>- Pull request 产物已进入公开预览阶段，GitHub Noodles 则处于定向邀请的技术预览阶段。</p>
+<p>- OpenAI 的应用型 AI 工程师 Mary Shaw 在 VS Code 中为示例在线商店添加 3D 家具摆放功能，借此展示了 GitHub Copilot 中的 GPT-6.3 Astra。GPT-6.3 Astra 已在 GitHub Copilot 中全面可用，包括 GitHub Copilot Fusion。</p>
+<p>- 开发者和主播 bashbunni 以一小时在 GitHub Copilot CLI 中现场编程为当天收尾。她一边修改 Stardew Valley，加入可制作的 poutine 和袋装牛奶等加拿大特色物品，一边让 GitHub Copilot Fusion 自行挑选模型。</p>
+<p>现场观众通过活动页面、YouTube 聊天和 X 发来问题。我们整理了这篇文章，总结并回答最常被问到的 12 个问题。</p>
+<p>GitHub Copilot Fusion</p>
+<p>GitHub Copilot Fusion 如何选择模型？</p>
+<p>对于每个请求，GitHub Copilot Fusion 会先判断任务需要什么，例如推理、代码生成、调试或工具调用。然后，它会选择能满足你所设 effort 级别质量要求且最高效的方案，并在路由前检查每个模型的实时健康状况和可用性。它采用以下三种执行模式之一：</p>
+<p>- 单一：由一个模型完成工作。大多数请求都采用这种方式。</p>
+<p>- 级联（Cascade）：由一个高效模型撰写草稿，然后由评判模型决定是接受该草稿，还是将其升级交给更强的模型处理。</p>
+<p>- 评审（Critique）：一个模型撰写草稿，其他模型并行审阅，随后由第一个模型进行修订。审阅者只指出问题，从不会直接修改草稿。</p>
+<p>GitHub Copilot Fusion 会从不同提供方的模型中进行选择，但仅限于你的方案包含且你的组织允许的模型。随着 GitHub 评估新模型，这一模型池也会发生变化。要查看某条回复是由哪些模型处理的，将鼠标悬停在其下方的 effort level 上即可。如需了解完整情况，请阅读 GitHub Copilot Fusion 介绍，并查看我们的最新博客。</p>
+<p>GitHub Copilot Fusion 是一个独立产品吗？费用是多少？</p>
+<p>GitHub Copilot Fusion 是每个方案中 GitHub Copilot 的一部分。你可以在模型选择器中选用它，方式与在 GitHub Copilot 应用、GitHub Copilot CLI、VS Code、Visual Studio、JetBrains IDE、github.com 和 GitHub Mobile 中选择某个具体模型相同。</p>
+<p>GitHub Copilot Fusion 本身不收取额外费用。你只需为其调用的每个模型按该模型的标准费率付费。High 和 Max 两档 effort level 每项任务可能会调用多个模型，因此可能比 Standard 消耗更多的 AI credits。</p>
+<p>当你想为某项任务使用特定模型时，在模型选择器中选中它即可。企业管理员还可以将 GitHub Copilot Fusion 设为用户的默认模型，并支持任意推理强度档位。从现在起到 2026 年 12 月 31 日，你可以享受 Copilot Fusion 用量 7 折优惠。</p>
+<p>我可以控制 GitHub Copilot Fusion 使用哪些模型吗？</p>
+<p>GitHub Copilot Fusion 只会从你的套餐包含且组织允许的模型中进行选择。企业管理员可以单独为 GitHub Copilot Fusion 关闭某个模型，而不必在所有地方都关闭它。如果管理员关闭了 Max 推理强度档位所必需的模型，Max 就会从模型选择器中消失。</p>
+<p>你还可以添加本地模型。在公开预览阶段，标准推理强度档位在 Windows 上可以调用 MAI Code 1.1 Flash，也可以通过 Ollama 等提供方在 GitHub Copilot CLI 中调用 Qwen3.8 Flash Next。要使用本地模型，请先开启实验性功能。在 GitHub Copilot CLI 中：</p>
+<p>使用 copilot --experimental 启动会话</p>
+<p>或使用 /experimental on</p>
+<p>如果你已经处于一个会话中。</p>
+<p>在 GitHub Copilot 应用中，前往 Settings &gt; Experimental 开启 Local model auto routing。设置细节详见 Selecting local models in Copilot Fusion。Burke Holland 在直播期间用本地模型运行了他的一个自动化流程。</p>
+<p>GitHub Copilot 代码审查</p>
+<p>如何在不过度花费的情况下保持代码审查的彻底性？</p>
+<p>开启现已正式可用的 Adaptive review effort。对于每个拉取请求，Adaptive 会权衡复杂度与风险，并以 Lite、Balanced 或 Max 三个级别进行审查。它绝不会超过企业、组织或仓库所设置的最大力度，并且每次审查都会显示所选的级别。从现在起到 12 月 31 日，你可以享受 30% 的自动审查以 Adaptive 力度运行。</p>
+<p>Max 级别会使用来自不同提供商的模型运行多轮独立审查，并将其整合为一次审查。平均而言，一次审查在 Lite 级别预计消耗约 $0.25 的 AI credits，Balanced 为 $1.50，Max 为 $10。预估消耗部分会展示典型范围。从 2027 年 1 月 14 日起，在未通过其他设置指定审查力度的情况下，Adaptive 将成为默认审查力度。</p>
+<p>三项新的安全功能也已正式推出：机密保护 AI 扫描、依赖项漏洞和许可证合规。它们默认关闭，且每一项都会增加一次代码审查所消耗的 AI 额度。</p>
+<p>自动化与 Copilot SDK</p>
+<p>我怎样才能从直播内容中构建工厂？</p>
+<p>如果你跟着 Burke Holland 的术语宾果游戏一起玩，就会听到“工厂”这个词出现很多次。活动页面上的三个工作流会分别带你用自动化构建一个这样的工厂：</p>
+<p>- 一次一小步，每次改动都经过测试，逐步实现遗留代码现代化。</p>
+<p>- 通过持续运行的代理循环加快 CI：该循环会找出瓶颈，并衡量每一次修复的效果。</p>
+<p>- 测试并修复你的应用，让 bug 在合并之前就暴露出来。</p>
+<p>接着阅读 Creating automations。Automations 适用于所有付费 GitHub Copilot 套餐的私有仓库和内部仓库。你可以在 github.com 上仓库的 Agents 标签页、GitHub Copilot 应用中的 Automations 标签页，或 VS Code 中的 Agents 窗口创建它们。</p>
+<p>我可以共享 automations 并让人员参与审核吗？</p>
+<p>可以。你可以把 automation 复制到任何你有写入权限的仓库，也可以通过链接共享。两种方式都会保留其触发器、工具和提示词。共享链接是一份快照，因此修改 automation 后需要重新创建链接。</p>
+<p>Automation 只能使用你赋予它的工具，并且会在它自己的分支上运行，除非你添加 Change branch 工具。如果你希望由人员掌控某项操作，可以让 automation 使用 Write issue artifacts 或 Write PR artifacts 工具将结果写成 artifact，并让队友在任何内容发布之前进行审核。automations changelog 中列出了所有新工具。</p>
+<p>以“组织身份”运行 agent 是什么意思？</p>
+<p>这意味着 agent 以安装在你组织中的 GitHub App 身份进行认证。借助服务器到服务器认证（自 12 月 3 日起正式可用），用 Copilot SDK 构建的服务和 agent 使用短时效的 GitHub App 安装令牌代表组织发起请求，无需已登录用户的凭据。</p>
+<p>用量归属于该组织并计入其账单，组织的模型策略、预算和支出控制仍然适用。组织所有者可以在 AI 用量 CSV 报告中查看归属到应用的用量，也可以通过暂停或卸载应用来切断访问。</p>
+<p>云沙箱</p>
+<p>云沙箱中的 agent 如何访问我们的私有资源？</p>
+<p>将你的云会话连接到你的 Tailscale 网络，该功能现已正式可用。在仓库设置中添加你的认证密钥，作为名为 COPILOT_TAILSCALE_AUTH_KEY 的 Agents 密钥。</p>
+<p>也可以在组织级别为选定的仓库进行配置。然后使用 Tailscale grants 限制 agent 会话可访问的范围，例如私有软件包仓库或预发布环境。</p>
+<p>要把你自己的指令、技能和自定义 agent 带入每个沙箱，请把它们放在一个根目录下含 .copilot</p>
+<p>目录的 dotfiles 仓库中。你还可以在 github.com/copilot/customize 调整其他沙箱设置。</p>
+<p>云沙箱和 codespace 是一回事吗？</p>
+<p>云沙箱是 GitHub 为一个 GitHub Copilot 会话创建的隔离、临时的 Linux 环境。GitHub Copilot 会把你的仓库克隆进去，在其中运行命令和测试，并在你断开连接后继续运行，因此你可以同时开启多个会话，而不必占用自己的机器。自 12 月 15 日起，你可以在沙箱中打开终端、浏览其文件，并转发端口，从自己的设备上试用正在运行的应用。</p>
+<p>codespace 是由你自行设置和管理的开发环境。如果某个会话需要你自己的工具和配置，你可以将一台 Linux 机器或 codespace 注册为自定义环境，并在那里运行会话。请阅读“关于云沙箱”，比较这些选项。</p>
+<p>面向工程负责人</p>
+<p>如何在团队中保持 AI 支出可预测？</p>
+<p>- 为按用量计费设置预算，并决定团队达到限额后会发生什么。</p>
+<p>- 使用模型策略来选择人们和 GitHub Copilot Fusion 可以使用哪些模型。</p>
+<p>- 为代码审查设置最大审查强度。自适应审查会保持在该强度范围内。</p>
+<p>- 使用 GitHub Copilot 使用量指标跟踪用量。自 12 月 10 日起，代码审查活动不再计入云端代理计数，因此你可以直接比较这两项功能。</p>
+<p>- 试用程序化工具调用（公开预览版）。模型会在一个简短程序中串联多次工具调用，这意味着往返次数更少，在可预测的工作流中消耗的 token 更少。在 GitHub Copilot CLI 中，可通过以下方式开启：</p>
+<p>/settings programmaticToolCalling on</p>
+<p>.</p>
+<p>我怎样才能让安全团队支持我们？</p>
+<p>向他们逐一说明各项控制措施：</p>
+<p>- 内容排除功能会让指定文件不进入 GitHub Copilot 使用的上下文。</p>
+<p>- 模型策略决定组织内的任何人都可以使用哪些模型。</p>
+<p>- 云沙箱彼此隔离且生命周期短暂，并遵循你已为在云端运行的 GitHub Copilot 设定的策略。</p>
+<p>- Tailscale 授权限定了智能体会话可以访问哪些内部资源。</p>
+<p>- 服务器间身份验证会将智能体的使用情况归属到你的组织名下，所有者可随时停用某个应用。</p>
+<p>- 代码审查中的 Secret Protection AI Scan 会在合并前标记出泄露的密钥。</p>
+<p>然后提出一个只读工作流作为起点，明确负责人、清晰的范围以及停止它的方式。</p>
+<p>如何最优地使用 AI</p>
+<p>既然 AI 承担了更多工作，我还需要学习编程基础吗？</p>
+<p>需要。虽然智能体现在能起草更多代码，但最终决定交付什么的人仍然是你。你需要能看懂智能体生成的代码，并判断这些代码是否安全、是否实现了预期功能。为了帮你练就这些技能，可以让 GitHub Copilot 解释它所做的修改，并用 Plan 模式在它动手写代码之前审查它的思路。</p>
+<p>先从 GitHub Copilot app for Beginners 入门，然后学习 GitHub Skills 上的 Idea to Merge with the Copilot App 课程。</p>
+<p>继续构建</p>
+<p>观看 GitHub Copilot Day 的录制视频，并在你自己的仓库上尝试这三种工作流。截至 2026 年 12 月 31 日，付费 GitHub Copilot 计划通过 GitHub Copilot Fusion 可享模型费用 7 折优惠，在 Adaptive effort 下自动代码审查同样可享 7 折优惠（适用相关条款）。</p>
+<hr><p><a href="https://blog.github.com/ai-and-ml/how-github-copilot-fusion-picks-a-model-and-other-questions-from-github-copilot-day/">阅读原文</a> · How GitHub Copilot Fusion picks a model, and other questions from GitHub Copilot Day</p>]]></content:encoded>
+    <dc:creator>Cami Williams</dc:creator>
+  </item>
+  <item>
+    <title>如何用 evals 让 GitHub Copilot 更高效</title>
+    <link>https://blog.github.com/ai-and-ml/github-copilot/how-to-use-evals-to-make-github-copilot-more-effective/</link>
+    <guid isPermaLink="false">bff57cbac6140f69f07d</guid>
+    <pubDate>Thu, 17 Dec 2026 01:31:44 +0800</pubDate>
+    <description><![CDATA[<p>如何利用评估让 GitHub Copilot 更高效</p>
+<p>这份分步指南将帮助你制作并改进日常使用的技能。</p>
+<p>你使用技能来让 GitHub Copilot 处理你反复出现的任务。但你怎么知道一个技能在各种输入、各种模型下都能把工作的每个环节做对呢？评估可以检验这一点。它会运行你的任务，并把结果与你期望的结果进行对比。</p>
+<p>在本演练中，你将从自己的工作中挑选一个任务，或者使用我们的示例，并确定什么样的结果才算好。你将使用 GitHub Copilot Evals 把这些期望转化为一项评估。接着你会构建技能，运行评估看看哪里需要改进，并借助 GitHub Copilot Evals 来帮助修复。你还会比较你的技能在不同模型下的表现，看看哪个模型与它配合得最好。</p>
+<p>GitHub Copilot Evals 让你通过与 Copilot 对话来创建、运行和审阅评估。GitHub Copilot Evals Canvas 则提供了另一种实现相同操作的方式：起草并保存评估、运行评估以及查看结果。</p>
+<p>开始之前</p>
+<p>- 安装工具：按照 GitHub Copilot Evals 入门指南操作，适用于 VS Code 扩展、VS Code Agents、Visual Studio、GitHub Copilot 应用或 Copilot CLI。在该页面上选择你使用的工具。</p>
+<p>- 打开项目：打开一个本地项目文件夹并信任它。你将在该文件夹中保存 skill 和 eval。</p>
+<p>- 如果你要评估一个现有的 skill，请打开存放其文件的项目文件夹。如果该 skill 只安装在你的 Copilot 设置中，你可以把它的文件夹复制到你的项目里。</p>
+<p>- 仅限 GitHub Copilot 应用：启动一个绑定到该文件夹的会话，而不是独立的聊天。如果 Canvas 要求你选择项目文件夹，请选择同一个文件夹。如果你的聊天绑定到了别的文件夹，请在正确的文件夹中新建一个会话。</p>
+<p>- 了解成本：运行 eval 会消耗你的 Copilot AI 额度。要求 AI 模型评判结果的 grader（例如判断摘要是否清晰）也会消耗额度。默认情况下，未经你批准不会运行任何操作，因此你可以先查看工具、权限和成本。</p>
+<p>1. 定义你的任务</p>
+<p>选择一个经常做的任务</p>
+<p>想一想你经常做的一项任务，尤其是需要重复交代指令或反复纠正的任务，比如编写每周更新、把会议记录整理成待办事项，或者审阅 pull request 描述。可以沿用你已经想到的任务，也可以让 Copilot 从你过去的工作会话中找一个，或者选择你已经在用的某个 skill 所处理的任务。</p>
+<p>如果你想让 Copilot 从过去的会话中找出一个任务，可以这样问：</p>
+<p>翻一下我最近的 Copilot sessions。我最常提出</p>
+<p>哪些任务请求，而且每次都在重复什么、纠正什么？帮我挑出两到</p>
+<p>三个，并展示每个任务所依据的 sessions。</p>
+<p>挑一个你能自己判断结果的工作。如果 Copilot 没有找到你想用的任务，你可以自己挑一个，或者使用下面会议纪要的例子。</p>
+<p>写下任务和成功标准</p>
+<p>在动手构建任何东西之前，先弄清楚任务是什么，以及什么样的结果才算好。Copilot 可以帮你起草这部分内容。</p>
+<p>给 Copilot 提供真实的例子作为参考。粘贴你平时使用的提示词，或者说明你的技能，再附上两三个真实的输入，其中要包括一个你不得不纠正结果的情况。如果 Copilot 在过去的会话中找到过你的任务，它也可以使用那些内容。</p>
+<p>向 Copilot 提问，并在第一行输入你的任务：</p>
+<p>&lt;填写你选定的任务&gt;</p>
+<p>针对这项任务，请根据我分享的示例，或者</p>
+<p>根据我之前的做法，写一份职位描述。包括：</p>
+<p>- 要完成的工作：当我需要时，Copilot 应该做什么，以及为什么它</p>
+<p>能帮到我</p>
+<p>- 我会提供什么：它需要的输入、文件或上下文</p>
+<p>- 我希望得到什么：结果</p>
+<p>- 成功标准：结果必须包含什么、做对什么、避免什么，以及</p>
+<p>哪些只是锦上添花</p>
+<p>- 缺失或不明确的信息：不要猜测，说明该如何处理</p>
+<p>另外，从这些例子或我过去的会话中挑两三个真实的输入，</p>
+<p>其中要包括一个我曾不得不纠正结果的任务。</p>
+<p>阅读 Copilot 写出的任务说明，把其中不对的地方改掉。你知道一个好的结果应该是什么样。把每条标准写得足够具体，让你看一眼结果就能判断是否通过。比如，“不超过五条要点”就给你提供了一种明确的方式来检查“保持简短”。对于已有的技能，先从你需要从结果中得到什么入手。如果这些标准只是重复技能本身的说明，那技能遗漏的东西就可能被你忽略。</p>
+<p>示例：把会议记录整理成行动项的技能</p>
+<p>如果你要把这个示例当作你的任务，请把它和最近一两次会议的记录一起粘贴到聊天中，而不是使用上面的提示词。如果你手头没有记录，可以让 Copilot 写两份简短的示例会议记录。</p>
+<p>我选择的任务：把会议记录整理成行动项。保留这段任务</p>
+<p>描述，用于后续步骤。暂时不要执行任务，也不要构建任何东西。</p>
+<p>- 待完成的任务：会议结束后，把我的会议记录整理成一份行动项清单</p>
+<p>确保没有任何事项被遗漏。</p>
+<p>- 我将提供：我的原始会议记录。</p>
+<p>- 我希望得到：一份用项目符号列出的行动事项清单。</p>
+<p>- 成功标准：</p>
+<p>- 列出每个人同意去做的每一项任务。</p>
+<p>- 为每一项标明负责人；如果会议记录中提到了截止日期，也要一并标明。</p>
+<p>- 不包含不属于任务的讨论内容。</p>
+<p>- 可选加分项：按负责人对条目分组。</p>
+<p>- 信息缺失或不清楚时：如果某项任务没有负责人，就标注“需要</p>
+<p>负责人”，不要凭空猜测。</p>
+<p>另外建议两三个测试输入，其中包含某项任务</p>
+<p>没有负责人的笔记。</p>
+<p>据此，Copilot 可能会建议使用规划会议的笔记，以及某项任务没有负责人的笔记。评分标准可以是“每个行动项都写明负责人，或标注‘需要负责人’”。</p>
+<p>2. 构建评估</p>
+<p>使用 Copilot 创建评估</p>
+<p>GitHub Copilot Evals 中的评估用于测试某项技能，因此需要有一个可指向的技能。这就是为什么你要从一个空技能开始：一个 SKILL.md</p>
+<p>其中只包含名称和简短描述。然后你再编写评估，这样在编写技能说明之前，你就知道这项技能必须做对什么。</p>
+<p>如果你要新建一项技能，可以在同一个聊天中向 Copilot 提出：</p>
+<p>为这个任务创建一个名称恰当的空技能。不要添加任何</p>
+<p>还没有指令。</p>
+<p>然后，在同一个聊天中，向 Copilot 提问：</p>
+<p>使用 GitHub Copilot Evals 为一个处理该任务的技能创建 eval</p>
+<p>依据我们编写的职位描述。</p>
+<p>如果你选择的是自己已经在用的技能，就改为这样问 Copilot：</p>
+<p>使用 GitHub Copilot Evals 为我的技能创建 eval，依据这份职位</p>
+<p>我们写的描述。</p>
+<p>Copilot 通常会建议几个测试用例，并询问评测应该覆盖哪些。挑选与你的实际工作相符的那些。然后 Copilot 会创建评测并将其保存在你的项目中。它主要有两部分：</p>
+<p>- 刺激项：你的测试用例。每个刺激项都是一个示例输入与一个请求的配对。</p>
+<p>- 评分器：每个刺激项下列出的规则，用于判断结果是否符合你的标准。</p>
+<p>运行前先检查评测</p>
+<p>检查 Copilot 编写的评测，包括其刺激项和评分器。请 Copilot 解释你不确定的任何内容，并修改任何不符合你标准的地方。检查以下几点：</p>
+<p>- 测试用例看起来就像你真实的工作。</p>
+<p>- 缺少一项关键要求会导致评分器判定不通过。</p>
+<p>- 正确答案即使措辞不同，或包含输入中的额外细节，仍然可以通过。</p>
+<p>- 评分器会记录 Copilot 是否使用了你的 skill。不要在测试请求中写出 skill 的名称，这样 Copilot 就必须像在你日常工作中那样自行选用它。</p>
+<p>如果你是从一个空的 skill 开始的，可以这样问 Copilot：</p>
+<p>现在运行 eval。</p>
+<p>这展示了 Copilot 已经能自行处理的部分，以及技能需要协助它处理的部分。</p>
+<p>3. 构建技能以通过评估</p>
+<p>你已经有了一个技能和一个评估。如果你是从空技能开始的，就问 Copilot：</p>
+<p>现在编写技能并运行评估。</p>
+<p>如果你选的是已经在用的技能，改为这样问 Copilot：</p>
+<p>对我的技能运行评估。</p>
+<p>查看结果</p>
+<p>Copilot 会运行一次评估并展示结果。你可以在画布中查看结果。如果画布尚未打开，可以让 Copilot 打开它。你也可以让 Copilot 在聊天中逐一讲解结果。</p>
+<p>先确认模型回答了每个测试用例，然后再对照评分器阅读其回答。评分器通过，也可能漏掉一个质量不高的回答。</p>
+<p>修复失败的问题</p>
+<p>如果有评分器未通过，或者评估无法运行，在做出更改之前先查明原因。失败可能意味着技能需要改进，也可能意味着评估本身需要修正：评分器过于严格、表述不清或有误，测试用例不符合你的实际工作，或者评估中有某些因素导致它无法运行。可以这样问 Copilot：</p>
+<p>和我一起查看结果。对于每个失败项，告诉我问题出在技能上，还是</p>
+<p>评估需要改一改。</p>
+<p>针对每一个失败项，判断需要改什么。只有当评分标准或测试用例不符合你的成功标准或实际工作时，才去改它。然后问 Copilot：</p>
+<p>根据这次复盘做一处有针对性的改进，要么改技能，要么改</p>
+<p>评估——如果它没能运行，或者不符合我的成功标准。然后重新运行</p>
+<p>评估。</p>
+<p>查看这次修改和新的结果。在 Canvas 中，你可以把这次运行和第一次运行并排对比，看看有哪些改进。如果改动有帮助就保留，或者让 Copilot 撤销。然后重复这个提示词，修复下一个失败项，直到评估通过。如果你愿意让 Copilot 自己迭代，就在提示词里加上“持续进行，直到评估通过”。</p>
+<p>检查它是否能稳定通过</p>
+<p>评估通过后，检查 Copilot 是否削弱了评分器，或者是否把你的测试用例里的细节照搬进了 skill。这两者都可能让一个弱 skill 看起来表现更好。</p>
+<p>AI 的输出会有波动，所以一次通过只能提供有限的证据。让 Copilot：</p>
+<p>再运行三次评估，检查这个 skill 是否能稳定通过。</p>
+<p>如果有任何一次运行失败，就回到“修复失败项”那一步。</p>
+<p>附加步骤：比较不同模型</p>
+<p>你的技能可能在一个模型上表现良好，但在另一个模型上却达不到要求。通过评估，你可以看到你使用的模型如何处理这项任务、耗时多久以及成本是多少。</p>
+<p>选择三个你可以使用的模型。你可以在 Copilot 工具的模型选择器里找到它们。询问 Copilot，并填入它们的名称：</p>
+<p>用这些模型分别运行评估：</p>
+<p>&lt;填入你可以使用的三个模型&gt;</p>
+<p>比较它们的表现。对每个模型，显示哪些评分器通过了、它是否</p>
+<p>加载了技能、每个测试用例耗时多久、用了多少 token，以及</p>
+<p>花了多少。</p>
+<p>在各模型之间保持测试用例、技能、评分器和其他设置一致，这样你比较的就只有模型本身。</p>
+<p>比较结果时，请查看下面这几项。评估会记录所有项目，但 Copilot 的摘要里可能不会全部显示。如果有遗漏，向 Copilot 索要即可。</p>
+<p>- 是否正确：查看哪些评分器通过了，并阅读输出内容。对每个模型，检查它是否加载了该技能。模型不加载技能也能给出好的答案。</p>
+<p>- 速度：查看每个测试用例耗时多久。</p>
+<p>- Token 用量：Token 是模型读取和写入的文本片段。比较每次运行用了多少 token。质量相同的情况下，token 越少越好。</p>
+<p>- 成本：比较 AI 额度消耗。不同模型的收费标准不同，因此 token 数量相近，费用也可能不一样。GitHub Copilot 的当前费率请参阅 Models and pricing。</p>
+<p>每个模型只跑一次，不足以下定决心。选定模型之前，请先用每个模型多跑几次评测，尤其是当两个模型表现接近时。</p>
+<p>如果你希望该技能在某个特定模型上表现更好，可以请 Copilot 根据该模型的结果来改进这个技能。然后用所有你希望该技能适配的模型重新跑一遍评测。对某个模型有帮助的改动，可能会损害另一个模型，所以要确认每个修复在所有模型上都能站得住脚。</p>
+<p>恭喜！</p>
+<p>你明确了“好”的标准，把它做成了评测，并通过评测驱动开发（eval-driven development）利用评测结果来构建或改进你的技能。你还得到了一个可以复用的评测，用来在实际工作中对比不同模型。</p>
+<p>当你在工作中遇到新情况时，请 Copilot 把它们作为新的激励（stimuli）和评分器（graders）加入你的评测。</p>
+<p>可选：更多可以尝试的做法</p>
+<p>- 试用新发布的模型。新模型发布后，用它来运行你的技能评测，看看它比你目前使用的模型表现更好还是更差，以及你能否改进技能，让它与新模型配合得更好。</p>
+<p>- 将 token 用量削减 20%。尝试把每次运行的平均输入和输出 token 总数至少降低 20%，同时让同一批评分器仍然通过。编辑前后重复运行，使用相同的测试用例、模型和设置进行对比。</p>
+<p>- 检查实际运行的是哪个技能。在项目中放入两个用于不同任务的技能，例如一个用于发布说明，一个用于拉取请求描述。让 Copilot 把两个都加入评测，并检查每个请求加载的是哪个技能。再加入一个与两者都无关的请求，此时两者都不应被加载。</p>
+<p>- 与团队共享技能。使用 GitHub 的插件市场入门模板，为团队的技能创建一个市场，并把它们的评测放在同一个仓库中。该模板包含一个示例评测，以及一个 GitHub Actions 工作流，你可以设置成当同一仓库的拉取请求改动了某个技能时运行该技能的评测。</p>
+<p>- 在变更合并前先做检查。Evals Action 会在 GitHub Actions 中为受支持的拉取请求运行评测。Evals Action 快速入门介绍了它对同仓库分支、运行器和计费的要求。</p>
+<p>- 了解评估（evals）的运行方式。GitHub Copilot Evals 使用 Vally 来运行你的评估。阅读关于 Vally 的介绍，了解它的工作原理。</p>
+<p>分享反馈和你的成果</p>
+<p>哪些地方对你有帮助，你在哪里遇到了困难，GitHub Copilot Evals 或运行评估的工具 Vally 还有哪些地方可以改进？请通过我们的公开 GitHub Issue tracker 分享反馈；发帖需要 GitHub 账号。</p>
+<p>我们想知道你做出了什么！请跟我们分享你的 skill 和 eval。介绍一下任务、你创建的评分器（graders）以及你学到了什么，包括目前仍然失败的部分。请只包含你获准分享的材料。</p>
+<hr><p><a href="https://blog.github.com/ai-and-ml/github-copilot/how-to-use-evals-to-make-github-copilot-more-effective/">阅读原文</a> · How to use evals to make GitHub Copilot more effective</p>]]></description>
+    <content:encoded><![CDATA[<p>如何利用评估让 GitHub Copilot 更高效</p>
+<p>这份分步指南将帮助你制作并改进日常使用的技能。</p>
+<p>你使用技能来让 GitHub Copilot 处理你反复出现的任务。但你怎么知道一个技能在各种输入、各种模型下都能把工作的每个环节做对呢？评估可以检验这一点。它会运行你的任务，并把结果与你期望的结果进行对比。</p>
+<p>在本演练中，你将从自己的工作中挑选一个任务，或者使用我们的示例，并确定什么样的结果才算好。你将使用 GitHub Copilot Evals 把这些期望转化为一项评估。接着你会构建技能，运行评估看看哪里需要改进，并借助 GitHub Copilot Evals 来帮助修复。你还会比较你的技能在不同模型下的表现，看看哪个模型与它配合得最好。</p>
+<p>GitHub Copilot Evals 让你通过与 Copilot 对话来创建、运行和审阅评估。GitHub Copilot Evals Canvas 则提供了另一种实现相同操作的方式：起草并保存评估、运行评估以及查看结果。</p>
+<p>开始之前</p>
+<p>- 安装工具：按照 GitHub Copilot Evals 入门指南操作，适用于 VS Code 扩展、VS Code Agents、Visual Studio、GitHub Copilot 应用或 Copilot CLI。在该页面上选择你使用的工具。</p>
+<p>- 打开项目：打开一个本地项目文件夹并信任它。你将在该文件夹中保存 skill 和 eval。</p>
+<p>- 如果你要评估一个现有的 skill，请打开存放其文件的项目文件夹。如果该 skill 只安装在你的 Copilot 设置中，你可以把它的文件夹复制到你的项目里。</p>
+<p>- 仅限 GitHub Copilot 应用：启动一个绑定到该文件夹的会话，而不是独立的聊天。如果 Canvas 要求你选择项目文件夹，请选择同一个文件夹。如果你的聊天绑定到了别的文件夹，请在正确的文件夹中新建一个会话。</p>
+<p>- 了解成本：运行 eval 会消耗你的 Copilot AI 额度。要求 AI 模型评判结果的 grader（例如判断摘要是否清晰）也会消耗额度。默认情况下，未经你批准不会运行任何操作，因此你可以先查看工具、权限和成本。</p>
+<p>1. 定义你的任务</p>
+<p>选择一个经常做的任务</p>
+<p>想一想你经常做的一项任务，尤其是需要重复交代指令或反复纠正的任务，比如编写每周更新、把会议记录整理成待办事项，或者审阅 pull request 描述。可以沿用你已经想到的任务，也可以让 Copilot 从你过去的工作会话中找一个，或者选择你已经在用的某个 skill 所处理的任务。</p>
+<p>如果你想让 Copilot 从过去的会话中找出一个任务，可以这样问：</p>
+<p>翻一下我最近的 Copilot sessions。我最常提出</p>
+<p>哪些任务请求，而且每次都在重复什么、纠正什么？帮我挑出两到</p>
+<p>三个，并展示每个任务所依据的 sessions。</p>
+<p>挑一个你能自己判断结果的工作。如果 Copilot 没有找到你想用的任务，你可以自己挑一个，或者使用下面会议纪要的例子。</p>
+<p>写下任务和成功标准</p>
+<p>在动手构建任何东西之前，先弄清楚任务是什么，以及什么样的结果才算好。Copilot 可以帮你起草这部分内容。</p>
+<p>给 Copilot 提供真实的例子作为参考。粘贴你平时使用的提示词，或者说明你的技能，再附上两三个真实的输入，其中要包括一个你不得不纠正结果的情况。如果 Copilot 在过去的会话中找到过你的任务，它也可以使用那些内容。</p>
+<p>向 Copilot 提问，并在第一行输入你的任务：</p>
+<p>&lt;填写你选定的任务&gt;</p>
+<p>针对这项任务，请根据我分享的示例，或者</p>
+<p>根据我之前的做法，写一份职位描述。包括：</p>
+<p>- 要完成的工作：当我需要时，Copilot 应该做什么，以及为什么它</p>
+<p>能帮到我</p>
+<p>- 我会提供什么：它需要的输入、文件或上下文</p>
+<p>- 我希望得到什么：结果</p>
+<p>- 成功标准：结果必须包含什么、做对什么、避免什么，以及</p>
+<p>哪些只是锦上添花</p>
+<p>- 缺失或不明确的信息：不要猜测，说明该如何处理</p>
+<p>另外，从这些例子或我过去的会话中挑两三个真实的输入，</p>
+<p>其中要包括一个我曾不得不纠正结果的任务。</p>
+<p>阅读 Copilot 写出的任务说明，把其中不对的地方改掉。你知道一个好的结果应该是什么样。把每条标准写得足够具体，让你看一眼结果就能判断是否通过。比如，“不超过五条要点”就给你提供了一种明确的方式来检查“保持简短”。对于已有的技能，先从你需要从结果中得到什么入手。如果这些标准只是重复技能本身的说明，那技能遗漏的东西就可能被你忽略。</p>
+<p>示例：把会议记录整理成行动项的技能</p>
+<p>如果你要把这个示例当作你的任务，请把它和最近一两次会议的记录一起粘贴到聊天中，而不是使用上面的提示词。如果你手头没有记录，可以让 Copilot 写两份简短的示例会议记录。</p>
+<p>我选择的任务：把会议记录整理成行动项。保留这段任务</p>
+<p>描述，用于后续步骤。暂时不要执行任务，也不要构建任何东西。</p>
+<p>- 待完成的任务：会议结束后，把我的会议记录整理成一份行动项清单</p>
+<p>确保没有任何事项被遗漏。</p>
+<p>- 我将提供：我的原始会议记录。</p>
+<p>- 我希望得到：一份用项目符号列出的行动事项清单。</p>
+<p>- 成功标准：</p>
+<p>- 列出每个人同意去做的每一项任务。</p>
+<p>- 为每一项标明负责人；如果会议记录中提到了截止日期，也要一并标明。</p>
+<p>- 不包含不属于任务的讨论内容。</p>
+<p>- 可选加分项：按负责人对条目分组。</p>
+<p>- 信息缺失或不清楚时：如果某项任务没有负责人，就标注“需要</p>
+<p>负责人”，不要凭空猜测。</p>
+<p>另外建议两三个测试输入，其中包含某项任务</p>
+<p>没有负责人的笔记。</p>
+<p>据此，Copilot 可能会建议使用规划会议的笔记，以及某项任务没有负责人的笔记。评分标准可以是“每个行动项都写明负责人，或标注‘需要负责人’”。</p>
+<p>2. 构建评估</p>
+<p>使用 Copilot 创建评估</p>
+<p>GitHub Copilot Evals 中的评估用于测试某项技能，因此需要有一个可指向的技能。这就是为什么你要从一个空技能开始：一个 SKILL.md</p>
+<p>其中只包含名称和简短描述。然后你再编写评估，这样在编写技能说明之前，你就知道这项技能必须做对什么。</p>
+<p>如果你要新建一项技能，可以在同一个聊天中向 Copilot 提出：</p>
+<p>为这个任务创建一个名称恰当的空技能。不要添加任何</p>
+<p>还没有指令。</p>
+<p>然后，在同一个聊天中，向 Copilot 提问：</p>
+<p>使用 GitHub Copilot Evals 为一个处理该任务的技能创建 eval</p>
+<p>依据我们编写的职位描述。</p>
+<p>如果你选择的是自己已经在用的技能，就改为这样问 Copilot：</p>
+<p>使用 GitHub Copilot Evals 为我的技能创建 eval，依据这份职位</p>
+<p>我们写的描述。</p>
+<p>Copilot 通常会建议几个测试用例，并询问评测应该覆盖哪些。挑选与你的实际工作相符的那些。然后 Copilot 会创建评测并将其保存在你的项目中。它主要有两部分：</p>
+<p>- 刺激项：你的测试用例。每个刺激项都是一个示例输入与一个请求的配对。</p>
+<p>- 评分器：每个刺激项下列出的规则，用于判断结果是否符合你的标准。</p>
+<p>运行前先检查评测</p>
+<p>检查 Copilot 编写的评测，包括其刺激项和评分器。请 Copilot 解释你不确定的任何内容，并修改任何不符合你标准的地方。检查以下几点：</p>
+<p>- 测试用例看起来就像你真实的工作。</p>
+<p>- 缺少一项关键要求会导致评分器判定不通过。</p>
+<p>- 正确答案即使措辞不同，或包含输入中的额外细节，仍然可以通过。</p>
+<p>- 评分器会记录 Copilot 是否使用了你的 skill。不要在测试请求中写出 skill 的名称，这样 Copilot 就必须像在你日常工作中那样自行选用它。</p>
+<p>如果你是从一个空的 skill 开始的，可以这样问 Copilot：</p>
+<p>现在运行 eval。</p>
+<p>这展示了 Copilot 已经能自行处理的部分，以及技能需要协助它处理的部分。</p>
+<p>3. 构建技能以通过评估</p>
+<p>你已经有了一个技能和一个评估。如果你是从空技能开始的，就问 Copilot：</p>
+<p>现在编写技能并运行评估。</p>
+<p>如果你选的是已经在用的技能，改为这样问 Copilot：</p>
+<p>对我的技能运行评估。</p>
+<p>查看结果</p>
+<p>Copilot 会运行一次评估并展示结果。你可以在画布中查看结果。如果画布尚未打开，可以让 Copilot 打开它。你也可以让 Copilot 在聊天中逐一讲解结果。</p>
+<p>先确认模型回答了每个测试用例，然后再对照评分器阅读其回答。评分器通过，也可能漏掉一个质量不高的回答。</p>
+<p>修复失败的问题</p>
+<p>如果有评分器未通过，或者评估无法运行，在做出更改之前先查明原因。失败可能意味着技能需要改进，也可能意味着评估本身需要修正：评分器过于严格、表述不清或有误，测试用例不符合你的实际工作，或者评估中有某些因素导致它无法运行。可以这样问 Copilot：</p>
+<p>和我一起查看结果。对于每个失败项，告诉我问题出在技能上，还是</p>
+<p>评估需要改一改。</p>
+<p>针对每一个失败项，判断需要改什么。只有当评分标准或测试用例不符合你的成功标准或实际工作时，才去改它。然后问 Copilot：</p>
+<p>根据这次复盘做一处有针对性的改进，要么改技能，要么改</p>
+<p>评估——如果它没能运行，或者不符合我的成功标准。然后重新运行</p>
+<p>评估。</p>
+<p>查看这次修改和新的结果。在 Canvas 中，你可以把这次运行和第一次运行并排对比，看看有哪些改进。如果改动有帮助就保留，或者让 Copilot 撤销。然后重复这个提示词，修复下一个失败项，直到评估通过。如果你愿意让 Copilot 自己迭代，就在提示词里加上“持续进行，直到评估通过”。</p>
+<p>检查它是否能稳定通过</p>
+<p>评估通过后，检查 Copilot 是否削弱了评分器，或者是否把你的测试用例里的细节照搬进了 skill。这两者都可能让一个弱 skill 看起来表现更好。</p>
+<p>AI 的输出会有波动，所以一次通过只能提供有限的证据。让 Copilot：</p>
+<p>再运行三次评估，检查这个 skill 是否能稳定通过。</p>
+<p>如果有任何一次运行失败，就回到“修复失败项”那一步。</p>
+<p>附加步骤：比较不同模型</p>
+<p>你的技能可能在一个模型上表现良好，但在另一个模型上却达不到要求。通过评估，你可以看到你使用的模型如何处理这项任务、耗时多久以及成本是多少。</p>
+<p>选择三个你可以使用的模型。你可以在 Copilot 工具的模型选择器里找到它们。询问 Copilot，并填入它们的名称：</p>
+<p>用这些模型分别运行评估：</p>
+<p>&lt;填入你可以使用的三个模型&gt;</p>
+<p>比较它们的表现。对每个模型，显示哪些评分器通过了、它是否</p>
+<p>加载了技能、每个测试用例耗时多久、用了多少 token，以及</p>
+<p>花了多少。</p>
+<p>在各模型之间保持测试用例、技能、评分器和其他设置一致，这样你比较的就只有模型本身。</p>
+<p>比较结果时，请查看下面这几项。评估会记录所有项目，但 Copilot 的摘要里可能不会全部显示。如果有遗漏，向 Copilot 索要即可。</p>
+<p>- 是否正确：查看哪些评分器通过了，并阅读输出内容。对每个模型，检查它是否加载了该技能。模型不加载技能也能给出好的答案。</p>
+<p>- 速度：查看每个测试用例耗时多久。</p>
+<p>- Token 用量：Token 是模型读取和写入的文本片段。比较每次运行用了多少 token。质量相同的情况下，token 越少越好。</p>
+<p>- 成本：比较 AI 额度消耗。不同模型的收费标准不同，因此 token 数量相近，费用也可能不一样。GitHub Copilot 的当前费率请参阅 Models and pricing。</p>
+<p>每个模型只跑一次，不足以下定决心。选定模型之前，请先用每个模型多跑几次评测，尤其是当两个模型表现接近时。</p>
+<p>如果你希望该技能在某个特定模型上表现更好，可以请 Copilot 根据该模型的结果来改进这个技能。然后用所有你希望该技能适配的模型重新跑一遍评测。对某个模型有帮助的改动，可能会损害另一个模型，所以要确认每个修复在所有模型上都能站得住脚。</p>
+<p>恭喜！</p>
+<p>你明确了“好”的标准，把它做成了评测，并通过评测驱动开发（eval-driven development）利用评测结果来构建或改进你的技能。你还得到了一个可以复用的评测，用来在实际工作中对比不同模型。</p>
+<p>当你在工作中遇到新情况时，请 Copilot 把它们作为新的激励（stimuli）和评分器（graders）加入你的评测。</p>
+<p>可选：更多可以尝试的做法</p>
+<p>- 试用新发布的模型。新模型发布后，用它来运行你的技能评测，看看它比你目前使用的模型表现更好还是更差，以及你能否改进技能，让它与新模型配合得更好。</p>
+<p>- 将 token 用量削减 20%。尝试把每次运行的平均输入和输出 token 总数至少降低 20%，同时让同一批评分器仍然通过。编辑前后重复运行，使用相同的测试用例、模型和设置进行对比。</p>
+<p>- 检查实际运行的是哪个技能。在项目中放入两个用于不同任务的技能，例如一个用于发布说明，一个用于拉取请求描述。让 Copilot 把两个都加入评测，并检查每个请求加载的是哪个技能。再加入一个与两者都无关的请求，此时两者都不应被加载。</p>
+<p>- 与团队共享技能。使用 GitHub 的插件市场入门模板，为团队的技能创建一个市场，并把它们的评测放在同一个仓库中。该模板包含一个示例评测，以及一个 GitHub Actions 工作流，你可以设置成当同一仓库的拉取请求改动了某个技能时运行该技能的评测。</p>
+<p>- 在变更合并前先做检查。Evals Action 会在 GitHub Actions 中为受支持的拉取请求运行评测。Evals Action 快速入门介绍了它对同仓库分支、运行器和计费的要求。</p>
+<p>- 了解评估（evals）的运行方式。GitHub Copilot Evals 使用 Vally 来运行你的评估。阅读关于 Vally 的介绍，了解它的工作原理。</p>
+<p>分享反馈和你的成果</p>
+<p>哪些地方对你有帮助，你在哪里遇到了困难，GitHub Copilot Evals 或运行评估的工具 Vally 还有哪些地方可以改进？请通过我们的公开 GitHub Issue tracker 分享反馈；发帖需要 GitHub 账号。</p>
+<p>我们想知道你做出了什么！请跟我们分享你的 skill 和 eval。介绍一下任务、你创建的评分器（graders）以及你学到了什么，包括目前仍然失败的部分。请只包含你获准分享的材料。</p>
+<hr><p><a href="https://blog.github.com/ai-and-ml/github-copilot/how-to-use-evals-to-make-github-copilot-more-effective/">阅读原文</a> · How to use evals to make GitHub Copilot more effective</p>]]></content:encoded>
+    <dc:creator>Kay Venkatrajan</dc:creator>
+  </item>
+  <item>
+    <title>GitHub Copilot Fusion 如何为编程智能体任务节能</title>
+    <link>https://blog.github.com/ai-and-ml/github-copilot/how-github-copilot-fusion-can-save-energy-on-coding-agent-tasks/</link>
+    <guid isPermaLink="false">8bd55494a1c591d6203a</guid>
+    <pubDate>Wed, 16 Dec 2026 00:00:00 +0800</pubDate>
+    <description><![CDATA[<p><img src="https://blog.github.com/media/blog/how-github-copilot-fusion-can-save-energy-on-coding-agent-tasks/cost-and-energy-per-attempt.png" alt=""></p>
+<p>GitHub Copilot Fusion 如何在编码智能体任务中节省能源</p>
+<p>在与微软 AI for Good Lab 的一项新分析中，Copilot Fusion 在 Terminal-Bench 4.1 上每次尝试的能耗估计比第二名低 41%。</p>
+<p>在与微软 AI for Good Lab 的一项新分析中，Copilot Fusion 在 Terminal-Bench 4.1 上每次尝试的能耗估计比第二名低 41%。以下是我们得到的发现以及测量方法。</p>
+<p>Copilot Fusion 以更低的成本实现了前沿水平的编码性能，Artificial Analysis 和 Terminal-Bench 4.1 上近期发布的基准测试结果已证明了这一点。[1][5] 新分析表明，这种效率优势同样可以减少完成工作所需的能源，同时保持出色的编码性能。</p>
+<p>这项分析估算了完成 Terminal 4.1 基准测试任务所消耗的能源，并以微软 AI for Good Lab 此前关于大语言模型能耗需求的同行评审工作为基础。[3] 我们发现，与研究进行时的第二名 Opus 5.5 Max（搭配 Claude Code）相比，Copilot Fusion Max 的成本低 58%，每次尝试的能耗估计低 41%。</p>
+<p>Copilot Fusion 的功能</p>
+<p>在漫长的编程会话中，Copilot Fusion 不会对每项任务都选用同一个模型，而是决定并编排何时调用哪个模型。有时一个模型就能处理整个任务；另一些时候，让第二个模型来检查工作会更有帮助。</p>
+<p>例如，在一种名为“级联”的模式中，一个高效模型先起草解决方案，第二个模型检查草稿，并决定是接受它，还是请更强的模型再试一次。[4] 这种审查同样需要消耗能源。为了看清这些选择最终如何累加，我们统计了 Copilot Fusion Max 在 Terminal-Bench 4.1 上使用的所有模型的工作量。</p>
+<p>结果：估算能耗更低，性能最佳</p>
+<p>Terminal-Bench 4.1 使用自动化的、针对具体任务的测试，来判断智能体能否成功完成编程或其他计算任务。每种编程智能体配置都在同样的 66 项任务上各评估五次，共 330 次尝试。报告的成本和估算能耗是所有尝试（包括未成功的尝试）的平均值。[1]</p>
+<p>如图 1 所示，Copilot Fusion Max 在 235 次尝试中成功（71.2%），每次尝试平均花费 6.02 美元，估算能耗为 471 瓦时（Wh）。分析时的第二名是 Claude Code with Opus 5.5 Max，它在 217 次尝试中成功（65.8%），每次尝试花费 14.30 美元；根据与性能相当的开源模型进行的估算比对，其每次尝试的能耗为 800 Wh。</p>
+<p>开发者很看重这一收益。在我们与耶鲁气候变化传播项目联合开展的调查中，超过 1,000 名 GitHub 用户里有 80% 表示对能让代码更节能的工具感兴趣。[2] 此外，随着 AI 在企业中的采用不断扩大，优化编程智能体的能源和资源使用正成为一个越来越受关注的话题。[10]</p>
+<p>图 1. Copilot Fusion Max 多成功了 18 次尝试。当我们将第二名保持在 800 Wh 时，我们估计每次尝试可节省 36% 至 46% 的能源。能源是基于 token 使用量估算的，而非直接通过遥测测量得到；误差条对应代表性模型部署的四分位距（Q1-Q3）。</p>
+<p>这些能源结果是对基准任务建模估算得出的，并非单个开发者能耗的遥测读数。团队通常会选择开放权重模型，其训练好的权重可公开获取。该类别中得分最高的条目是 Claude Code 搭配 Kimi K3.1 Pro。它在 330 次尝试中成功了 197 次（59.7%），每次尝试成本为 $3.29，估算能耗为 258 Wh。</p>
+<p>Copilot Fusion Max 多成功了 38 次尝试，成功率提高了 11.5 个百分点。这一提升伴随着每次尝试更高的成本和更高的估算能耗。图 2 展示了这一权衡关系。</p>
+<p>图 2. 点位置越高，表示成功尝试的占比越大。A 面板中越靠左的点成本越低，B 面板中越靠左的点估算耗电量越低。得分差距四舍五入后为 12 个百分点。能源是基于 token 使用量估算的，而非直接通过遥测测量得到；水平误差条对应代表性模型部署的四分位距（Q1-Q3）。竖直误差条为解题成功率的 95% 置信区间。</p>
+<p>节能从何而来</p>
+<p>账单更低并不能告诉我们用了多少电，单看 token 数量也不能。在全部调用中，Copilot Fusion Max 每次尝试使用的 token 比第二名（Opus 5.5 Max 搭配 Claude Code）少 56%。然而它写出的内容几乎一样多，生成的输出 token 仅少 3%。</p>
+<p>差距主要体现在智能体读取的文本上，包括新输入 token 和缓存输入 token。可以想象一个文件：智能体在排查某个 bug 的过程中一直把它放在上下文中。模型第一次读取时，服务器要从头处理这部分输入。之后再次调用时，服务器可以复用已保存的处理结果。缓存 token 仍然会被计入，但处理它们通常要省得多。</p>
+<p>每次尝试的平均值 | Copilot Fusion Max | 第二名模型 | 最佳开源权重模型 |</p>
+<p>---|---|---|---|</p>
+<p>新输入 token | 557,075 | 744,202 | 323,587 |</p>
+<p>缓存输入 token | 9,852,386 | 23,332,368 | 9,180,807 |</p>
+<p>输出 token | 261,396 | 269,135 | 80,956 |</p>
+<p>总 token 数 | 10,670,857 | 24,345,704 | 9,585,350 |</p>
+<p>统计包含一次尝试中的所有调用。</p>
+<p>表现最好的开放权重模型每次尝试约生成 81,000 个 token，不到 Copilot Fusion Max 的三分之一。生成 token 比读取 token 更耗能，因此更短的输出有助于解释该模型为何能耗更低，代价则是性能大幅下降。</p>
+<p>与第二名相比，更大的差异在于哪些模型承担了工作。在 37,447 次请求中，低成本模型生成了 Copilot Fusion Max 近三分之二的输出，从而大幅降低了能耗。</p>
+<p>我们计算了如果每个 token 都按第二名的能耗成本计算，Copilot Fusion Max 会消耗多少电量。在这一对比中，约三分之二的预估节省来自 Copilot Fusion 的模型组合，其余则来自各个智能体读取、复用和写入的 token 数量差异。我们在方法说明中给出了详细计算过程。</p>
+<p>同样，在另一项独立的 Artificial Analysis Coding Agent Index 评测中，Copilot Fusion Max 使用的 token 数也只有 Claude Code 搭配 Opus 5.5 Max 时的大约一半，并且在每个任务上耗时减少约 40%。[5]</p>
+<p>在你自己的任务中试用 Copilot Fusion</p>
+<p>在你团队反复执行的任务上试一试。跟踪这些改动通过测试的频率、需要多少审查，以及每次尝试的成本。减少用电量也能减少排放。碳收益取决于工作运行的地点、时间以及电力的生产方式。</p>
+<p>在模型选择器中选择 Copilot Fusion。日常编码可用 Fusion Standard，较复杂的改动可用 Fusion High，需要更深层推理的任务可用 Fusion Max。管理员可以管理访问权限和默认设置。</p>
+<p>方法说明</p>
+<p>同一个请求发给大语言模型，服务时消耗的电量可能相差很大。并发度越高，就有越多请求分担运行服务器的能耗成本。为了更快响应，运营方可能会减少同时处理的请求数量。芯片、软件、对话长度和散热需求也会影响结果。ML.ENERGY Benchmark 记录了各模型和任务中服务方式选择如何影响推理能耗。[9]</p>
+<p>我们把此前发表的 Joule 研究中的大语言模型能耗估算方法，调整应用于能在单个任务中调用多个模型的智能体。[3] 我们估算在常见服务条件下运行这些模型所消耗的电量。实际部署情况可能有所不同，但我们的估算涵盖了生产部署中范围较广且合理的差异。</p>
+<p>统计每次尝试的工程量</p>
+<p>对于 Copilot Fusion Max，我们使用了按模型记录的使用日志，其中包括用于总结上下文的调用。其他条目则采用 Terminal-Bench 4.1 公布的 token 总量。不同日志对总结调用的覆盖情况可能有所差异。[1]</p>
+<p>对每个模型 m，我们统计了单次平均尝试的输出 token（O）、新增输入 token（F）和缓存输入 token（C），并按以下公式计算能耗：</p>
+<p>输出 token 的权重为 1。新增输入 token 的权重为 r。缓存输入 token 的能耗是新增输入 token 的 s 倍，因此其权重为 r × s。系数 km 是该模型在计入设施开销之前，每个等效输出 token 的估计能耗（单位：Wh）。我们对各模型求和，并应用电能使用效率（PUE）来计入数据中心和冷却开销。</p>
+<p>以开放权重模型为基准进行校准</p>
+<p>我们采用了 SemiAnalysis InferenceX 在 NVIDIA Blackwell B300 GPU 上的编码智能体追踪数据[6]，该数据测量了各种模型与硬件组合在真实智能体工作负载下的吞吐量和每个 token 的能耗。我们选择了每用户每秒解码 token 数约为 60 P90 的运行组，并在需要时对相邻运行组进行插值。这意味着在目标条件下，每个用户约有 90% 的请求能够以至少每秒 60 个 token 的速度流式输出。[6] 这属于并发相对较低的高速服务，常用于智能体和推理工作流程。</p>
+<p>基准测试或路由日志中的模型 | 开放权重能耗参考</p>
+<p>---|---|</p>
+<p>Claude Sonnet 5 和 5.5 | GLM-5.2</p>
+<p>Claude Opus 4.8 | DeepSeek V4 Pro</p>
+<p>Claude Opus 5.5、GPT-6 Sol 和 GPT-6.1 Sol | Kimi K3.1 Pro</p>
+<p>GPT-6 Astra | Kimi K3.1 Pro，按性能/规模推断</p>
+<p>相对 token 权重与设施开销</p>
+<p>我们利用大规模生产部署中的测量数据来估算相对 token 权重。例如，在我们的一项部署中，校准结果显示，额外生成一个输出 token 所消耗的能量约为一个全新输入 token 的 25 倍，在另一项部署中则约为 32 倍。输入范围的下限反映了分离式预填充（disaggregated prefill）以及对输入 token 的其他优化处理所带来的优化效果。点估计值使用平均 token 权重和 PUE 中位数（数据中心总用电量除以 IT 设备用电量）。缓存输入与全新输入的比率（s）是根据报告的输入 token 缓存带来的延迟降低幅度估算的，我们将其视为能耗的保守上限。</p>
+<p>参数 | 第 5 百分位数 | 中位数 | 第 95 百分位数 | 点值 |</p>
+<p>---|---|---|---|---|</p>
+<p>全新输入 / 输出（r） | 0.65% | 3.63% | 4.00% | 3.10% |</p>
+<p>缓存 / 全新输入（s） | 1.00% | 6.47% | 10.00% | 6.09% |</p>
+<p>缓存输入 / 输出（rs） | 0.016% | 0.183% | 0.380% | 0.189% |</p>
+<p>PUE（全行业范围）[3] | 1.05 | 1.30 | 1.60 | 1.30 |</p>
+<p>在10,000次蒙特卡洛模拟中，我们从缩放贝塔分布中独立抽取参数 r 和 s，将其乘以缓存权重，并从对数正态分布中采样 PUE。每次抽样在所有模型中使用的数值相同。Copilot Fusion Max 的四分位距为每次尝试428–516 Wh。将第二名保持在每次尝试800 Wh，可估算出36%至46%的节省区间。该区间反映了相对 token 能耗贡献和数据中心开销的不确定性。硬件和模型规格以及服务并发情况可能使结果超出这些近似区间。这是对生产服务中能耗的估算，并非对任何模型提供商或客户端的精确测量。</p>
+<p>InferenceX 将实测吞吐量与配置的功率预算结合起来。我们利用这一测量结果，以及 InferenceX 报告的每个模型的已服务 token 数量和功率利用率，为开放权重模型定义km。对于闭源模型，我们根据基准性能、发布日期、参考吞吐量和规模估算选择了开放权重对应模型，并对闭源模型的能耗足迹进行插值。CLEER 描述了一种相关的匹配方法。Artificial Analysis 和 LLM Stats 提供了公开对比。[7][8] 我们使用 Kimi K3.1 Pro 自身的基准测试数据作为其速率。其他匹配均为建模假设。上表给出了用于能耗插值的参考模型。</p>
+<p>参考文献</p>
+<p>-</p>
+<p>Terminal-Bench 4.1。排行榜，2026年11月19日快照。Harbor 公布了 Copilot Fusion Max、Claude Code with Opus 5.5 Max 和 Claude Code with Kimi K3.1 Pro 各自的运行结果。Copilot Fusion Max 的 token 明细来自 GitHub 的分模型日志。</p>
+<p>-</p>
+<p>GitHub 与耶鲁气候变化传播项目。对 1,039 名 GitHub 用户进行的节能软件调查。</p>
+<p>-</p>
+<p>Oviedo 等。AI 推理的能耗、效率提升路径与测试时扩展。Joule (2026)。</p>
+<p>-</p>
+<p>GitHub 文档。关于 GitHub Copilot Fusion。</p>
+<p>-</p>
+<p>Artificial Analysis。Coding Agent Index v2.0 中的 Copilot Fusion。GitHub 在 Copilot Fusion 发布公告中报告了时间对比。</p>
+<p>-</p>
+<p>SemiAnalysis。InferenceX 方法论与 P90 交互性定义。B300 数据来自 2026 年 12 月 1 日。</p>
+<p>-</p>
+<p>Sustainable AI Group。CLEER 技术报告，第 5–6 节。</p>
+<p>-</p>
+<p>Artificial Analysis。模型性能与提供商吞吐量。LLM Stats。模型对比以及 GLM-5.2 和 Kimi K3.1 Pro。</p>
+<p>-</p>
+<p>Jae-Won Chung 等。ML.ENERGY Benchmark：迈向自动化推理能耗测量与优化。NeurIPS（2025）。ML.ENERGY Leaderboard。</p>
+<p>-</p>
+<p>Watershed。估算 AI 使用产生的温室气体排放：企业级测量框架。2026 年 10 月更新。</p>
+<hr><p><a href="https://blog.github.com/ai-and-ml/github-copilot/how-github-copilot-fusion-can-save-energy-on-coding-agent-tasks/">阅读原文</a> · How GitHub Copilot Fusion can save energy on coding agent tasks</p>]]></description>
+    <content:encoded><![CDATA[<p><img src="https://blog.github.com/media/blog/how-github-copilot-fusion-can-save-energy-on-coding-agent-tasks/cost-and-energy-per-attempt.png" alt=""></p>
+<p>GitHub Copilot Fusion 如何在编码智能体任务中节省能源</p>
+<p>在与微软 AI for Good Lab 的一项新分析中，Copilot Fusion 在 Terminal-Bench 4.1 上每次尝试的能耗估计比第二名低 41%。</p>
+<p>在与微软 AI for Good Lab 的一项新分析中，Copilot Fusion 在 Terminal-Bench 4.1 上每次尝试的能耗估计比第二名低 41%。以下是我们得到的发现以及测量方法。</p>
+<p>Copilot Fusion 以更低的成本实现了前沿水平的编码性能，Artificial Analysis 和 Terminal-Bench 4.1 上近期发布的基准测试结果已证明了这一点。[1][5] 新分析表明，这种效率优势同样可以减少完成工作所需的能源，同时保持出色的编码性能。</p>
+<p>这项分析估算了完成 Terminal 4.1 基准测试任务所消耗的能源，并以微软 AI for Good Lab 此前关于大语言模型能耗需求的同行评审工作为基础。[3] 我们发现，与研究进行时的第二名 Opus 5.5 Max（搭配 Claude Code）相比，Copilot Fusion Max 的成本低 58%，每次尝试的能耗估计低 41%。</p>
+<p>Copilot Fusion 的功能</p>
+<p>在漫长的编程会话中，Copilot Fusion 不会对每项任务都选用同一个模型，而是决定并编排何时调用哪个模型。有时一个模型就能处理整个任务；另一些时候，让第二个模型来检查工作会更有帮助。</p>
+<p>例如，在一种名为“级联”的模式中，一个高效模型先起草解决方案，第二个模型检查草稿，并决定是接受它，还是请更强的模型再试一次。[4] 这种审查同样需要消耗能源。为了看清这些选择最终如何累加，我们统计了 Copilot Fusion Max 在 Terminal-Bench 4.1 上使用的所有模型的工作量。</p>
+<p>结果：估算能耗更低，性能最佳</p>
+<p>Terminal-Bench 4.1 使用自动化的、针对具体任务的测试，来判断智能体能否成功完成编程或其他计算任务。每种编程智能体配置都在同样的 66 项任务上各评估五次，共 330 次尝试。报告的成本和估算能耗是所有尝试（包括未成功的尝试）的平均值。[1]</p>
+<p>如图 1 所示，Copilot Fusion Max 在 235 次尝试中成功（71.2%），每次尝试平均花费 6.02 美元，估算能耗为 471 瓦时（Wh）。分析时的第二名是 Claude Code with Opus 5.5 Max，它在 217 次尝试中成功（65.8%），每次尝试花费 14.30 美元；根据与性能相当的开源模型进行的估算比对，其每次尝试的能耗为 800 Wh。</p>
+<p>开发者很看重这一收益。在我们与耶鲁气候变化传播项目联合开展的调查中，超过 1,000 名 GitHub 用户里有 80% 表示对能让代码更节能的工具感兴趣。[2] 此外，随着 AI 在企业中的采用不断扩大，优化编程智能体的能源和资源使用正成为一个越来越受关注的话题。[10]</p>
+<p>图 1. Copilot Fusion Max 多成功了 18 次尝试。当我们将第二名保持在 800 Wh 时，我们估计每次尝试可节省 36% 至 46% 的能源。能源是基于 token 使用量估算的，而非直接通过遥测测量得到；误差条对应代表性模型部署的四分位距（Q1-Q3）。</p>
+<p>这些能源结果是对基准任务建模估算得出的，并非单个开发者能耗的遥测读数。团队通常会选择开放权重模型，其训练好的权重可公开获取。该类别中得分最高的条目是 Claude Code 搭配 Kimi K3.1 Pro。它在 330 次尝试中成功了 197 次（59.7%），每次尝试成本为 $3.29，估算能耗为 258 Wh。</p>
+<p>Copilot Fusion Max 多成功了 38 次尝试，成功率提高了 11.5 个百分点。这一提升伴随着每次尝试更高的成本和更高的估算能耗。图 2 展示了这一权衡关系。</p>
+<p>图 2. 点位置越高，表示成功尝试的占比越大。A 面板中越靠左的点成本越低，B 面板中越靠左的点估算耗电量越低。得分差距四舍五入后为 12 个百分点。能源是基于 token 使用量估算的，而非直接通过遥测测量得到；水平误差条对应代表性模型部署的四分位距（Q1-Q3）。竖直误差条为解题成功率的 95% 置信区间。</p>
+<p>节能从何而来</p>
+<p>账单更低并不能告诉我们用了多少电，单看 token 数量也不能。在全部调用中，Copilot Fusion Max 每次尝试使用的 token 比第二名（Opus 5.5 Max 搭配 Claude Code）少 56%。然而它写出的内容几乎一样多，生成的输出 token 仅少 3%。</p>
+<p>差距主要体现在智能体读取的文本上，包括新输入 token 和缓存输入 token。可以想象一个文件：智能体在排查某个 bug 的过程中一直把它放在上下文中。模型第一次读取时，服务器要从头处理这部分输入。之后再次调用时，服务器可以复用已保存的处理结果。缓存 token 仍然会被计入，但处理它们通常要省得多。</p>
+<p>每次尝试的平均值 | Copilot Fusion Max | 第二名模型 | 最佳开源权重模型 |</p>
+<p>---|---|---|---|</p>
+<p>新输入 token | 557,075 | 744,202 | 323,587 |</p>
+<p>缓存输入 token | 9,852,386 | 23,332,368 | 9,180,807 |</p>
+<p>输出 token | 261,396 | 269,135 | 80,956 |</p>
+<p>总 token 数 | 10,670,857 | 24,345,704 | 9,585,350 |</p>
+<p>统计包含一次尝试中的所有调用。</p>
+<p>表现最好的开放权重模型每次尝试约生成 81,000 个 token，不到 Copilot Fusion Max 的三分之一。生成 token 比读取 token 更耗能，因此更短的输出有助于解释该模型为何能耗更低，代价则是性能大幅下降。</p>
+<p>与第二名相比，更大的差异在于哪些模型承担了工作。在 37,447 次请求中，低成本模型生成了 Copilot Fusion Max 近三分之二的输出，从而大幅降低了能耗。</p>
+<p>我们计算了如果每个 token 都按第二名的能耗成本计算，Copilot Fusion Max 会消耗多少电量。在这一对比中，约三分之二的预估节省来自 Copilot Fusion 的模型组合，其余则来自各个智能体读取、复用和写入的 token 数量差异。我们在方法说明中给出了详细计算过程。</p>
+<p>同样，在另一项独立的 Artificial Analysis Coding Agent Index 评测中，Copilot Fusion Max 使用的 token 数也只有 Claude Code 搭配 Opus 5.5 Max 时的大约一半，并且在每个任务上耗时减少约 40%。[5]</p>
+<p>在你自己的任务中试用 Copilot Fusion</p>
+<p>在你团队反复执行的任务上试一试。跟踪这些改动通过测试的频率、需要多少审查，以及每次尝试的成本。减少用电量也能减少排放。碳收益取决于工作运行的地点、时间以及电力的生产方式。</p>
+<p>在模型选择器中选择 Copilot Fusion。日常编码可用 Fusion Standard，较复杂的改动可用 Fusion High，需要更深层推理的任务可用 Fusion Max。管理员可以管理访问权限和默认设置。</p>
+<p>方法说明</p>
+<p>同一个请求发给大语言模型，服务时消耗的电量可能相差很大。并发度越高，就有越多请求分担运行服务器的能耗成本。为了更快响应，运营方可能会减少同时处理的请求数量。芯片、软件、对话长度和散热需求也会影响结果。ML.ENERGY Benchmark 记录了各模型和任务中服务方式选择如何影响推理能耗。[9]</p>
+<p>我们把此前发表的 Joule 研究中的大语言模型能耗估算方法，调整应用于能在单个任务中调用多个模型的智能体。[3] 我们估算在常见服务条件下运行这些模型所消耗的电量。实际部署情况可能有所不同，但我们的估算涵盖了生产部署中范围较广且合理的差异。</p>
+<p>统计每次尝试的工程量</p>
+<p>对于 Copilot Fusion Max，我们使用了按模型记录的使用日志，其中包括用于总结上下文的调用。其他条目则采用 Terminal-Bench 4.1 公布的 token 总量。不同日志对总结调用的覆盖情况可能有所差异。[1]</p>
+<p>对每个模型 m，我们统计了单次平均尝试的输出 token（O）、新增输入 token（F）和缓存输入 token（C），并按以下公式计算能耗：</p>
+<p>输出 token 的权重为 1。新增输入 token 的权重为 r。缓存输入 token 的能耗是新增输入 token 的 s 倍，因此其权重为 r × s。系数 km 是该模型在计入设施开销之前，每个等效输出 token 的估计能耗（单位：Wh）。我们对各模型求和，并应用电能使用效率（PUE）来计入数据中心和冷却开销。</p>
+<p>以开放权重模型为基准进行校准</p>
+<p>我们采用了 SemiAnalysis InferenceX 在 NVIDIA Blackwell B300 GPU 上的编码智能体追踪数据[6]，该数据测量了各种模型与硬件组合在真实智能体工作负载下的吞吐量和每个 token 的能耗。我们选择了每用户每秒解码 token 数约为 60 P90 的运行组，并在需要时对相邻运行组进行插值。这意味着在目标条件下，每个用户约有 90% 的请求能够以至少每秒 60 个 token 的速度流式输出。[6] 这属于并发相对较低的高速服务，常用于智能体和推理工作流程。</p>
+<p>基准测试或路由日志中的模型 | 开放权重能耗参考</p>
+<p>---|---|</p>
+<p>Claude Sonnet 5 和 5.5 | GLM-5.2</p>
+<p>Claude Opus 4.8 | DeepSeek V4 Pro</p>
+<p>Claude Opus 5.5、GPT-6 Sol 和 GPT-6.1 Sol | Kimi K3.1 Pro</p>
+<p>GPT-6 Astra | Kimi K3.1 Pro，按性能/规模推断</p>
+<p>相对 token 权重与设施开销</p>
+<p>我们利用大规模生产部署中的测量数据来估算相对 token 权重。例如，在我们的一项部署中，校准结果显示，额外生成一个输出 token 所消耗的能量约为一个全新输入 token 的 25 倍，在另一项部署中则约为 32 倍。输入范围的下限反映了分离式预填充（disaggregated prefill）以及对输入 token 的其他优化处理所带来的优化效果。点估计值使用平均 token 权重和 PUE 中位数（数据中心总用电量除以 IT 设备用电量）。缓存输入与全新输入的比率（s）是根据报告的输入 token 缓存带来的延迟降低幅度估算的，我们将其视为能耗的保守上限。</p>
+<p>参数 | 第 5 百分位数 | 中位数 | 第 95 百分位数 | 点值 |</p>
+<p>---|---|---|---|---|</p>
+<p>全新输入 / 输出（r） | 0.65% | 3.63% | 4.00% | 3.10% |</p>
+<p>缓存 / 全新输入（s） | 1.00% | 6.47% | 10.00% | 6.09% |</p>
+<p>缓存输入 / 输出（rs） | 0.016% | 0.183% | 0.380% | 0.189% |</p>
+<p>PUE（全行业范围）[3] | 1.05 | 1.30 | 1.60 | 1.30 |</p>
+<p>在10,000次蒙特卡洛模拟中，我们从缩放贝塔分布中独立抽取参数 r 和 s，将其乘以缓存权重，并从对数正态分布中采样 PUE。每次抽样在所有模型中使用的数值相同。Copilot Fusion Max 的四分位距为每次尝试428–516 Wh。将第二名保持在每次尝试800 Wh，可估算出36%至46%的节省区间。该区间反映了相对 token 能耗贡献和数据中心开销的不确定性。硬件和模型规格以及服务并发情况可能使结果超出这些近似区间。这是对生产服务中能耗的估算，并非对任何模型提供商或客户端的精确测量。</p>
+<p>InferenceX 将实测吞吐量与配置的功率预算结合起来。我们利用这一测量结果，以及 InferenceX 报告的每个模型的已服务 token 数量和功率利用率，为开放权重模型定义km。对于闭源模型，我们根据基准性能、发布日期、参考吞吐量和规模估算选择了开放权重对应模型，并对闭源模型的能耗足迹进行插值。CLEER 描述了一种相关的匹配方法。Artificial Analysis 和 LLM Stats 提供了公开对比。[7][8] 我们使用 Kimi K3.1 Pro 自身的基准测试数据作为其速率。其他匹配均为建模假设。上表给出了用于能耗插值的参考模型。</p>
+<p>参考文献</p>
+<p>-</p>
+<p>Terminal-Bench 4.1。排行榜，2026年11月19日快照。Harbor 公布了 Copilot Fusion Max、Claude Code with Opus 5.5 Max 和 Claude Code with Kimi K3.1 Pro 各自的运行结果。Copilot Fusion Max 的 token 明细来自 GitHub 的分模型日志。</p>
+<p>-</p>
+<p>GitHub 与耶鲁气候变化传播项目。对 1,039 名 GitHub 用户进行的节能软件调查。</p>
+<p>-</p>
+<p>Oviedo 等。AI 推理的能耗、效率提升路径与测试时扩展。Joule (2026)。</p>
+<p>-</p>
+<p>GitHub 文档。关于 GitHub Copilot Fusion。</p>
+<p>-</p>
+<p>Artificial Analysis。Coding Agent Index v2.0 中的 Copilot Fusion。GitHub 在 Copilot Fusion 发布公告中报告了时间对比。</p>
+<p>-</p>
+<p>SemiAnalysis。InferenceX 方法论与 P90 交互性定义。B300 数据来自 2026 年 12 月 1 日。</p>
+<p>-</p>
+<p>Sustainable AI Group。CLEER 技术报告，第 5–6 节。</p>
+<p>-</p>
+<p>Artificial Analysis。模型性能与提供商吞吐量。LLM Stats。模型对比以及 GLM-5.2 和 Kimi K3.1 Pro。</p>
+<p>-</p>
+<p>Jae-Won Chung 等。ML.ENERGY Benchmark：迈向自动化推理能耗测量与优化。NeurIPS（2025）。ML.ENERGY Leaderboard。</p>
+<p>-</p>
+<p>Watershed。估算 AI 使用产生的温室气体排放：企业级测量框架。2026 年 10 月更新。</p>
+<hr><p><a href="https://blog.github.com/ai-and-ml/github-copilot/how-github-copilot-fusion-can-save-energy-on-coding-agent-tasks/">阅读原文</a> · How GitHub Copilot Fusion can save energy on coding agent tasks</p>]]></content:encoded>
+    <dc:creator>Felipe Oviedo</dc:creator>
+  </item>
+  <item>
+    <title>2026年5月GitHub安全事件最新进展</title>
+    <link>https://blog.github.com/security/update-on-the-may-2026-github-security-incident/</link>
+    <guid isPermaLink="false">c1183dec414d162ca09c</guid>
+    <pubDate>Fri, 11 Dec 2026 06:01:44 +0800</pubDate>
+    <description><![CDATA[<p>（正文抽取失败，改用摘要）</p>
+<p>GitHub发布此次更新，是对此前报道的2026年5月数据泄露事件的说明，旨在让客户和更广泛的社区清楚了解事件经过、我们汲取的教训，以及我们为保护系统免受类似威胁所采取的措施。</p>
+<p>我们现在才发布这一更新，是因为我们已完成对事件期间被复制数据的全面审查，并已通知受影响的客户。鉴于数据集规模庞大，我们聘请了第三方机构进行全面审查，这需要时间，但对于弄清哪些信息遭泄露、确认所有受影响客户至关重要。</p>
+<p>我们的目标是如实、透明地说明这一事件，同时避免超出已有证据的推测。根据审查结果，我们预计不会发现更多影响。如有变化，我们将直接通知受影响客户并更新本文。以下是我们目前掌握的情况：</p>
+<p>摘要 
+ 
+ 2026年5月18日，攻击者通过广泛使用的第三方Visual Studio Code扩展Nx Console（nrwl.angular-console v18.95.0）的恶意版本，从一名GitHub员工的笔记本电脑上窃取了GitHub CLI OAuth令牌。 
+ 利用该令牌及由此获得的凭据，攻击者复制了约4300个GitHub内部仓库（经进一步取证分析，较我们5月报告的约3800个有所上调），并在11个内部仓库中运行未经授权的GitHub Actions工作流，以提取这些工作流可访问的机密。 
+ 我们评估该活动仅限于窃取GitHub内部仓库，以及查询我们的内部GitHub API和Slack工作区以寻找机密。客户企业、组织或仓库内托管的数据未受影响。此外，调查未发现任何证据表明攻击者访问了客户企业、组织或仓库，或其中存储的数据。 
+ 5月，我们吊销并轮换了所有可能泄露的凭据，包括GitHub Enterprise Server更新包签名密钥。我们于2026年5月26日发布指南，要求GHES管理员轮换GPG公钥。 
+ 我们认为该事件已于2026年5月23日得到控制。 
+ 第三方现已完成对受影响仓库内容的审查。GitHub部分内部仓库包含少量客户提供的信息，主要是运营和管理信息，其中有时包含姓名和商务联系方式等个人信息。 
+ 审查完成后，GitHub安全团队于2026年12月10日直接通知了受影响的企业客户。如果贵组织指定的安全联系人未收到GitHub安全团队的联系，则说明审查未发现与贵组织账户相关的客户提供信息。 
+ 
+ 您应采取的措施 
+ 
+ 大多数客户无需采取任何行动。 
+ 如果您收到GitHub关于此事件的通知，请遵循通知中的指引。 
+ GitHub Enterprise Server管理员：请遵循此前于2026年5月26日发布的指南，其中包括在您的实例中轮换GPG公钥的说明。 
+ 如果您或您的开发者使用Nx Console，请确认从未安装过v18.95.0。如果曾安装，请遵循Nx的安全公告，并轮换该机器上所有可用的凭据。 
+ 
+ 事件经过 
+ Nx Console是一款流行的开源VS Code扩展。5月18日，作为针对Nx生态系统的更广泛供应链攻击的一部分，一个恶意版本（v18.95.0）被发布到Visual Studio Marketplace。该恶意版本旨在从开发者环境中收集凭据。</p>
+<p>一名GitHub员工安装了Nx Console，该扩展自动更新至恶意版本。UTC约15:21，它收集了该员工的GitHub CLI OAuth令牌，并将其发送至攻击者控制的基础设施。</p>
+<p>几分钟内，攻击者利用该令牌将GitHub Actions工作流推送到GitHub内部仓库。这些工作流打印了其可访问的仓库和组织机密，随后攻击者删除了工作流运行记录以清除日志。在接下来的数小时内，攻击者利用原始令牌和从首批工作流中获得的机器人账户凭据重复此手法，共影响11个内部仓库。尽管日志已被删除，但记录每次工作流运行所传递机密的审计日志使我们能够准确识别哪些机密遭到泄露。</p>
+<p>协调世界时16:48至17:47，攻击者先用窃取的令牌把3566个私有内部仓库以归档形式下载下来，并另外克隆了若干仓库。随后利用被盗的机器人凭据进一步克隆，使私有内部仓库的总数达到约4300个。</p>
+<p>5月19日和20日，攻击者利用少量泄露的凭据——包括一个内部自动化账户令牌和几个Slack机器人令牌——查询我们的内部GitHub API和Slack工作区，以获取更多机密信息。GitHub部署的金丝雀令牌（一种数字诱饵，被访问或使用时会触发告警）让我们发现了这一活动。随后我们撤销了这些凭据，并移除了受影响的Slack应用。</p>
+<p>检测
+我们的自动化检测在16:45（UTC）标记出了工作流运行删除与批量仓库归档下载同时出现的情况，此时距最初的入侵约85分钟，批量下载刚刚开始。我们的应急响应团队于17:58（UTC）接手。初步分析显示，GitHub Actions作业通过被泄露的凭据导出了仓库机密。后续检测识别出攻击者使用了被盗的机器人凭据、内部自动化令牌和Slack金丝雀令牌，这帮助我们在事件发展过程中厘清了范围。</p>
+<p>时间线</p>
+<p>时间（UTC） 事件 5月18日 15:21 恶意扩展窃取该员工的GitHub CLI令牌。首批未经授权的工作流开始运行。5月18日 16:45 自动化检测因工作流运行删除和归档下载而触发。5月18日 16:48–17:47 批量下载内部仓库。5月18日 17:58 应急响应启动；18:03事件正式开启。5月18日 19:57–22:55 攻击者利用被盗的机器人凭据运行更多机密提取工作流。5月18日 19:58 CSIRT撤销被泄露的OAuth令牌。5月19日 01:25 攻击者公开宣称对此负责。5月19日 GitHub发布初步公开声明。5月20日 GitHub发布初步公开博客文章。5月19–20日 攻击者利用泄露的令牌查询内部API和Slack；金丝雀令牌向我们发出告警。受影响的Slack应用被移除。5月20日 18:57 在高风险凭据轮换期间暂停生产部署。5月20日 20:27 确认主要被泄露的凭据已撤销。5月21日 03:13 解除部署暂停（约8小时）。5月21日 对受影响的笔记本电脑重新镜像。5月23日 开始轮换GHES更新包签名密钥。5月23日 确认事件已得到控制。5月26日 发布更新后的GitHub公开博客文章。
+我们的应对
+为阻止攻击并防止进一步未经授权的访问，我们撤销了被泄露的凭据，隔离了受影响的笔记本电脑，并移除了受影响的Slack应用。</p>
+<p>在确认数据已被窃取后，我们立即开始评估潜在影响，重点识别客户暴露面、被窃取代码中的漏洞以及被盗的机密信息。初步审查包括凭据扫描和框架风险审查，以评估威胁行为者访问基础设施和内部仓库信息所带来的风险。由于数据量庞大，我们随后聘请第三方公司对内容进行全面审查，包括识别客户提供的信息和个人信息。</p>
+<p>我们的应对措施涵盖以下几个方面：</p>
+<p>凭据：我们将任何曾在受影响工作流中暴露、或存在于被复制仓库中的密钥都视为已泄露，而不等待逐一确认是否被使用。我们先撤销了被盗的令牌和机器人凭据，然后按权限高低依次轮换其余密钥。为避免在高风险凭据更换期间影响生产，我们在5月20日至21日暂停部署约八小时。
+终端：我们隔离了受影响的笔记本电脑，保全了证据，并对其重新镜像。我们在全部设备中排查了恶意扩展版本，并通过该排查发现并处理了另一台受影响设备。
+GitHub Enterprise Server 签名密钥：一个被复制的仓库中包含用于签署 GitHub Enterprise Server 更新包的私钥。我们在正常补丁周期之前，通过带外方式轮换了该密钥。
+内部源代码：我们将被复制的源代码视为已泄露，并使用 AI 辅助代码扫描对受影响仓库进行了扫描。我们发现了少量漏洞，并通过标准漏洞管理流程加以处理。我们还扫描了全部可审计的开源依赖集。未发现任何问题具有可达性或外部暴露性，也没有任何问题能为未认证攻击者提供进入 GitHub 生产服务的直接路径。
+边缘加固：由于被复制的仓库包含负载均衡器和缓存配置，我们主动加强了对拒绝服务攻击的防御，包括在负载均衡器上实施更严格的授权格式校验、加固缓存、在边缘实施完整令牌认证，以及调整检测阈值。
+
+对客户的影响
+我们未发现攻击者访问客户企业、组织或仓库中数据的证据。我们观察到的活动仅限于 GitHub 的内部仓库、内部凭据和内部 Slack 工作区。</p>
+<p>我们的审查发现，GitHub 自有的内部仓库中存在少量客户提供的信息。这些信息主要是运营和行政管理类内容，例如账户设置、支持、平台管理和配置详情。我们已直接联系受影响客户。</p>
+<p>我们正在做出的改变
+
+开发者扩展：我们正在对员工设备上的 VS Code 扩展实施允许列表和自动更新控制。
+更快的令牌撤销：我们正在构建对表现出异常行为的令牌进行自动撤销的机制，例如从新位置进行批量克隆。
+防篡改的工作流日志：我们正在确保无法通过删除 GitHub Actions 工作流运行记录来抹除取证记录。
+供应链加固：我们已在约1,950个内部仓库中将第三方 Actions 固定到完整提交 SHA，并自6月10日起通过策略强制执行。
+聊天集成：我们正在将 GitHub 自有的 Slack 应用限制在可信网络中，使被盗的机器人令牌无法在其他地方使用。
+合作伙伴遏制请求：我们已制定一套流程，用于处理合作伙伴请求的账户操作，包括在恢复任何账户之前通知账户持有人并撤销凭据。
+内部数据处理：我们正在扩大对内部仓库中所存信息的分类和审查。
+
+值得分享的经验
+我们学到的两点经验可能对其他团队有帮助。第一，开发者工具和编辑器扩展以与开发者相同的权限运行，因此应将它们视为供应链依赖项，并以审查代码依赖项同样的严格标准加以审视。第二，停用 Slack 应用或在设置中使用“重新安装”并不会更改其 OAuth 令牌。要轮换令牌，需将该应用从工作区完全卸载后重新安装。</p>
+<p>我们认识到，即使客户系统和数据未直接受损，安全事件也可能影响客户信任。随着威胁不断演变，我们将继续加强防御，以保护客户和我们自身的系统。</p>
+<p>当安全事件发生时，我们将彻底调查，并向客户和社区清楚说明我们所知道的情况以及仍在努力了解的情况。通过公开分享我们的发现，我们希望帮助他人将这些经验应用到自身安全实践中，让软件生态对所有人都更安全。</p>
+<p>《2026年5月GitHub安全事件更新》一文最初发布于The GitHub Blog。</p>
+<hr><p><a href="https://blog.github.com/security/update-on-the-may-2026-github-security-incident/">阅读原文</a> · Update on the May 2026 GitHub security incident</p>]]></description>
+    <content:encoded><![CDATA[<p>（正文抽取失败，改用摘要）</p>
+<p>GitHub发布此次更新，是对此前报道的2026年5月数据泄露事件的说明，旨在让客户和更广泛的社区清楚了解事件经过、我们汲取的教训，以及我们为保护系统免受类似威胁所采取的措施。</p>
+<p>我们现在才发布这一更新，是因为我们已完成对事件期间被复制数据的全面审查，并已通知受影响的客户。鉴于数据集规模庞大，我们聘请了第三方机构进行全面审查，这需要时间，但对于弄清哪些信息遭泄露、确认所有受影响客户至关重要。</p>
+<p>我们的目标是如实、透明地说明这一事件，同时避免超出已有证据的推测。根据审查结果，我们预计不会发现更多影响。如有变化，我们将直接通知受影响客户并更新本文。以下是我们目前掌握的情况：</p>
+<p>摘要 
+ 
+ 2026年5月18日，攻击者通过广泛使用的第三方Visual Studio Code扩展Nx Console（nrwl.angular-console v18.95.0）的恶意版本，从一名GitHub员工的笔记本电脑上窃取了GitHub CLI OAuth令牌。 
+ 利用该令牌及由此获得的凭据，攻击者复制了约4300个GitHub内部仓库（经进一步取证分析，较我们5月报告的约3800个有所上调），并在11个内部仓库中运行未经授权的GitHub Actions工作流，以提取这些工作流可访问的机密。 
+ 我们评估该活动仅限于窃取GitHub内部仓库，以及查询我们的内部GitHub API和Slack工作区以寻找机密。客户企业、组织或仓库内托管的数据未受影响。此外，调查未发现任何证据表明攻击者访问了客户企业、组织或仓库，或其中存储的数据。 
+ 5月，我们吊销并轮换了所有可能泄露的凭据，包括GitHub Enterprise Server更新包签名密钥。我们于2026年5月26日发布指南，要求GHES管理员轮换GPG公钥。 
+ 我们认为该事件已于2026年5月23日得到控制。 
+ 第三方现已完成对受影响仓库内容的审查。GitHub部分内部仓库包含少量客户提供的信息，主要是运营和管理信息，其中有时包含姓名和商务联系方式等个人信息。 
+ 审查完成后，GitHub安全团队于2026年12月10日直接通知了受影响的企业客户。如果贵组织指定的安全联系人未收到GitHub安全团队的联系，则说明审查未发现与贵组织账户相关的客户提供信息。 
+ 
+ 您应采取的措施 
+ 
+ 大多数客户无需采取任何行动。 
+ 如果您收到GitHub关于此事件的通知，请遵循通知中的指引。 
+ GitHub Enterprise Server管理员：请遵循此前于2026年5月26日发布的指南，其中包括在您的实例中轮换GPG公钥的说明。 
+ 如果您或您的开发者使用Nx Console，请确认从未安装过v18.95.0。如果曾安装，请遵循Nx的安全公告，并轮换该机器上所有可用的凭据。 
+ 
+ 事件经过 
+ Nx Console是一款流行的开源VS Code扩展。5月18日，作为针对Nx生态系统的更广泛供应链攻击的一部分，一个恶意版本（v18.95.0）被发布到Visual Studio Marketplace。该恶意版本旨在从开发者环境中收集凭据。</p>
+<p>一名GitHub员工安装了Nx Console，该扩展自动更新至恶意版本。UTC约15:21，它收集了该员工的GitHub CLI OAuth令牌，并将其发送至攻击者控制的基础设施。</p>
+<p>几分钟内，攻击者利用该令牌将GitHub Actions工作流推送到GitHub内部仓库。这些工作流打印了其可访问的仓库和组织机密，随后攻击者删除了工作流运行记录以清除日志。在接下来的数小时内，攻击者利用原始令牌和从首批工作流中获得的机器人账户凭据重复此手法，共影响11个内部仓库。尽管日志已被删除，但记录每次工作流运行所传递机密的审计日志使我们能够准确识别哪些机密遭到泄露。</p>
+<p>协调世界时16:48至17:47，攻击者先用窃取的令牌把3566个私有内部仓库以归档形式下载下来，并另外克隆了若干仓库。随后利用被盗的机器人凭据进一步克隆，使私有内部仓库的总数达到约4300个。</p>
+<p>5月19日和20日，攻击者利用少量泄露的凭据——包括一个内部自动化账户令牌和几个Slack机器人令牌——查询我们的内部GitHub API和Slack工作区，以获取更多机密信息。GitHub部署的金丝雀令牌（一种数字诱饵，被访问或使用时会触发告警）让我们发现了这一活动。随后我们撤销了这些凭据，并移除了受影响的Slack应用。</p>
+<p>检测
+我们的自动化检测在16:45（UTC）标记出了工作流运行删除与批量仓库归档下载同时出现的情况，此时距最初的入侵约85分钟，批量下载刚刚开始。我们的应急响应团队于17:58（UTC）接手。初步分析显示，GitHub Actions作业通过被泄露的凭据导出了仓库机密。后续检测识别出攻击者使用了被盗的机器人凭据、内部自动化令牌和Slack金丝雀令牌，这帮助我们在事件发展过程中厘清了范围。</p>
+<p>时间线</p>
+<p>时间（UTC） 事件 5月18日 15:21 恶意扩展窃取该员工的GitHub CLI令牌。首批未经授权的工作流开始运行。5月18日 16:45 自动化检测因工作流运行删除和归档下载而触发。5月18日 16:48–17:47 批量下载内部仓库。5月18日 17:58 应急响应启动；18:03事件正式开启。5月18日 19:57–22:55 攻击者利用被盗的机器人凭据运行更多机密提取工作流。5月18日 19:58 CSIRT撤销被泄露的OAuth令牌。5月19日 01:25 攻击者公开宣称对此负责。5月19日 GitHub发布初步公开声明。5月20日 GitHub发布初步公开博客文章。5月19–20日 攻击者利用泄露的令牌查询内部API和Slack；金丝雀令牌向我们发出告警。受影响的Slack应用被移除。5月20日 18:57 在高风险凭据轮换期间暂停生产部署。5月20日 20:27 确认主要被泄露的凭据已撤销。5月21日 03:13 解除部署暂停（约8小时）。5月21日 对受影响的笔记本电脑重新镜像。5月23日 开始轮换GHES更新包签名密钥。5月23日 确认事件已得到控制。5月26日 发布更新后的GitHub公开博客文章。
+我们的应对
+为阻止攻击并防止进一步未经授权的访问，我们撤销了被泄露的凭据，隔离了受影响的笔记本电脑，并移除了受影响的Slack应用。</p>
+<p>在确认数据已被窃取后，我们立即开始评估潜在影响，重点识别客户暴露面、被窃取代码中的漏洞以及被盗的机密信息。初步审查包括凭据扫描和框架风险审查，以评估威胁行为者访问基础设施和内部仓库信息所带来的风险。由于数据量庞大，我们随后聘请第三方公司对内容进行全面审查，包括识别客户提供的信息和个人信息。</p>
+<p>我们的应对措施涵盖以下几个方面：</p>
+<p>凭据：我们将任何曾在受影响工作流中暴露、或存在于被复制仓库中的密钥都视为已泄露，而不等待逐一确认是否被使用。我们先撤销了被盗的令牌和机器人凭据，然后按权限高低依次轮换其余密钥。为避免在高风险凭据更换期间影响生产，我们在5月20日至21日暂停部署约八小时。
+终端：我们隔离了受影响的笔记本电脑，保全了证据，并对其重新镜像。我们在全部设备中排查了恶意扩展版本，并通过该排查发现并处理了另一台受影响设备。
+GitHub Enterprise Server 签名密钥：一个被复制的仓库中包含用于签署 GitHub Enterprise Server 更新包的私钥。我们在正常补丁周期之前，通过带外方式轮换了该密钥。
+内部源代码：我们将被复制的源代码视为已泄露，并使用 AI 辅助代码扫描对受影响仓库进行了扫描。我们发现了少量漏洞，并通过标准漏洞管理流程加以处理。我们还扫描了全部可审计的开源依赖集。未发现任何问题具有可达性或外部暴露性，也没有任何问题能为未认证攻击者提供进入 GitHub 生产服务的直接路径。
+边缘加固：由于被复制的仓库包含负载均衡器和缓存配置，我们主动加强了对拒绝服务攻击的防御，包括在负载均衡器上实施更严格的授权格式校验、加固缓存、在边缘实施完整令牌认证，以及调整检测阈值。
+
+对客户的影响
+我们未发现攻击者访问客户企业、组织或仓库中数据的证据。我们观察到的活动仅限于 GitHub 的内部仓库、内部凭据和内部 Slack 工作区。</p>
+<p>我们的审查发现，GitHub 自有的内部仓库中存在少量客户提供的信息。这些信息主要是运营和行政管理类内容，例如账户设置、支持、平台管理和配置详情。我们已直接联系受影响客户。</p>
+<p>我们正在做出的改变
+
+开发者扩展：我们正在对员工设备上的 VS Code 扩展实施允许列表和自动更新控制。
+更快的令牌撤销：我们正在构建对表现出异常行为的令牌进行自动撤销的机制，例如从新位置进行批量克隆。
+防篡改的工作流日志：我们正在确保无法通过删除 GitHub Actions 工作流运行记录来抹除取证记录。
+供应链加固：我们已在约1,950个内部仓库中将第三方 Actions 固定到完整提交 SHA，并自6月10日起通过策略强制执行。
+聊天集成：我们正在将 GitHub 自有的 Slack 应用限制在可信网络中，使被盗的机器人令牌无法在其他地方使用。
+合作伙伴遏制请求：我们已制定一套流程，用于处理合作伙伴请求的账户操作，包括在恢复任何账户之前通知账户持有人并撤销凭据。
+内部数据处理：我们正在扩大对内部仓库中所存信息的分类和审查。
+
+值得分享的经验
+我们学到的两点经验可能对其他团队有帮助。第一，开发者工具和编辑器扩展以与开发者相同的权限运行，因此应将它们视为供应链依赖项，并以审查代码依赖项同样的严格标准加以审视。第二，停用 Slack 应用或在设置中使用“重新安装”并不会更改其 OAuth 令牌。要轮换令牌，需将该应用从工作区完全卸载后重新安装。</p>
+<p>我们认识到，即使客户系统和数据未直接受损，安全事件也可能影响客户信任。随着威胁不断演变，我们将继续加强防御，以保护客户和我们自身的系统。</p>
+<p>当安全事件发生时，我们将彻底调查，并向客户和社区清楚说明我们所知道的情况以及仍在努力了解的情况。通过公开分享我们的发现，我们希望帮助他人将这些经验应用到自身安全实践中，让软件生态对所有人都更安全。</p>
+<p>《2026年5月GitHub安全事件更新》一文最初发布于The GitHub Blog。</p>
+<hr><p><a href="https://blog.github.com/security/update-on-the-may-2026-github-security-incident/">阅读原文</a> · Update on the May 2026 GitHub security incident</p>]]></content:encoded>
+    <dc:creator>Alexis Wales</dc:creator>
+  </item>
+  <item>
+    <title>GitHub 2026年11月可用性报告</title>
+    <link>https://blog.github.com/news-insights/company-news/github-availability-report-november-2026/</link>
+    <guid isPermaLink="false">27b6dcb9272c4785215c</guid>
+    <pubDate>Thu, 10 Dec 2026 09:36:41 +0800</pubDate>
+    <description><![CDATA[<p><img src="https://blog.github.com/media/blog/github-availability-report-november-2026/0-nov9-actions-workflow-runs-failing.png" alt=""></p>
+<p>GitHub 可用性报告：2026 年 11 月</p>
+<p>11 月，我们经历了五起事件，导致 GitHub 各项服务性能下降。</p>
+<p>我们将继续每月分享 GitHub 可用性与可靠性方面的工作进展。</p>
+<p>11 月简要情况：如今，github.com 主要运行在可独立扩展的 Azure 容量上，并已开始从第二个 Azure 区域提供流量。11 月中旬和 12 月初的事件表明，我们仍需找出并消除新基础设施带来的新限制。</p>
+<p>最大的里程碑出现在 12 月 5 日星期六。我们将六个紧密耦合的核心数据库一并迁移到 Azure 美国中部区域，其中包括支撑代码仓库、议题、拉取请求和登录的数据库。我们选择了流量较低的周末窗口，并同时迁移了相关的后台工作负载。接下来的工作日高峰平稳无事。经过这次迁移，51 个生产 MySQL 主库中已有 46 个运行在 Azure 上，而 11 月初这一数字为 32 个。剩余五个中有四个将在本月迁移。最后一个支撑 Git 存储，预计将于 1 月迁移。</p>
+<p>目前大多数客户请求都运行在这一基础设施上。在 12 月 5 日迁移之前，美国中部区域承担的 GitHub 核心应用请求峰值占比为 78.6%，迁移后的最新读数约为 90%。自 3 月以来，迁移服务的流量增长了一倍多。为跟上这一增长，我们将美国中部区域的九个 Kubernetes 集群各从 880 个节点扩展到 1,030 个节点，并将负载均衡容量扩大了近一倍。</p>
+<p>12月1日，East US 3 开始承载首批生产流量。目前规模还很小，约占 github.com 流量的 1%，且仅处理读请求。我们正努力在年底前将其提升到约占读流量的 30%。</p>
+<p>我们还增加了故障遏制手段。基于优先级的负载削减现已部署到每个计算站点。在一次仅限员工仓库的生产测试中，它拒绝了低优先级请求，而 Git 克隆以及提供议题和拉取请求的页面服务保持可用。我们还进行了一次数据库迁移作为灾难恢复演练。它在 4 分 40 秒内恢复，没有数据丢失，目标是一小时。</p>
+<p>不过这段时间并不顺利。下文列出的故障表明仍有工作要做。虽然完全迁移到 Azure 能释放我们所需的容量，但我们将继续投资于以隔离、效率和规模为中心的架构改进。</p>
+<p>原则保持不变：先可用性，再容量，后功能。</p>
+<p>11月09日 18:12 UTC（持续 47 分钟）</p>
+<p>影响摘要</p>
+<p>时长：约52分钟。</p>
+<p>客户可能看到过一些 GitHub Actions 工作流运行无法启动、中途停止更新或显示错误状态的情况。最严重时，65% 的工作流运行受到影响。依赖 actions 的服务也出现降级，包括 webhooks、GitHub Pages 部署、Copilot 代码审查和 GitHub Enterprise Importer 迁移。</p>
+<p>actions 恢复后，部分受此次事件影响的工作流运行和作业仍占用着各自的并发组。对于使用并发组的客户来说，在受影响的运行被释放之前，同一并发组内的新运行或作业会被阻塞。</p>
+<p>出了什么问题，原因是什么？</p>
+<p>在将核心 actions 数据库按计划迁移到新的云区域期间，我们分阶段将 actions 服务流量切换到新区域，同时积极监控每个阶段。随着更多流量切换过去，请求超出了 GitHub 在新区域配置的内部速率限制和容量，导致大量请求被拒绝。这些限制在迁移前设置得过低，原因是新区域中速率限制计数器的范围与原数据中心相比发生了变化。</p>
+<p>我们的服务会重试这些请求，但没有将速率限制响应视为失败，导致它们持续重试而不是退避。重试向一个已经超出限制的区域发送了更多流量，更多请求被拒绝。结果，GitHub Actions 无法可靠地创建或更新工作流运行，许多运行失败，依赖 actions 的服务也一并受到影响。</p>
+<p>我们是如何应对的？</p>
+<p>- 随着流量转移到新区域，工程师发现处理这些请求的服务已达到最大服务器数量上限，于是调高了上限以增加更多服务器。</p>
+<p>- 当工作流运行开始失败时，我们发布了针对 actions 的公开状态更新，随后将 webhooks 和 pages 标记为降级。</p>
+<p>- 我们确认请求已超出新区域的速率限制。要最快回到限制以内，办法是将部分流量切回原区域。请求随后回到速率限制以内，失败数量也随之下降。</p>
+<p>- actions、webhooks 和 pages 恢复后，我们将该事件标记为已缓解，随后将其解决。</p>
+<p>- 事件过后，我们提高了新区域的速率限制和容量，并逐步将流量切回。我们还释放了仍占用其并发组的运行，使这些组中的新运行得以继续。</p>
+<p>我们如何降低这类事件发生的可能性或影响？</p>
+<p>- 我们在迁移流程中增加了更多检查，以确认新区域的计算和速率限制能够处理 actions 及其他相关流量，然后再进行迁移。此后我们已完成多次迁移，未出现类似问题。</p>
+<p>- 我们正在更新 actions 服务，对此类速率限制错误进行退避重试，以免重试增加负载。</p>
+<p>- 我们正在改进用于速率限制的控制平面，以便更快速、更安全地进行更改。</p>
+<p>11月10日 16:10 UTC（持续1小时45分钟）</p>
+<p>影响摘要</p>
+<p>时长：约 3 小时。</p>
+<p>客户可能会遇到拉取请求和仓库页面加载缓慢或失败，更新或合并拉取请求时出现延迟，以及 Git 拉取变慢。部分由拉取请求触发的 GitHub Actions 工作流启动延迟，通常延迟 1.5 到 3.5 分钟，最长可达 10 分钟。在最严重的时候，约 7% 的工作流事件出现延迟。少部分拉取请求事件未能触发工作流，需要重新触发。</p>
+<p>出了什么问题，原因是什么？</p>
+<p>存储仓库数据的服务器在流量高峰期过载。一项变更导致后台任务运行的频率远超必要，从而增加了这些服务器的负载。</p>
+<p>我们如何应对？</p>
+<p>- 告警标记出拉取请求页面缓慢以及仓库服务器响应缓慢的问题。我们将变慢的原因追踪到这些服务器过载，宣布进入事件状态，并发布了公开状态更新。</p>
+<p>- 我们修复了后台任务的变更问题，该问题曾导致任务重复执行已完成的工作，并暂时暂停了其他非紧急后台任务。这些措施共同大幅降低了代码仓库服务器的负载。</p>
+<p>- Actions 功能已恢复，随后拉取请求和仓库页面也恢复正常，事件已解决。</p>
+<p>我们如何降低此类事件的发生概率或影响？</p>
+<p>- 我们构建了一个控制开关，可在受影响的后台任务造成过大负载时快速将其关闭。</p>
+<p>- 已配置额外的存储容量以提供余量。</p>
+<p>- 我们正在增加任务并发控制，以确保限制单个任务对后端系统资源造成过载的影响。</p>
+<p>11月11日 20:48 UTC（持续33分钟）</p>
+<p>影响摘要</p>
+<p>持续时间：约57分钟。</p>
+<p>客户可能遇到 GitHub Actions 工作流运行延迟或无法启动的情况，在事件的大部分时间里，几乎所有新触发的运行都受到影响。约340万次启动失败的运行持续处于待处理状态且无法取消，这在某些情况下导致拉取请求合并受阻。GitHub Pages、Copilot、Webhook 和 GitHub Apps API 也受到干扰，出现延迟、报错或响应变慢。</p>
+<p>对于数据驻留在受影响区域的 GitHub Enterprise Cloud 客户，部分 Webhook 事件虽已送达，但未记录下来供日后通过 UI 或 API 查阅。</p>
+<p>出了什么问题，原因何在？</p>
+<p>事件始于 Azure Cosmos DB 的一次区域故障。该服务在某个区域的网关进行了一次配置变更，在特定高负载流量模式下触发了潜在的竞态条件，导致网关崩溃。在变更回滚之前，该区域数据库的请求一直超时或失败。</p>
+<p>此次故障影响了多个使用 Cosmos DB 的 GitHub 服务，包括 actions 和 webhooks。Actions 无法完成创建新工作流运行所需的数据库写入，因此运行在创建过程中途停滞，随着回滚完成，我们的服务也恢复了。</p>
+<p>我们是如何应对的？</p>
+<p>- 我们的告警在几分钟内就标记出数据库延迟上升和 webhooks 错误，随后是 actions 中工作流运行启动延迟。</p>
+<p>- 我们将错误追踪到针对某个区域数据库的连接超时，并上报给 Cosmos DB，确认其存在活跃的区域故障。</p>
+<p>- 在 Cosmos DB 着手缓解期间，我们开始准备将受影响的 actions 数据库故障转移到次要区域。不过，随着 Cosmos DB 回滚其变更，我们的服务开始恢复，因此并未需要执行故障转移。</p>
+<p>- 运行创建恢复后，actions 开始启动此前因故障而延迟的工作流运行和 Pages 构建，待 actions 处理完积压任务后，我们解决了这起事故。</p>
+<p>- 事故发生后，我们取消了遗留的部分创建的运行，因此它们不再显示为待处理，也不会再阻塞拉取请求合并。</p>
+<p>我们如何降低此类事故的发生概率或影响？</p>
+<p>- 我们更新了 actions，现在如果工作流运行启动失败，会显示失败状态，而不是一直停留在待处理状态、需要手动清理。</p>
+<p>- 我们正在增强将 actions 和 webhooks 快速故障转移到其他区域的能力，以便在区域级故障期间服务仍保持可用。</p>
+<p>- 我们正在改进恢复工具，使受类似事故影响的运行和检查在服务恢复后能够被快速清理。</p>
+<p>11月25日 00:08 UTC（持续1小时7分钟）</p>
+<p>影响摘要</p>
+<p>持续时间：约2小时。</p>
+<p>各区域在编辑器中使用了 GitHub Copilot 的客户可能会发现，输入时某些内联代码补全和 Next Edit Suggestions 没有出现，因为这些请求失败了。平均有34.2%的此类请求失败，峰值达51.6%。</p>
+<p>出了什么问题，原因是什么？</p>
+<p>本次事故源于我们在某个模型提供商处进行的一项账户级设置变更，该变更意外地为代码补全和 Next Edit Suggestions 背后的自定义模型启用了一项新功能。我们要求该提供商做出这一变更，并与其预期一致，认为该设置只会应用于支持该功能的模型。然而，该设置却涵盖了我们并不具备启用该功能运行条件的自定义模型。结果，受影响的服务器在所有区域同时于启动时崩溃，并进入崩溃循环，导致代码补全和 Next Edit Suggestions 请求失败。</p>
+<p>我们是如何应对的？</p>
+<p>- 我们的告警系统检测到代码补全和 Next Edit Suggestions 的失败率上升，随即宣布进入事故状态。为稳妥起见，我们回滚了近期的一次服务更新。但故障仍在持续，因此排除了这次更新是问题根源的可能。</p>
+<p>- 直接针对我们自定义模型进行的测试也同样失败，这证实问题出在模型提供商一方，而非我们的服务，于是我们向其升级了问题。</p>
+<p>- 我们与提供商合作排查，将故障定位到新功能上，随后他们关闭了该设置。</p>
+<p>- 大约 10 分钟内失败率开始下降，随着变更传播到各个区域，失败率持续走低。</p>
+<p>- 当大部分请求重新成功处理后，我们发布了公开更新，说明缓解措施已到位。我们持续监控，直到所有区域的服务恢复正常，随后解决了此次事故。</p>
+<p>我们如何降低此类事件的发生概率或影响？</p>
+<p>- 我们将调整模型供应商账户变更的上线方式，让每项变更分阶段实施，并在每个阶段验证通过后再进入下一阶段。</p>
+<p>11月25日 15:55 UTC（持续57分钟）</p>
+<p>影响摘要</p>
+<p>持续时间：约53分钟。</p>
+<p>客户可能在 GitHub.com 和 API 上遇到错误和响应缓慢，最常见于保存更改时。拉取请求、议题以及通过 SSH 推送受影响最严重。平均而言，GitHub.com 有 3.92% 的请求失败，API 有 2.09% 的请求失败，峰值分别为 17.3% 和 4.4%。Actions、webhook、GitHub Pages 和 GitHub Packages 也出现了错误或延迟，GitHub Enterprise Importer 迁移已暂停。</p>
+<p>出了什么问题，原因是什么？</p>
+<p>这次故障源于管理其中一个数据库连接的代理过载。过载始于该数据库一次短暂的写入暂停，而代理无法自行恢复。暂停发生在数据库开始写入新的变更日志文件时，这本是几乎瞬间完成的常规步骤，但这次阻塞写入的时间远超往常。</p>
+<p>代理维护着一个共享的数据库连接池。暂停期间，进行中的写入无法提交，其连接一直被占用，导致代理的连接池耗尽。代理没有快速拒绝新请求，而是让每个请求排队等待连接，于是排队请求数量迅速增长。追踪如此多的排队请求使代理的 CPU 饱和，拖慢了代理完成请求和释放连接的速度。结果，即使数据库写入恢复后，代理仍处于过载状态。</p>
+<p>我们如何应对？</p>
+<p>- 告警检测到错误率上升后，我们宣布进入故障状态并开始排查。我们将错误定位到数据库代理，它在错误出现时已耗尽连接池，且未能恢复。</p>
+<p>（原文较长，以上为节选，完整内容请点开原文）</p>
+<hr><p><a href="https://blog.github.com/news-insights/company-news/github-availability-report-november-2026/">阅读原文</a> · GitHub availability report: November 2026</p>]]></description>
+    <content:encoded><![CDATA[<p><img src="https://blog.github.com/media/blog/github-availability-report-november-2026/0-nov9-actions-workflow-runs-failing.png" alt=""></p>
+<p>GitHub 可用性报告：2026 年 11 月</p>
+<p>11 月，我们经历了五起事件，导致 GitHub 各项服务性能下降。</p>
+<p>我们将继续每月分享 GitHub 可用性与可靠性方面的工作进展。</p>
+<p>11 月简要情况：如今，github.com 主要运行在可独立扩展的 Azure 容量上，并已开始从第二个 Azure 区域提供流量。11 月中旬和 12 月初的事件表明，我们仍需找出并消除新基础设施带来的新限制。</p>
+<p>最大的里程碑出现在 12 月 5 日星期六。我们将六个紧密耦合的核心数据库一并迁移到 Azure 美国中部区域，其中包括支撑代码仓库、议题、拉取请求和登录的数据库。我们选择了流量较低的周末窗口，并同时迁移了相关的后台工作负载。接下来的工作日高峰平稳无事。经过这次迁移，51 个生产 MySQL 主库中已有 46 个运行在 Azure 上，而 11 月初这一数字为 32 个。剩余五个中有四个将在本月迁移。最后一个支撑 Git 存储，预计将于 1 月迁移。</p>
+<p>目前大多数客户请求都运行在这一基础设施上。在 12 月 5 日迁移之前，美国中部区域承担的 GitHub 核心应用请求峰值占比为 78.6%，迁移后的最新读数约为 90%。自 3 月以来，迁移服务的流量增长了一倍多。为跟上这一增长，我们将美国中部区域的九个 Kubernetes 集群各从 880 个节点扩展到 1,030 个节点，并将负载均衡容量扩大了近一倍。</p>
+<p>12月1日，East US 3 开始承载首批生产流量。目前规模还很小，约占 github.com 流量的 1%，且仅处理读请求。我们正努力在年底前将其提升到约占读流量的 30%。</p>
+<p>我们还增加了故障遏制手段。基于优先级的负载削减现已部署到每个计算站点。在一次仅限员工仓库的生产测试中，它拒绝了低优先级请求，而 Git 克隆以及提供议题和拉取请求的页面服务保持可用。我们还进行了一次数据库迁移作为灾难恢复演练。它在 4 分 40 秒内恢复，没有数据丢失，目标是一小时。</p>
+<p>不过这段时间并不顺利。下文列出的故障表明仍有工作要做。虽然完全迁移到 Azure 能释放我们所需的容量，但我们将继续投资于以隔离、效率和规模为中心的架构改进。</p>
+<p>原则保持不变：先可用性，再容量，后功能。</p>
+<p>11月09日 18:12 UTC（持续 47 分钟）</p>
+<p>影响摘要</p>
+<p>时长：约52分钟。</p>
+<p>客户可能看到过一些 GitHub Actions 工作流运行无法启动、中途停止更新或显示错误状态的情况。最严重时，65% 的工作流运行受到影响。依赖 actions 的服务也出现降级，包括 webhooks、GitHub Pages 部署、Copilot 代码审查和 GitHub Enterprise Importer 迁移。</p>
+<p>actions 恢复后，部分受此次事件影响的工作流运行和作业仍占用着各自的并发组。对于使用并发组的客户来说，在受影响的运行被释放之前，同一并发组内的新运行或作业会被阻塞。</p>
+<p>出了什么问题，原因是什么？</p>
+<p>在将核心 actions 数据库按计划迁移到新的云区域期间，我们分阶段将 actions 服务流量切换到新区域，同时积极监控每个阶段。随着更多流量切换过去，请求超出了 GitHub 在新区域配置的内部速率限制和容量，导致大量请求被拒绝。这些限制在迁移前设置得过低，原因是新区域中速率限制计数器的范围与原数据中心相比发生了变化。</p>
+<p>我们的服务会重试这些请求，但没有将速率限制响应视为失败，导致它们持续重试而不是退避。重试向一个已经超出限制的区域发送了更多流量，更多请求被拒绝。结果，GitHub Actions 无法可靠地创建或更新工作流运行，许多运行失败，依赖 actions 的服务也一并受到影响。</p>
+<p>我们是如何应对的？</p>
+<p>- 随着流量转移到新区域，工程师发现处理这些请求的服务已达到最大服务器数量上限，于是调高了上限以增加更多服务器。</p>
+<p>- 当工作流运行开始失败时，我们发布了针对 actions 的公开状态更新，随后将 webhooks 和 pages 标记为降级。</p>
+<p>- 我们确认请求已超出新区域的速率限制。要最快回到限制以内，办法是将部分流量切回原区域。请求随后回到速率限制以内，失败数量也随之下降。</p>
+<p>- actions、webhooks 和 pages 恢复后，我们将该事件标记为已缓解，随后将其解决。</p>
+<p>- 事件过后，我们提高了新区域的速率限制和容量，并逐步将流量切回。我们还释放了仍占用其并发组的运行，使这些组中的新运行得以继续。</p>
+<p>我们如何降低这类事件发生的可能性或影响？</p>
+<p>- 我们在迁移流程中增加了更多检查，以确认新区域的计算和速率限制能够处理 actions 及其他相关流量，然后再进行迁移。此后我们已完成多次迁移，未出现类似问题。</p>
+<p>- 我们正在更新 actions 服务，对此类速率限制错误进行退避重试，以免重试增加负载。</p>
+<p>- 我们正在改进用于速率限制的控制平面，以便更快速、更安全地进行更改。</p>
+<p>11月10日 16:10 UTC（持续1小时45分钟）</p>
+<p>影响摘要</p>
+<p>时长：约 3 小时。</p>
+<p>客户可能会遇到拉取请求和仓库页面加载缓慢或失败，更新或合并拉取请求时出现延迟，以及 Git 拉取变慢。部分由拉取请求触发的 GitHub Actions 工作流启动延迟，通常延迟 1.5 到 3.5 分钟，最长可达 10 分钟。在最严重的时候，约 7% 的工作流事件出现延迟。少部分拉取请求事件未能触发工作流，需要重新触发。</p>
+<p>出了什么问题，原因是什么？</p>
+<p>存储仓库数据的服务器在流量高峰期过载。一项变更导致后台任务运行的频率远超必要，从而增加了这些服务器的负载。</p>
+<p>我们如何应对？</p>
+<p>- 告警标记出拉取请求页面缓慢以及仓库服务器响应缓慢的问题。我们将变慢的原因追踪到这些服务器过载，宣布进入事件状态，并发布了公开状态更新。</p>
+<p>- 我们修复了后台任务的变更问题，该问题曾导致任务重复执行已完成的工作，并暂时暂停了其他非紧急后台任务。这些措施共同大幅降低了代码仓库服务器的负载。</p>
+<p>- Actions 功能已恢复，随后拉取请求和仓库页面也恢复正常，事件已解决。</p>
+<p>我们如何降低此类事件的发生概率或影响？</p>
+<p>- 我们构建了一个控制开关，可在受影响的后台任务造成过大负载时快速将其关闭。</p>
+<p>- 已配置额外的存储容量以提供余量。</p>
+<p>- 我们正在增加任务并发控制，以确保限制单个任务对后端系统资源造成过载的影响。</p>
+<p>11月11日 20:48 UTC（持续33分钟）</p>
+<p>影响摘要</p>
+<p>持续时间：约57分钟。</p>
+<p>客户可能遇到 GitHub Actions 工作流运行延迟或无法启动的情况，在事件的大部分时间里，几乎所有新触发的运行都受到影响。约340万次启动失败的运行持续处于待处理状态且无法取消，这在某些情况下导致拉取请求合并受阻。GitHub Pages、Copilot、Webhook 和 GitHub Apps API 也受到干扰，出现延迟、报错或响应变慢。</p>
+<p>对于数据驻留在受影响区域的 GitHub Enterprise Cloud 客户，部分 Webhook 事件虽已送达，但未记录下来供日后通过 UI 或 API 查阅。</p>
+<p>出了什么问题，原因何在？</p>
+<p>事件始于 Azure Cosmos DB 的一次区域故障。该服务在某个区域的网关进行了一次配置变更，在特定高负载流量模式下触发了潜在的竞态条件，导致网关崩溃。在变更回滚之前，该区域数据库的请求一直超时或失败。</p>
+<p>此次故障影响了多个使用 Cosmos DB 的 GitHub 服务，包括 actions 和 webhooks。Actions 无法完成创建新工作流运行所需的数据库写入，因此运行在创建过程中途停滞，随着回滚完成，我们的服务也恢复了。</p>
+<p>我们是如何应对的？</p>
+<p>- 我们的告警在几分钟内就标记出数据库延迟上升和 webhooks 错误，随后是 actions 中工作流运行启动延迟。</p>
+<p>- 我们将错误追踪到针对某个区域数据库的连接超时，并上报给 Cosmos DB，确认其存在活跃的区域故障。</p>
+<p>- 在 Cosmos DB 着手缓解期间，我们开始准备将受影响的 actions 数据库故障转移到次要区域。不过，随着 Cosmos DB 回滚其变更，我们的服务开始恢复，因此并未需要执行故障转移。</p>
+<p>- 运行创建恢复后，actions 开始启动此前因故障而延迟的工作流运行和 Pages 构建，待 actions 处理完积压任务后，我们解决了这起事故。</p>
+<p>- 事故发生后，我们取消了遗留的部分创建的运行，因此它们不再显示为待处理，也不会再阻塞拉取请求合并。</p>
+<p>我们如何降低此类事故的发生概率或影响？</p>
+<p>- 我们更新了 actions，现在如果工作流运行启动失败，会显示失败状态，而不是一直停留在待处理状态、需要手动清理。</p>
+<p>- 我们正在增强将 actions 和 webhooks 快速故障转移到其他区域的能力，以便在区域级故障期间服务仍保持可用。</p>
+<p>- 我们正在改进恢复工具，使受类似事故影响的运行和检查在服务恢复后能够被快速清理。</p>
+<p>11月25日 00:08 UTC（持续1小时7分钟）</p>
+<p>影响摘要</p>
+<p>持续时间：约2小时。</p>
+<p>各区域在编辑器中使用了 GitHub Copilot 的客户可能会发现，输入时某些内联代码补全和 Next Edit Suggestions 没有出现，因为这些请求失败了。平均有34.2%的此类请求失败，峰值达51.6%。</p>
+<p>出了什么问题，原因是什么？</p>
+<p>本次事故源于我们在某个模型提供商处进行的一项账户级设置变更，该变更意外地为代码补全和 Next Edit Suggestions 背后的自定义模型启用了一项新功能。我们要求该提供商做出这一变更，并与其预期一致，认为该设置只会应用于支持该功能的模型。然而，该设置却涵盖了我们并不具备启用该功能运行条件的自定义模型。结果，受影响的服务器在所有区域同时于启动时崩溃，并进入崩溃循环，导致代码补全和 Next Edit Suggestions 请求失败。</p>
+<p>我们是如何应对的？</p>
+<p>- 我们的告警系统检测到代码补全和 Next Edit Suggestions 的失败率上升，随即宣布进入事故状态。为稳妥起见，我们回滚了近期的一次服务更新。但故障仍在持续，因此排除了这次更新是问题根源的可能。</p>
+<p>- 直接针对我们自定义模型进行的测试也同样失败，这证实问题出在模型提供商一方，而非我们的服务，于是我们向其升级了问题。</p>
+<p>- 我们与提供商合作排查，将故障定位到新功能上，随后他们关闭了该设置。</p>
+<p>- 大约 10 分钟内失败率开始下降，随着变更传播到各个区域，失败率持续走低。</p>
+<p>- 当大部分请求重新成功处理后，我们发布了公开更新，说明缓解措施已到位。我们持续监控，直到所有区域的服务恢复正常，随后解决了此次事故。</p>
+<p>我们如何降低此类事件的发生概率或影响？</p>
+<p>- 我们将调整模型供应商账户变更的上线方式，让每项变更分阶段实施，并在每个阶段验证通过后再进入下一阶段。</p>
+<p>11月25日 15:55 UTC（持续57分钟）</p>
+<p>影响摘要</p>
+<p>持续时间：约53分钟。</p>
+<p>客户可能在 GitHub.com 和 API 上遇到错误和响应缓慢，最常见于保存更改时。拉取请求、议题以及通过 SSH 推送受影响最严重。平均而言，GitHub.com 有 3.92% 的请求失败，API 有 2.09% 的请求失败，峰值分别为 17.3% 和 4.4%。Actions、webhook、GitHub Pages 和 GitHub Packages 也出现了错误或延迟，GitHub Enterprise Importer 迁移已暂停。</p>
+<p>出了什么问题，原因是什么？</p>
+<p>这次故障源于管理其中一个数据库连接的代理过载。过载始于该数据库一次短暂的写入暂停，而代理无法自行恢复。暂停发生在数据库开始写入新的变更日志文件时，这本是几乎瞬间完成的常规步骤，但这次阻塞写入的时间远超往常。</p>
+<p>代理维护着一个共享的数据库连接池。暂停期间，进行中的写入无法提交，其连接一直被占用，导致代理的连接池耗尽。代理没有快速拒绝新请求，而是让每个请求排队等待连接，于是排队请求数量迅速增长。追踪如此多的排队请求使代理的 CPU 饱和，拖慢了代理完成请求和释放连接的速度。结果，即使数据库写入恢复后，代理仍处于过载状态。</p>
+<p>我们如何应对？</p>
+<p>- 告警检测到错误率上升后，我们宣布进入故障状态并开始排查。我们将错误定位到数据库代理，它在错误出现时已耗尽连接池，且未能恢复。</p>
+<p>（原文较长，以上为节选，完整内容请点开原文）</p>
+<hr><p><a href="https://blog.github.com/news-insights/company-news/github-availability-report-november-2026/">阅读原文</a> · GitHub availability report: November 2026</p>]]></content:encoded>
+    <dc:creator>Jakub Oleksy</dc:creator>
+  </item>
+  <item>
+    <title>从算法狂欢到量子计算的创意编程</title>
+    <link>https://blog.github.com/ai-and-ml/generative-ai/podcast-from-algoraves-to-quantum-computing/</link>
+    <guid isPermaLink="false">ed097714cc2b159c020f</guid>
+    <pubDate>Thu, 10 Dec 2026 02:29:37 +0800</pubDate>
+    <description><![CDATA[<p><img src="https://i.ytimg.com/vi/L9YOFAglB04/hqdefault.jpg" alt=""></p>
+<p>从 algorave 到量子计算的创意编程</p>
+<p>我们与计算艺术家兼开发者 Char Stiles 坐下来聊了聊：在不给自己设限的前提下持续学习，究竟意味着什么。</p>
+<p>在 AI 时代，人们创作的东西比以往任何时候都多，这很棒。问题在于，其中太多作品开始让人觉得千篇一律，翻来覆去都是同样的套路和一眼就能识破的“AI 痕迹”。正因如此，我最近走进一个满是真实创造力的空间——一场 algorave——时才感到耳目一新。</p>
+<p>那是我参加过的最鼓舞人心的现场活动之一。在 algorave 上，艺术家现场写代码来生成音乐和视觉画面，并把屏幕投影出来，让你能实时看到每一处变化如何发生。大多数时候，我们把代码看作交付产品、构建应用的手段。而看着代码把一个房间变成舞池，让我意识到用代码能做的事有多么宽广、多么深入。</p>
+<p>那天晚上的表演者之一就是 Char Stiles，她是一位计算艺术家、软件开发者，也是教育者。</p>
+<p>Cassidy Williams 和我在 GitHub Podcast 上跟 Char 聊了聊。我们谈到了创意编程、她如何使用 AI，以及在不把自己局限在某一件事情上的前提下持续学习意味着什么。</p>
+<p>以下是我们的对话中让我印象深刻的几个地方。</p>
+<p>你可以同时是多种身份</p>
+<p>Char刚加入我们时，Cassidy不想用“局限的方式”介绍她，因为每当有人试图把她塞进一个框里，她早已在爬出来了。这是形容Char最贴切的方式。</p>
+<p>Char并不是一开始就打算做程序员的。她本科入学时走的是另一条路，后来才转到计算机科学，很快她就发现，代码和其他任何媒介一样富有表现力。</p>
+<p>她就是这样发现了着色器编程。着色器让你写出能同时为屏幕上每个像素上色的代码，所以它既是工程问题，也是一块画布。对Char来说，着色器是艺术家和开发者可以是同一个人的地方。她开始用代码实时生成视觉画面，后来又用代码实时生成音乐。</p>
+<p>我喜欢Char故事的地方在于，她从不觉得自己必须做出选择。她没有为了成为开发者而放弃做艺术家，也没有为了成为音乐人而放弃做开发者。每一份新的兴趣都让其他的兴趣更加丰富。</p>
+<p>现在探讨这件事很重要。我和很多想转行或想学点新东西的人聊过，AI让他们感到不堪重负。他们觉得自己必须选定一条路，并且要走对。Char展示了另一种方式：跟随吸引你的东西，让它为你本来的样子添砖加瓦。</p>
+<p>留意什么让你发笑，什么让你害怕</p>
+<p>Char分享了她给那些寻找方向的人的两个问题：</p>
+<p>- 什么让你莫名其妙地发笑？</p>
+<p>- 什么让你莫名其妙地害怕？</p>
+<p>第一个问题是去留意你觉得有趣或好笑的东西，哪怕你说不清为什么。第二个问题是去关注那些让你不舒服的事，并追问这种感觉背后是什么。</p>
+<p>对Char来说，她起初很怕编程时有人盯着她的屏幕看。她接触直播编程之前就已经是程序员了，而正是这种恐惧在某种程度上吸引了她。</p>
+<p>现在她表演时，代码会投影给全场观众看。</p>
+<p>我喜欢这一点，因为这是一份个人的反思。你的答案不必和别人一样。当你不知道下一步该做什么时，它们可以给你一个开始探索的起点。</p>
+<p>发挥AI的长处</p>
+<p>还记得我说过的吗——AI做出来的东西开始让人觉得千篇一律？Char给它起了个名字：“大语言模型那种有据可查的同质化效应。”</p>
+<p>模型非常擅长预测最典型的下一件事。有时候，典型恰恰就是你需要的。但当你进行艺术创作时，它可能并不是你想要的东西。</p>
+<p>但这并不意味着Char完全不用AI。她很乐意把AI用于工作和常规任务，比如把MIDI连接到浏览器，这类事本来也没什么有创意的做法。但音乐和视觉背后的代码，她都自己写。那才是她想探索自己想法的地方。</p>
+<p>用Strudel做现场编码音乐的一个例子，Char演出时用的就是这个工具。</p>
+<p>我很喜欢这种区分。用AI不必是全有或全无。你可以在它能帮上忙的地方用它，同时给自己想亲手创作的部分留出空间。</p>
+<p>不用等成了专家再开始</p>
+<p>录制之前，我看了一段Char的演讲，讲的是她最近感兴趣的一个量子计算项目。一位朋友问她有没有兴趣探索量子计算。Char说：“我本来都不知道自己会有兴趣，结果我还真有。”</p>
+<p>她告诉我们，跟那些量子专家交流时，她的知识大概只有人家的“1%”。但她没有等到懂得更多才开始提问。她有一台量子计算机可用，于是先从问它可能擅长什么开始。</p>
+<p>这个问题促使她探索图搜索问题与声码器数学之间的联系。声码器利用一种声音的特性来改变另一种声音。Char 想知道她是否能从一段录音中提取频率，比如森林或电脑风扇的声音，并用它们来创建一个音乐调音系统。</p>
+<p>与她交谈的量子专家告诉她，当前的硬件还无法让这种方法更高效。这个想法并不是一个完整的解决方案，但探索它帮助她理解了可能性和局限性。</p>
+<p>我喜欢 Char 的学习方式。她不会假装自己是专家。相反，她追随一个问题，与了解更多的人交谈，看看它会带她走向哪里。</p>
+<p>开始探索</p>
+<p>如果你想尝试创意编程，Char 推荐了 Strudel，她用它来写音乐，还有 Hydra，它可以让你创建实时视觉效果。她还推荐了 The Book of Shaders，在那里你可以通过可以动手实验的示例来学习着色器编程。</p>
+<p>如果你在布鲁克林，可以在 Hex House 找到一起实验的人，那是 Char 联合主持的社区和艺术家工作室空间。它有工作室、活动空间和创客商店。我们录制的前一晚，那里举办了一个名为“Fail Humanoid”的活动，庆祝机器人和技术的失败。Char 还在研究如何重视维持这个空间运转的劳动。正如 Cassidy 所说，这是“现实生活中的开源”。</p>
+<p>Cassidy分享了Inbox Zero，我则分享了sherpa-onnx——这是我在开发一个离线工具时一直在探索的项目，那个工具能给我朗读内容，还能让我用本地模型提问。</p>
+<p>这次对话让我反复回味的，是代码的世界有多么开阔。你当然可以用它来交付产品，但也可以用它做音乐、构建实时视觉，或者去追问一个关于量子计算的问题。你不必只做某一种开发者。你在一个领域学到的东西，可能会在完全不同的地方派上用场，所以要给自己留出追随它的空间。</p>
+<p>想看到更多这样的对话吗？订阅GitHub Podcast，获取更多关于人们创造有趣事物的故事。</p>
+<hr><p><a href="https://blog.github.com/ai-and-ml/generative-ai/podcast-from-algoraves-to-quantum-computing/">阅读原文</a> · Creative coding from algoraves to quantum computing</p>]]></description>
+    <content:encoded><![CDATA[<p><img src="https://i.ytimg.com/vi/L9YOFAglB04/hqdefault.jpg" alt=""></p>
+<p>从 algorave 到量子计算的创意编程</p>
+<p>我们与计算艺术家兼开发者 Char Stiles 坐下来聊了聊：在不给自己设限的前提下持续学习，究竟意味着什么。</p>
+<p>在 AI 时代，人们创作的东西比以往任何时候都多，这很棒。问题在于，其中太多作品开始让人觉得千篇一律，翻来覆去都是同样的套路和一眼就能识破的“AI 痕迹”。正因如此，我最近走进一个满是真实创造力的空间——一场 algorave——时才感到耳目一新。</p>
+<p>那是我参加过的最鼓舞人心的现场活动之一。在 algorave 上，艺术家现场写代码来生成音乐和视觉画面，并把屏幕投影出来，让你能实时看到每一处变化如何发生。大多数时候，我们把代码看作交付产品、构建应用的手段。而看着代码把一个房间变成舞池，让我意识到用代码能做的事有多么宽广、多么深入。</p>
+<p>那天晚上的表演者之一就是 Char Stiles，她是一位计算艺术家、软件开发者，也是教育者。</p>
+<p>Cassidy Williams 和我在 GitHub Podcast 上跟 Char 聊了聊。我们谈到了创意编程、她如何使用 AI，以及在不把自己局限在某一件事情上的前提下持续学习意味着什么。</p>
+<p>以下是我们的对话中让我印象深刻的几个地方。</p>
+<p>你可以同时是多种身份</p>
+<p>Char刚加入我们时，Cassidy不想用“局限的方式”介绍她，因为每当有人试图把她塞进一个框里，她早已在爬出来了。这是形容Char最贴切的方式。</p>
+<p>Char并不是一开始就打算做程序员的。她本科入学时走的是另一条路，后来才转到计算机科学，很快她就发现，代码和其他任何媒介一样富有表现力。</p>
+<p>她就是这样发现了着色器编程。着色器让你写出能同时为屏幕上每个像素上色的代码，所以它既是工程问题，也是一块画布。对Char来说，着色器是艺术家和开发者可以是同一个人的地方。她开始用代码实时生成视觉画面，后来又用代码实时生成音乐。</p>
+<p>我喜欢Char故事的地方在于，她从不觉得自己必须做出选择。她没有为了成为开发者而放弃做艺术家，也没有为了成为音乐人而放弃做开发者。每一份新的兴趣都让其他的兴趣更加丰富。</p>
+<p>现在探讨这件事很重要。我和很多想转行或想学点新东西的人聊过，AI让他们感到不堪重负。他们觉得自己必须选定一条路，并且要走对。Char展示了另一种方式：跟随吸引你的东西，让它为你本来的样子添砖加瓦。</p>
+<p>留意什么让你发笑，什么让你害怕</p>
+<p>Char分享了她给那些寻找方向的人的两个问题：</p>
+<p>- 什么让你莫名其妙地发笑？</p>
+<p>- 什么让你莫名其妙地害怕？</p>
+<p>第一个问题是去留意你觉得有趣或好笑的东西，哪怕你说不清为什么。第二个问题是去关注那些让你不舒服的事，并追问这种感觉背后是什么。</p>
+<p>对Char来说，她起初很怕编程时有人盯着她的屏幕看。她接触直播编程之前就已经是程序员了，而正是这种恐惧在某种程度上吸引了她。</p>
+<p>现在她表演时，代码会投影给全场观众看。</p>
+<p>我喜欢这一点，因为这是一份个人的反思。你的答案不必和别人一样。当你不知道下一步该做什么时，它们可以给你一个开始探索的起点。</p>
+<p>发挥AI的长处</p>
+<p>还记得我说过的吗——AI做出来的东西开始让人觉得千篇一律？Char给它起了个名字：“大语言模型那种有据可查的同质化效应。”</p>
+<p>模型非常擅长预测最典型的下一件事。有时候，典型恰恰就是你需要的。但当你进行艺术创作时，它可能并不是你想要的东西。</p>
+<p>但这并不意味着Char完全不用AI。她很乐意把AI用于工作和常规任务，比如把MIDI连接到浏览器，这类事本来也没什么有创意的做法。但音乐和视觉背后的代码，她都自己写。那才是她想探索自己想法的地方。</p>
+<p>用Strudel做现场编码音乐的一个例子，Char演出时用的就是这个工具。</p>
+<p>我很喜欢这种区分。用AI不必是全有或全无。你可以在它能帮上忙的地方用它，同时给自己想亲手创作的部分留出空间。</p>
+<p>不用等成了专家再开始</p>
+<p>录制之前，我看了一段Char的演讲，讲的是她最近感兴趣的一个量子计算项目。一位朋友问她有没有兴趣探索量子计算。Char说：“我本来都不知道自己会有兴趣，结果我还真有。”</p>
+<p>她告诉我们，跟那些量子专家交流时，她的知识大概只有人家的“1%”。但她没有等到懂得更多才开始提问。她有一台量子计算机可用，于是先从问它可能擅长什么开始。</p>
+<p>这个问题促使她探索图搜索问题与声码器数学之间的联系。声码器利用一种声音的特性来改变另一种声音。Char 想知道她是否能从一段录音中提取频率，比如森林或电脑风扇的声音，并用它们来创建一个音乐调音系统。</p>
+<p>与她交谈的量子专家告诉她，当前的硬件还无法让这种方法更高效。这个想法并不是一个完整的解决方案，但探索它帮助她理解了可能性和局限性。</p>
+<p>我喜欢 Char 的学习方式。她不会假装自己是专家。相反，她追随一个问题，与了解更多的人交谈，看看它会带她走向哪里。</p>
+<p>开始探索</p>
+<p>如果你想尝试创意编程，Char 推荐了 Strudel，她用它来写音乐，还有 Hydra，它可以让你创建实时视觉效果。她还推荐了 The Book of Shaders，在那里你可以通过可以动手实验的示例来学习着色器编程。</p>
+<p>如果你在布鲁克林，可以在 Hex House 找到一起实验的人，那是 Char 联合主持的社区和艺术家工作室空间。它有工作室、活动空间和创客商店。我们录制的前一晚，那里举办了一个名为“Fail Humanoid”的活动，庆祝机器人和技术的失败。Char 还在研究如何重视维持这个空间运转的劳动。正如 Cassidy 所说，这是“现实生活中的开源”。</p>
+<p>Cassidy分享了Inbox Zero，我则分享了sherpa-onnx——这是我在开发一个离线工具时一直在探索的项目，那个工具能给我朗读内容，还能让我用本地模型提问。</p>
+<p>这次对话让我反复回味的，是代码的世界有多么开阔。你当然可以用它来交付产品，但也可以用它做音乐、构建实时视觉，或者去追问一个关于量子计算的问题。你不必只做某一种开发者。你在一个领域学到的东西，可能会在完全不同的地方派上用场，所以要给自己留出追随它的空间。</p>
+<p>想看到更多这样的对话吗？订阅GitHub Podcast，获取更多关于人们创造有趣事物的故事。</p>
+<hr><p><a href="https://blog.github.com/ai-and-ml/generative-ai/podcast-from-algoraves-to-quantum-computing/">阅读原文</a> · Creative coding from algoraves to quantum computing</p>]]></content:encoded>
+    <dc:creator>GPS</dc:creator>
+  </item>
+  <item>
+    <title>GitHub安全漏洞赏金计划12年回顾</title>
+    <link>https://blog.github.com/security/2026-12-10-12-years-of-the-github-security-bug-bounty-program/</link>
+    <guid isPermaLink="false">63a8b3c7d18cb3854012</guid>
+    <pubDate>Thu, 10 Dec 2026 01:01:50 +0800</pubDate>
+    <description><![CDATA[<p>GitHub 安全漏洞赏金计划的 12 年</p>
+<p>2026 年对我们的漏洞赏金计划来说是充满变化的一年。从我们开出的史上最高赏金，到围绕合作最紧密的研究人员重构计划，下面回顾我们一起取得的成果。</p>
+<p>每年，我们都会通过展示亮眼的发现、背后的研究人员、奖励、社区活动等，来庆祝 GitHub 安全漏洞赏金计划。今年是该计划走过的第 12 个年头，也是最精彩纷呈的一年之一。</p>
+<p>自 2014 年启动以来，这个计划的理念始终未变：安全研究人员通过我们的协同披露流程发现并报告漏洞，我们则为他们挖掘这些漏洞所付出的巨大努力给予奖励。变化的是我们周遭的环境。在 GitHub 上开展研究的人员比以往任何时候都多，AI 正在重塑研究工作方式，提交量也在持续攀升。2026 年，我们做出了一些重大决策，以确保这个计划依然值得研究人员投入时间，我们也很高兴分享这一切的进展。</p>
+<p>2026 年亮点</p>
+<p>以下是 2026 年（1 月 1 日至 11 月 30 日）的一些亮点：</p>
+<p>- 已发放 967,280 美元赏金，已超过我们 2025 年全年的 756,278 美元。</p>
+<p>- 自 2016 年以来，通过 HackerOne 发放的奖励总额已突破 720 万美元。</p>
+<p>- 在我们的公开项目和 VIP 项目中收到超过 4,100 份提交，是我们 2025 年全年总量的两倍多（+119%），部分原因是 AI 辅助研究的兴起。</p>
+<p>- 支付了我们有史以来最高的单笔奖励：100,000 美元。</p>
+<p>- 提升了报告质量标准和共同责任意识。</p>
+<p>- 重组了我们的项目，重新聚焦 VIP 并启用新的奖励标准表。</p>
+<p>- 继续围绕新功能和即将推出的功能开展 VIP 赏金项目。</p>
+<p>- 为 bounty.github.com 提供了更清晰的范围内和范围外说明。</p>
+<p>- 在 DEF CON 举办了首届研究员答谢活动，并支持了在纽约举办的 Glass Firewall 2026。</p>
+<p>- 通过两场研究员聚焦活动庆祝了网络安全意识月。</p>
+<p>- 更新了我们的漏洞赏金周边商店。</p>
+<p>我们史上最高赏金</p>
+<p>2023年，我们创下了75,000美元赏金的项目纪录。今年，我们再次刷新了纪录。</p>
+<p>2026年3月4日，Wiz的研究人员报告了git push操作处理流水线中的一个严重远程代码执行（RCE）漏洞，影响github.com、GitHub Enterprise Cloud和GitHub Enterprise Server。我们在不到两小时内验证了这一发现，向github.com部署了修复程序，并启动了取证调查，确认该漏洞未被利用。我们在《保护git push流水线：应对严重远程代码执行漏洞》一文中分享了完整经过，该问题被分配为CVE-2026-3854。</p>
+<p>我们向Wiz团队颁发了100,000美元奖金，这是本项目历史上金额最高的单笔奖励。这正是我们的项目旨在奖励的深度、高影响力研究，我们感谢Wiz团队在披露全过程中的合作。</p>
+<p>提高标准：AI时代的安全研究</p>
+<p>AI改变了安全研究的开展方式。善加利用，它能帮助研究人员加快速度、探索更大的代码库、深入挖掘复杂功能。但我们也看到未经核实、纯理论或在对问题缺乏真正理解的情况下生成的提交大幅增加，每一份都在挤占真正重要报告的处理时间。</p>
+<p>5月，我们发布了《提高标准：质量、共同责任与GitHub漏洞赏金计划的未来》，在其中阐明了什么是一份优秀的报告、共同责任的边界在哪里，以及我们如何奖励低风险发现。我们向研究人员传递的信息很简单：尽管使用能帮助你做出最佳成果的工具，但要验证你的发现并展示真实影响。清晰、可复现、且已证明安全影响的报告永远会脱颖而出。</p>
+<p>下一章：重组后的项目</p>
+<p>今年7月，我们宣布了“下一章：重组GitHub漏洞赏金项目”。经过数月对项目的反思、对行业趋势的研究以及对研究人员反馈的倾听，我们对项目的运作方式做出了有意义的调整。</p>
+<p>最大的变化是重新聚焦VIP计划，包括推出新的赏金表，为持续提供有深度、高影响力研究成果的研究人员提供更高奖励。我们的目标是打造一个项目，让牢固的合作关系建立在赏金表之外：更快的响应速度、更清晰的严重性判定理由，以及与团队更直接的互动。</p>
+<p>有兴趣加入吗？在我们的漏洞赏金FAQ中了解如何获得VIP邀请。</p>
+<p>VIP赏金合作</p>
+<p>今年，我们继续邀请VIP研究人员在新功能发布前参与私密合作。</p>
+<p>对 GitHub 而言，这类合作让经验丰富的研究人员能在新攻击面出现之初就介入，往往早于功能全面开放。负责开发这些功能的工程师也能直接了解研究人员的思路和关注点，问题在触达更广泛用户之前就得到修复。</p>
+<p>对研究人员来说，这类合作提供了新功能的早期访问权限、竞争更少的聚焦范围、与我们的团队及每个功能背后工程师的直接联系，以及更丰厚的漏洞奖励。</p>
+<p>我们期待为 VIP 研究人员社区带来更多此类合作。</p>
+<p>更清晰的范围界定</p>
+<p>清晰的范围界定是漏洞赏金计划能为研究人员提供的最有价值的东西之一。今年，我们更新了 bounty.github.com，更清晰地列出了哪些在范围内、哪些在范围外，让研究人员能把时间集中在真正重要的地方。</p>
+<p>社区活动</p>
+<p>我们始终相信，优秀的漏洞赏金计划建立在人际关系之上，而没有什么比亲自与我们的社区见面更棒的了。</p>
+<p>DEF CON：今年，漏洞赏金团队参加了在拉斯维加斯举办的DEF CON，并在Meow Wolf举办了我们有史以来的首场GitHub研究者答谢活动。大约40位研究者和Hubbers与我们共度了一个充满艺术、交流和周边的夜晚。这是一个绝佳的机会，让我们将面孔与用户名对应起来，并直接聆听社区的声音。</p>
+<p>我们自己的@plutonianfern还与来自全行业的项目经理一起参加了DEF CON 34 Bug Bounty Village的座谈会“漏洞赏金的未来：项目经理视角”。座谈会探讨了AI如何改变漏洞赏金，从提交量上升和LLM生成报告，到范围内出现新的AI资产，以及行业下一步的走向。</p>
+<p>Glass Firewall：我们还与行业各方的朋友合作，在纽约举办了Glass Firewall 2026，这是一天的动手学习和社区活动，面向探索网络安全的女性及边缘性别群体。我们的团队协助促成了这次活动，举办了一场AI辅助黑客攻防会话和一场动手硬件工作坊，涉及焊接、Raspberry Pi和硬件CTF，以帮助更多人进入安全研究领域。</p>
+<p>网络安全意识月</p>
+<p>每年十月，我们都会庆祝网络安全意识月，聚焦项目中一些才华横溢的研究者。今年，我们与两位VIP研究者坐下来交谈，了解他们的成长历程、方法论以及他们如何在研究中使用AI：</p>
+<p>- 一位漏洞赏金研究员如何选择要调查的功能，嘉宾 @vaib25vicky</p>
+<p>- 漏洞赏金如何磨砺一位研究员的安全技能，嘉宾 @r31n</p>
+<p>感谢两位研究员与社区分享他们的故事！</p>
+<p>焕然一新的周边商店</p>
+<p>今年我们还翻新了漏洞赏金周边商店，上架了一些新品。一定要去看看！</p>
+<p>下一步</p>
+<p>我们会继续在今年的改动基础上推进，重点仍然是研究者体验、我们的 VIP 社区，以及出现在社区聚集的每一个地方。</p>
+<p>谢谢！</p>
+<p>我们的黑客社区展现出的才华和创造力始终令我们惊叹。每一份提交到漏洞赏金计划的作品，都是让 GitHub、我们的产品以及更广泛的开发者社区变得更安全的机会。</p>
+<p>我们鼓励各个经验水平的研究者向漏洞赏金计划提交报告。有关计划范围、规则和奖励的详细信息，请访问我们的网站。</p>
+<p>感谢过去 12 年里参与我们计划的每一位研究者。</p>
+<p>黑客愉快！</p>
+<p>准备好开始挖漏洞了吗？去 GitHub Security Bug Bounty 网站了解我们的范围、规则和奖励吧。</p>
+<hr><p><a href="https://blog.github.com/security/2026-12-10-12-years-of-the-github-security-bug-bounty-program/">阅读原文</a> · 12 years of the GitHub Security Bug Bounty program</p>]]></description>
+    <content:encoded><![CDATA[<p>GitHub 安全漏洞赏金计划的 12 年</p>
+<p>2026 年对我们的漏洞赏金计划来说是充满变化的一年。从我们开出的史上最高赏金，到围绕合作最紧密的研究人员重构计划，下面回顾我们一起取得的成果。</p>
+<p>每年，我们都会通过展示亮眼的发现、背后的研究人员、奖励、社区活动等，来庆祝 GitHub 安全漏洞赏金计划。今年是该计划走过的第 12 个年头，也是最精彩纷呈的一年之一。</p>
+<p>自 2014 年启动以来，这个计划的理念始终未变：安全研究人员通过我们的协同披露流程发现并报告漏洞，我们则为他们挖掘这些漏洞所付出的巨大努力给予奖励。变化的是我们周遭的环境。在 GitHub 上开展研究的人员比以往任何时候都多，AI 正在重塑研究工作方式，提交量也在持续攀升。2026 年，我们做出了一些重大决策，以确保这个计划依然值得研究人员投入时间，我们也很高兴分享这一切的进展。</p>
+<p>2026 年亮点</p>
+<p>以下是 2026 年（1 月 1 日至 11 月 30 日）的一些亮点：</p>
+<p>- 已发放 967,280 美元赏金，已超过我们 2025 年全年的 756,278 美元。</p>
+<p>- 自 2016 年以来，通过 HackerOne 发放的奖励总额已突破 720 万美元。</p>
+<p>- 在我们的公开项目和 VIP 项目中收到超过 4,100 份提交，是我们 2025 年全年总量的两倍多（+119%），部分原因是 AI 辅助研究的兴起。</p>
+<p>- 支付了我们有史以来最高的单笔奖励：100,000 美元。</p>
+<p>- 提升了报告质量标准和共同责任意识。</p>
+<p>- 重组了我们的项目，重新聚焦 VIP 并启用新的奖励标准表。</p>
+<p>- 继续围绕新功能和即将推出的功能开展 VIP 赏金项目。</p>
+<p>- 为 bounty.github.com 提供了更清晰的范围内和范围外说明。</p>
+<p>- 在 DEF CON 举办了首届研究员答谢活动，并支持了在纽约举办的 Glass Firewall 2026。</p>
+<p>- 通过两场研究员聚焦活动庆祝了网络安全意识月。</p>
+<p>- 更新了我们的漏洞赏金周边商店。</p>
+<p>我们史上最高赏金</p>
+<p>2023年，我们创下了75,000美元赏金的项目纪录。今年，我们再次刷新了纪录。</p>
+<p>2026年3月4日，Wiz的研究人员报告了git push操作处理流水线中的一个严重远程代码执行（RCE）漏洞，影响github.com、GitHub Enterprise Cloud和GitHub Enterprise Server。我们在不到两小时内验证了这一发现，向github.com部署了修复程序，并启动了取证调查，确认该漏洞未被利用。我们在《保护git push流水线：应对严重远程代码执行漏洞》一文中分享了完整经过，该问题被分配为CVE-2026-3854。</p>
+<p>我们向Wiz团队颁发了100,000美元奖金，这是本项目历史上金额最高的单笔奖励。这正是我们的项目旨在奖励的深度、高影响力研究，我们感谢Wiz团队在披露全过程中的合作。</p>
+<p>提高标准：AI时代的安全研究</p>
+<p>AI改变了安全研究的开展方式。善加利用，它能帮助研究人员加快速度、探索更大的代码库、深入挖掘复杂功能。但我们也看到未经核实、纯理论或在对问题缺乏真正理解的情况下生成的提交大幅增加，每一份都在挤占真正重要报告的处理时间。</p>
+<p>5月，我们发布了《提高标准：质量、共同责任与GitHub漏洞赏金计划的未来》，在其中阐明了什么是一份优秀的报告、共同责任的边界在哪里，以及我们如何奖励低风险发现。我们向研究人员传递的信息很简单：尽管使用能帮助你做出最佳成果的工具，但要验证你的发现并展示真实影响。清晰、可复现、且已证明安全影响的报告永远会脱颖而出。</p>
+<p>下一章：重组后的项目</p>
+<p>今年7月，我们宣布了“下一章：重组GitHub漏洞赏金项目”。经过数月对项目的反思、对行业趋势的研究以及对研究人员反馈的倾听，我们对项目的运作方式做出了有意义的调整。</p>
+<p>最大的变化是重新聚焦VIP计划，包括推出新的赏金表，为持续提供有深度、高影响力研究成果的研究人员提供更高奖励。我们的目标是打造一个项目，让牢固的合作关系建立在赏金表之外：更快的响应速度、更清晰的严重性判定理由，以及与团队更直接的互动。</p>
+<p>有兴趣加入吗？在我们的漏洞赏金FAQ中了解如何获得VIP邀请。</p>
+<p>VIP赏金合作</p>
+<p>今年，我们继续邀请VIP研究人员在新功能发布前参与私密合作。</p>
+<p>对 GitHub 而言，这类合作让经验丰富的研究人员能在新攻击面出现之初就介入，往往早于功能全面开放。负责开发这些功能的工程师也能直接了解研究人员的思路和关注点，问题在触达更广泛用户之前就得到修复。</p>
+<p>对研究人员来说，这类合作提供了新功能的早期访问权限、竞争更少的聚焦范围、与我们的团队及每个功能背后工程师的直接联系，以及更丰厚的漏洞奖励。</p>
+<p>我们期待为 VIP 研究人员社区带来更多此类合作。</p>
+<p>更清晰的范围界定</p>
+<p>清晰的范围界定是漏洞赏金计划能为研究人员提供的最有价值的东西之一。今年，我们更新了 bounty.github.com，更清晰地列出了哪些在范围内、哪些在范围外，让研究人员能把时间集中在真正重要的地方。</p>
+<p>社区活动</p>
+<p>我们始终相信，优秀的漏洞赏金计划建立在人际关系之上，而没有什么比亲自与我们的社区见面更棒的了。</p>
+<p>DEF CON：今年，漏洞赏金团队参加了在拉斯维加斯举办的DEF CON，并在Meow Wolf举办了我们有史以来的首场GitHub研究者答谢活动。大约40位研究者和Hubbers与我们共度了一个充满艺术、交流和周边的夜晚。这是一个绝佳的机会，让我们将面孔与用户名对应起来，并直接聆听社区的声音。</p>
+<p>我们自己的@plutonianfern还与来自全行业的项目经理一起参加了DEF CON 34 Bug Bounty Village的座谈会“漏洞赏金的未来：项目经理视角”。座谈会探讨了AI如何改变漏洞赏金，从提交量上升和LLM生成报告，到范围内出现新的AI资产，以及行业下一步的走向。</p>
+<p>Glass Firewall：我们还与行业各方的朋友合作，在纽约举办了Glass Firewall 2026，这是一天的动手学习和社区活动，面向探索网络安全的女性及边缘性别群体。我们的团队协助促成了这次活动，举办了一场AI辅助黑客攻防会话和一场动手硬件工作坊，涉及焊接、Raspberry Pi和硬件CTF，以帮助更多人进入安全研究领域。</p>
+<p>网络安全意识月</p>
+<p>每年十月，我们都会庆祝网络安全意识月，聚焦项目中一些才华横溢的研究者。今年，我们与两位VIP研究者坐下来交谈，了解他们的成长历程、方法论以及他们如何在研究中使用AI：</p>
+<p>- 一位漏洞赏金研究员如何选择要调查的功能，嘉宾 @vaib25vicky</p>
+<p>- 漏洞赏金如何磨砺一位研究员的安全技能，嘉宾 @r31n</p>
+<p>感谢两位研究员与社区分享他们的故事！</p>
+<p>焕然一新的周边商店</p>
+<p>今年我们还翻新了漏洞赏金周边商店，上架了一些新品。一定要去看看！</p>
+<p>下一步</p>
+<p>我们会继续在今年的改动基础上推进，重点仍然是研究者体验、我们的 VIP 社区，以及出现在社区聚集的每一个地方。</p>
+<p>谢谢！</p>
+<p>我们的黑客社区展现出的才华和创造力始终令我们惊叹。每一份提交到漏洞赏金计划的作品，都是让 GitHub、我们的产品以及更广泛的开发者社区变得更安全的机会。</p>
+<p>我们鼓励各个经验水平的研究者向漏洞赏金计划提交报告。有关计划范围、规则和奖励的详细信息，请访问我们的网站。</p>
+<p>感谢过去 12 年里参与我们计划的每一位研究者。</p>
+<p>黑客愉快！</p>
+<p>准备好开始挖漏洞了吗？去 GitHub Security Bug Bounty 网站了解我们的范围、规则和奖励吧。</p>
+<hr><p><a href="https://blog.github.com/security/2026-12-10-12-years-of-the-github-security-bug-bounty-program/">阅读原文</a> · 12 years of the GitHub Security Bug Bounty program</p>]]></content:encoded>
+    <dc:creator>Shilpa Kumari</dc:creator>
+  </item>
+  <item>
+    <title>两分钟用 gh secure 保护你的代码仓库安全</title>
+    <link>https://blog.github.com/security/secure-your-repository-in-two-minutes-gh-secure/</link>
+    <guid isPermaLink="false">65b47f86f9501c490dcc</guid>
+    <pubDate>Wed, 09 Dec 2026 04:06:26 +0800</pubDate>
+    <description><![CDATA[<p><img src="https://blog.github.com/media/blog/secure-your-repository-in-two-minutes-gh-secure/image-gh-secure-features.png" alt=""></p>
+<p>使用 gh secure，两分钟搞定仓库安全</p>
+<p>认识一下 gh secure：这是一款免费的命令行扩展，只需一次操作即可为公共仓库开启核心安全设置。</p>
+<p>维护者关心安全，但我们一再听到他们说，常常不知道从哪里入手。你不该为了开启基本安全防护而去逐个浏览仓库设置。gh secure</p>
+<p>是 GitHub Security Lab 推出的一款免费 GitHub CLI 扩展，它会检查哪些功能已启用，并帮你配置缺失的部分。</p>
+<p>快速上手</p>
+<p>拥有公共仓库的管理员权限后，你可以用 gh secure 配置以下五项安全功能：分支保护、私密漏洞报告、带推送保护的密钥扫描、Dependabot 警报与安全更新，以及使用 CodeQL 的代码扫描。</p>
+<p>首先，使用 gh extension install GitHubSecurityLab/gh-secure 安装扩展。</p>
+<p>然后运行 gh secure --yes。</p>
+<p>gh secure</p>
+<p>不会更改你的源代码，只会更改仓库设置。启用 Dependabot、机密扫描和代码扫描后，当代码库中存在需要关注的安全问题时，会通知你，但未经你批准不会更改你的代码。</p>
+<p>你可以使用 --dry-run 运行，预览所有更改而不实际应用任何更改。</p>
+<p>选项。</p>
+<p>今年早些时候，GitHub 发布了《每位 GitHub 维护者本周都应启用的 6 项安全设置》。这份清单很实用，而 gh secure</p>
+<p>无需逐项点击就能覆盖其中大部分内容。</p>
+<p>本文其余部分将逐一介绍 gh secure</p>
+<p>启用的五项设置、每项设置的作用，以及关闭这些设置后攻击者能对你的项目做什么。</p>
+<p>分支保护：它能阻止什么</p>
+<p>2021 年，一名攻击者向 PHP 的源代码推送了一个后门，提交信息为 [skip-ci] Fix typo</p>
+<p>维护者在发布前发现并回滚了它——但恶意代码已经进入开发分支。（php.watch）</p>
+<p>你不必盯着每一次推送来保护项目。要求经过审核的拉取请求，让有人在变更合入前检查，而不是事后才检查。</p>
+<p>如果仓库已有生效的规则集，gh secure</p>
+<p>会在启用旧式分支保护前提醒你。它会先询问，而不是悄悄叠加你并不想要的规则。</p>
+<p>私有漏洞报告：它带来了什么</p>
+<p>漏洞报告者不该仅仅为了询问该在哪里报告安全漏洞，就得开一个公开 issue。私有漏洞报告（PVR）为他们在你的仓库中提供了一个保密渠道，配有结构化字段，用来填写你评估所需的细节、概念验证和影响。</p>
+<p>启用 PVR 后，任何人都可以在公开仓库上提交机密报告。无需翻找邮箱，也不必开公开 issue。PVR 不仅通过防止零日漏洞泄露来帮助维护者，还借助结构化表单让维护者能从报告者那里收到高质量的信息。</p>
+<p>机密扫描与推送保护：它们拦截什么</p>
+<p>在 Uber 2014 年的数据泄露事件中，攻击者利用一名工程师公开发布在 GitHub 上的访问密钥获取了司机数据。仓库中的凭证可能让人获得远超代码本身的访问权限。（FTC 新闻稿）</p>
+<p>推送保护会在包含受支持机密类型的推送落地之前将其拦截。机密扫描还会检查仓库历史。如果凭证已经泄露，请吊销或轮换它；仅从最新提交中删除是不够的。gh secure</p>
+<p>将为你的公开仓库激活该保护，因为在公开仓库泄露机密更为严重。私有仓库也不是存储凭证的安全之地。</p>
+<p>Dependabot：警报与安全更新</p>
+<p>用于臭名昭著的Equifax数据泄露事件中的Apache Struts漏洞，早在攻击发生前几个月就已有了修复方案，但一直没有被应用。</p>
+<p>这正是Dependabot所针对的一类失败情形：已发布的安全公告、已有可用的修复方案，而生产环境中仍在运行存在漏洞的版本。Dependabot警报会标记受支持依赖项中的已知漏洞，安全更新还可以自动发起包含修复的拉取请求。但维护者仍然需要审查、测试、合并并实际部署。</p>
+<p>使用CodeQL进行代码扫描：它能发现什么</p>
+<p>GitHub Security Lab团队利用CodeQL的SQL注入查询，在Meshery中发现了SQL注入漏洞。我们于2024年2月12日发送了安全公告，漏洞于2月18日被修补，跟踪编号为CVE-2024-35181和CVE-2024-35182。（公告）</p>
+<p>这正是代码扫描所针对的模式：一类查询能够识别的缺陷，在你的项目和拉取请求中被标记出来。它还能覆盖不安全的GitHub Actions工作流模式，这一点很重要，因为工作流本质上是附带凭据的代码。</p>
+<p>发现的问题以警报形式呈现。除非你另行配置，否则它们不会阻止合并。</p>
+<p>常见问题</p>
+<p>如何快速为我的仓库启用所有免费的安全扫描功能？</p>
+<p>GitHub Security Lab 的 gh secure</p>
+<p>扩展只需两条命令即可完成：gh extension install GitHubSecurityLab/gh-secure</p>
+<p>，然后执行 gh secure</p>
+<p>。它会引导你完成五项设置：分支保护、私密漏洞报告、带推送保护的密钥扫描、Dependabot 警报和安全更新，以及使用 CodeQL 的代码扫描。密钥扫描、代码扫描和 Dependabot 对公开仓库免费。如果你想在执行前先查看每一项更改，请运行 gh secure --yes --dry-run</p>
+<p>首先。</p>
+<p>如何设置分支保护规则，防止不安全的合并？</p>
+<p>gh secure</p>
+<p>会把分支保护作为其五项设置之一启用。分支保护可以要求贡献者提交拉取请求，而不是直接推送到默认分支；而强制审查则让第二个人有机会在不良提交进入主分支之前将其发现。如果你的仓库已有生效的规则集，gh secure</p>
+<p>会在启用旧版分支保护前询问，以免最终出现规则重叠。</p>
+<p>保护开源项目的最佳实践有哪些？</p>
+<p>先从针对上述故障的管控措施入手：变更需要二次审核、为研究人员提供私密的漏洞上报渠道、在机密落地前加以拦截、修补依赖项，以及代码扫描。这些对应 gh secure 开启的五项设置。</p>
+<p>这是一个起点，而非完整的安全方案。本篇文章顶部链接的 GitHub 六项设置清单中，还包括添加 SECURITY.md</p>
+<p>文件，而 gh secure</p>
+<p>并不执行这一项。</p>
+<p>如果你发现任何令人困惑或遗漏之处，请在 GitHubSecurityLab/gh-secure 中提交 issue。</p>
+<p>今天就让你的仓库更安全。运行 gh secure --dry-run</p>
+<p>预览你仓库中的改动。</p>
+<hr><p><a href="https://blog.github.com/security/secure-your-repository-in-two-minutes-gh-secure/">阅读原文</a> · Secure your repository in two minutes with gh secure</p>]]></description>
+    <content:encoded><![CDATA[<p><img src="https://blog.github.com/media/blog/secure-your-repository-in-two-minutes-gh-secure/image-gh-secure-features.png" alt=""></p>
+<p>使用 gh secure，两分钟搞定仓库安全</p>
+<p>认识一下 gh secure：这是一款免费的命令行扩展，只需一次操作即可为公共仓库开启核心安全设置。</p>
+<p>维护者关心安全，但我们一再听到他们说，常常不知道从哪里入手。你不该为了开启基本安全防护而去逐个浏览仓库设置。gh secure</p>
+<p>是 GitHub Security Lab 推出的一款免费 GitHub CLI 扩展，它会检查哪些功能已启用，并帮你配置缺失的部分。</p>
+<p>快速上手</p>
+<p>拥有公共仓库的管理员权限后，你可以用 gh secure 配置以下五项安全功能：分支保护、私密漏洞报告、带推送保护的密钥扫描、Dependabot 警报与安全更新，以及使用 CodeQL 的代码扫描。</p>
+<p>首先，使用 gh extension install GitHubSecurityLab/gh-secure 安装扩展。</p>
+<p>然后运行 gh secure --yes。</p>
+<p>gh secure</p>
+<p>不会更改你的源代码，只会更改仓库设置。启用 Dependabot、机密扫描和代码扫描后，当代码库中存在需要关注的安全问题时，会通知你，但未经你批准不会更改你的代码。</p>
+<p>你可以使用 --dry-run 运行，预览所有更改而不实际应用任何更改。</p>
+<p>选项。</p>
+<p>今年早些时候，GitHub 发布了《每位 GitHub 维护者本周都应启用的 6 项安全设置》。这份清单很实用，而 gh secure</p>
+<p>无需逐项点击就能覆盖其中大部分内容。</p>
+<p>本文其余部分将逐一介绍 gh secure</p>
+<p>启用的五项设置、每项设置的作用，以及关闭这些设置后攻击者能对你的项目做什么。</p>
+<p>分支保护：它能阻止什么</p>
+<p>2021 年，一名攻击者向 PHP 的源代码推送了一个后门，提交信息为 [skip-ci] Fix typo</p>
+<p>维护者在发布前发现并回滚了它——但恶意代码已经进入开发分支。（php.watch）</p>
+<p>你不必盯着每一次推送来保护项目。要求经过审核的拉取请求，让有人在变更合入前检查，而不是事后才检查。</p>
+<p>如果仓库已有生效的规则集，gh secure</p>
+<p>会在启用旧式分支保护前提醒你。它会先询问，而不是悄悄叠加你并不想要的规则。</p>
+<p>私有漏洞报告：它带来了什么</p>
+<p>漏洞报告者不该仅仅为了询问该在哪里报告安全漏洞，就得开一个公开 issue。私有漏洞报告（PVR）为他们在你的仓库中提供了一个保密渠道，配有结构化字段，用来填写你评估所需的细节、概念验证和影响。</p>
+<p>启用 PVR 后，任何人都可以在公开仓库上提交机密报告。无需翻找邮箱，也不必开公开 issue。PVR 不仅通过防止零日漏洞泄露来帮助维护者，还借助结构化表单让维护者能从报告者那里收到高质量的信息。</p>
+<p>机密扫描与推送保护：它们拦截什么</p>
+<p>在 Uber 2014 年的数据泄露事件中，攻击者利用一名工程师公开发布在 GitHub 上的访问密钥获取了司机数据。仓库中的凭证可能让人获得远超代码本身的访问权限。（FTC 新闻稿）</p>
+<p>推送保护会在包含受支持机密类型的推送落地之前将其拦截。机密扫描还会检查仓库历史。如果凭证已经泄露，请吊销或轮换它；仅从最新提交中删除是不够的。gh secure</p>
+<p>将为你的公开仓库激活该保护，因为在公开仓库泄露机密更为严重。私有仓库也不是存储凭证的安全之地。</p>
+<p>Dependabot：警报与安全更新</p>
+<p>用于臭名昭著的Equifax数据泄露事件中的Apache Struts漏洞，早在攻击发生前几个月就已有了修复方案，但一直没有被应用。</p>
+<p>这正是Dependabot所针对的一类失败情形：已发布的安全公告、已有可用的修复方案，而生产环境中仍在运行存在漏洞的版本。Dependabot警报会标记受支持依赖项中的已知漏洞，安全更新还可以自动发起包含修复的拉取请求。但维护者仍然需要审查、测试、合并并实际部署。</p>
+<p>使用CodeQL进行代码扫描：它能发现什么</p>
+<p>GitHub Security Lab团队利用CodeQL的SQL注入查询，在Meshery中发现了SQL注入漏洞。我们于2024年2月12日发送了安全公告，漏洞于2月18日被修补，跟踪编号为CVE-2024-35181和CVE-2024-35182。（公告）</p>
+<p>这正是代码扫描所针对的模式：一类查询能够识别的缺陷，在你的项目和拉取请求中被标记出来。它还能覆盖不安全的GitHub Actions工作流模式，这一点很重要，因为工作流本质上是附带凭据的代码。</p>
+<p>发现的问题以警报形式呈现。除非你另行配置，否则它们不会阻止合并。</p>
+<p>常见问题</p>
+<p>如何快速为我的仓库启用所有免费的安全扫描功能？</p>
+<p>GitHub Security Lab 的 gh secure</p>
+<p>扩展只需两条命令即可完成：gh extension install GitHubSecurityLab/gh-secure</p>
+<p>，然后执行 gh secure</p>
+<p>。它会引导你完成五项设置：分支保护、私密漏洞报告、带推送保护的密钥扫描、Dependabot 警报和安全更新，以及使用 CodeQL 的代码扫描。密钥扫描、代码扫描和 Dependabot 对公开仓库免费。如果你想在执行前先查看每一项更改，请运行 gh secure --yes --dry-run</p>
+<p>首先。</p>
+<p>如何设置分支保护规则，防止不安全的合并？</p>
+<p>gh secure</p>
+<p>会把分支保护作为其五项设置之一启用。分支保护可以要求贡献者提交拉取请求，而不是直接推送到默认分支；而强制审查则让第二个人有机会在不良提交进入主分支之前将其发现。如果你的仓库已有生效的规则集，gh secure</p>
+<p>会在启用旧版分支保护前询问，以免最终出现规则重叠。</p>
+<p>保护开源项目的最佳实践有哪些？</p>
+<p>先从针对上述故障的管控措施入手：变更需要二次审核、为研究人员提供私密的漏洞上报渠道、在机密落地前加以拦截、修补依赖项，以及代码扫描。这些对应 gh secure 开启的五项设置。</p>
+<p>这是一个起点，而非完整的安全方案。本篇文章顶部链接的 GitHub 六项设置清单中，还包括添加 SECURITY.md</p>
+<p>文件，而 gh secure</p>
+<p>并不执行这一项。</p>
+<p>如果你发现任何令人困惑或遗漏之处，请在 GitHubSecurityLab/gh-secure 中提交 issue。</p>
+<p>今天就让你的仓库更安全。运行 gh secure --dry-run</p>
+<p>预览你仓库中的改动。</p>
+<hr><p><a href="https://blog.github.com/security/secure-your-repository-in-two-minutes-gh-secure/">阅读原文</a> · Secure your repository in two minutes with gh secure</p>]]></content:encoded>
+    <dc:creator>Xavier René-Corail</dc:creator>
+  </item>
+  <item>
+    <title>Copilot Fusion：编程助手排名第一，成本仅三分之一</title>
+    <link>https://blog.github.com/ai-and-ml/copilot-fusion-1-among-coding-agents-at-one-third-the-cost/</link>
+    <guid isPermaLink="false">3e955ce3aa127834ec5f</guid>
+    <pubDate>Tue, 08 Dec 2026 00:54:29 +0800</pubDate>
+    <description><![CDATA[<p><img src="https://blog.github.com/media/blog/copilot-fusion-1-among-coding-agents-at-one-third-the-cost/diagram.png" alt=""></p>
+<p>Copilot Fusion：编程代理排名第一，成本仅三分之一</p>
+<p>Copilot Fusion 会为代理式编程任务的每一轮选择模型、工作流和推理力度。下面介绍我们是如何构建它的，以及它如何在 Artificial Analysis 编程代理指数中排名第一。</p>
+<p>一个耗时一小时的编程任务可能需要进行数百次模型调用。其中大多数都是例行操作：读取文件、运行测试、修复导入。只有少数调用决定任务能否成功。把所有调用都交给能力最强的模型，例行操作就会让你多花冤枉钱；把所有调用都交给高效模型，难题又可能失败。工程上的难题在于逐轮区分这两类调用，同时让判断本身的成本不超过它节省的开支。</p>
+<p>这正是 GitHub Copilot Fusion 要解决的问题。在独立的 Artificial Analysis 编程代理指数中，Copilot Fusion Max 排名第一，每个任务的成本约为使用 Claude Opus 5.5（max）的 Claude Code 的三分之一。在 Terminal-Bench 4.1 上，Copilot Fusion Max 达到 71.2% 的解决率，比领先的前沿模型 Opus 5.5 和 Fable 5.2 高出 5.4 个百分点，而成本比 Fable 5.2 低 88%，比 Opus 5.5 低 57%。</p>
+<p>Copilot Fusion 源自我们的研究预览项目 Project HydraFusion，现已在所有 Copilot 计划中全面开放。你选择一档力度（Standard、High 或 Max）。每一轮，Copilot Fusion 都会决定使用哪些模型、它们如何协同工作，以及每个模型该投入多大的思考力度。</p>
+<p>该选哪一档？日常编辑、提问和快速修复用 Fusion Standard。大多数功能开发和调试用 Fusion High。Fusion Max 留给耗时较长的多步骤工作，比如大规模重构、迁移或高难度终端任务，这类场景下做对比省钱更重要。无论选哪一档，Copilot Fusion 都会逐轮自适应，让简单的步骤保持低成本。</p>
+<p>每轮一个工作流</p>
+<p>在智能体编程中，解决一个问题的最佳方案可能不止涉及一个模型。Copilot Fusion 不会为每个提示只挑选单一模型，而是选定一套方案：一种工作流模式，再为其中每个角色搭配模型和推理强度。</p>
+<p>- 单模型：由一个模型处理该轮任务。大多数轮次到此为止。</p>
+<p>- 级联：先由一个高效模型尝试完成任务，再由一个只读评审模型对结果打分（1 到 5 分）。得分达到 3 分及以上即采纳草稿。低于此分数则将工作交给更强的模型修复。</p>
+<p>- 评审：一个模型起草，最多由来自不同模型家族的三个评审模型审查草稿，再由原模型修订。</p>
+<p>按每个角色所配的模型和推理强度计算，可能的方案有数万种。强度等级让这个空间变得可控。每个等级对应一个成本权重和一组允许的方案：Fusion Standard 允许少量高效方案，Fusion High 是较为适中的选择，而 Fusion Max 则开放 150 多种方案，包括以最高推理强度运行的最强模型。在同一等级内，Copilot Fusion 会评估该轮任务的需求，并沿着有序的决策表逐项判断，从而选定方案。</p>
+<p>图1. Copilot Fusion 的工作原理：路由会对每一轮的需求进行评分，而工作量级别的决策表则为每个角色挑选工作流、模型和推理工作量。</p>
+<p>切换模型是有代价的</p>
+<p>各提供商都会缓存每个模型处理过的对话，并按约为新价格十分之一的费用对缓存读取计费。把一段长会话迁移到另一个模型，会重新计费其全部历史。</p>
+<p>多模型系统中隐藏的成本是提示缓存。我们早期的遥测数据显示，对于某一个模型家族，同一模型轮次中只有约十分之一以完整缓存命中开始，而该模型单独运行时这一比例接近十分之九。原因在于，随着工作在角色之间转移，对话前缀发生了变化。这让缓存稳定性成为一项设计约束：</p>
+<p>- 一个根模型拥有该对话。评判者和批评者阅读工作内容并返回反馈。它们不会接管主上下文。</p>
+<p>- 默认保持不变。对于后续轮次，Copilot Fusion 优先选择能保持当前根模型和工作流形态的最接近方案。在一项在线实验中，默认保持根模型使根模型变更从占轮次的52%降至37%。</p>
+<p>- 只有在划算时才切换。切换的成本随着历史长度的增加和当前模型缓存热度的提高而增长。Copilot Fusion 只在任务真正发生变化时重新路由，例如从快速修复变成跨模块重构，否则就保持不动。</p>
+<p>基于对话而不只是最后一条消息进行路由，会带来实质差别。在 Copilot CLI 的一次在线路由实验中，在会话过程中结合用户最近的消息重新检查任务，与每个会话只路由一次相比，用户流失率降低了 10.5%，成本则高出 7%。</p>
+<p>Copilot Fusion Max 在 Artificial Analysis 指数上的缓存命中率达到 95%，在排名前五的智能体中并列最佳，尽管它会在模型之间转移工作负载。</p>
+<p>为生产环境而打造</p>
+<p>路由策略必须在大规模的真实工作中站得住脚。以下几个选择让 Copilot Fusion 保持可靠：</p>
+<p>- 策略即数据。每个投入级别的决策表都是一个带版本的文件，在启动时对照已知的能力维度、阈值、模式和模型进行校验。我们无需改动代码即可发布和回滚策略变更，而且每个路由决策都带有标签，因此我们可以看出是哪条规则被触发。</p>
+<p>- 健康感知方案。方案下发前，其中的每个模型都会对照用户的访问权限、端点可用性以及实时健康信号（如错误率和容量）进行检查。如果级联或评审方案中有模型不健康，请求会回退到由微调排序器选出的单个健康模型，而不是直接失败；该排序器会权衡任务需求与各模型的优势和成本。</p>
+<p>- 管理员控制。管理员决定 Copilot Fusion 可以使用哪些模型，所有方案都遵守这份列表。</p>
+<p>- 可观测的回退。每个被跳过的模型和每次回退都会被记录和计数，因此即使使用者毫无察觉，我们也能看到服务降级。</p>
+<p>构建 Copilot Fusion 过程中的经验</p>
+<p>每个设计决策都建立在实测之上。我们依据的是在不同方案下数万次编码任务的智能体运行。每次运行都记录了任务是否解决以及花费多少。我们还回放了真实的 Copilot 流量，以了解规模化下的成本。每个努力级别都必须在质量和成本上优于上一策略。其中有三点经验尤为突出：</p>
+<p>- 工作流在任务耗时长且可验证的场景中胜出。在长程、多步的终端任务上，我们测得的每一个成本质量最优配置都是多模型工作流。在多轮对话任务上，没有任何工作流能胜过最佳单模型。因此 Copilot Fusion 将大多数轮次按 Single 运行，只把级联和评审留给检查能改变结果的工作。</p>
+<p>- 在规则覆盖不足的地方，学习最能发挥作用。学习型规划器之所以能击败我们手写的规则，主要是在那些规则派给了能力太弱的模型的任务上。这让我们看清了该从哪里修规则，也看清了下一步学习会在哪里见效。</p>
+<p>- 以用户体验为优化目标。有一个学习型路由器在离线测试中表现很强，上线后却流失了参与度，因为它的奖励忽略了配额影响。现在每个候选策略都必须在真实流量上站得住脚。</p>
+<p>独立数据</p>
+<p>Artificial Analysis 在其自有基础设施上评估完整的编程智能体（模型加运行框架），使用各智能体公开的客户端。其 Coding Agent Index v2.1 对 Terminal-Bench 4.1、FrontierCode-AA 2.0 和 SWE-Atlas-QnA-AA 等权加权，并在得分旁报告每任务成本（按 API 标价，含缓存）、token 数和耗时。这对编排器很重要：一个调用多个模型的系统很容易靠多花钱来买质量。</p>
+<p>Copilot Fusion Max 在 17 个智能体中排名第一，得分 60，每任务成本在前五名中最低。</p>
+<p>智能体 | 指数 | 每任务成本 | 每任务 token 数 | 每任务耗时</p>
+<p>---|---|---|---|---|</p>
+<p>GitHub Copilot Fusion Max | 60 | $4.13 | 7.7M | 30 分钟 |</p>
+<p>Antigravity CLI、Gemini 4 Neon（xhigh） | 59 | $6.86 | 13.8M | 31 分钟 |</p>
+<p>Claude Code、Claude Fable 5.2（xhigh） | 58 | $15.47 | 9.8M | 53 分钟 |</p>
+<p>Devin Fusion、Claude Opus 5.5（max）+ GPT-6 Luna（high） | 58 | $8.75 | 12.4M | 55 分钟 |</p>
+<p>Claude Code、Claude Opus 5.5（max） | 58 | $12.61 | 15.9M | 66 分钟 |</p>
+<p>表1. Artificial Analysis 编码智能体指数 v2.1 排名前五的智能体。来源：Artificial Analysis，2026年12月4日。</p>
+<p>图2. 编码智能体指数与单任务成本对比。Copilot Fusion Max 得分最高，位于帕累托前沿。来源：Artificial Analysis，2026年12月4日。</p>
+<p>与使用 Claude Opus 5.5（max）的 Claude Code 相比，Copilot Fusion Max 的单任务成本低 67%，token 用量约为后者的一半，完成时间不到后者的一半。其优势来自终端任务，即这一设计所针对的长时间、多步骤、可验证的任务。</p>
+<p>在官方 Terminal-Bench 4.1 排行榜上，它以 71.2% 排名第一，领先使用 Claude Opus 5.5（max）或 Claude Fable 5.2（max）的 Claude Code 5.4 个百分点，总评估成本为 2000 美元，而后者分别为 4700 美元和 16500 美元。</p>
+<p>这种效率优势也延续到了生产环境：</p>
+<p>“GitHub Copilot Fusion Standard 已在 AT&amp;T 全公司提升了 token 效率，它能自动为任务选择最合适的模型，减少不必要的支出，并为更高价值的工作保留容量。”</p>
+<p>â Hari Pokhrel，AT&amp;T 首席软件工程师</p>
+<p>试试 Copilot Fusion</p>
+<p>Copilot Fusion 已在所有 Copilot 方案中提供。更新 Copilot 客户端，在模型选择器中选择 Copilot Fusion，并选择努力级别。对于最困难的任务，试试 Fusion Max。</p>
+<p>Copilot Fusion 使用的每个模型都会按该模型的标准费率计费。在 2026 年 12 月 31 日之前，付费 Copilot 方案可享受这些模型费用 30% 的折扣。</p>
+<p>管理员可控制 Copilot Fusion 能使用哪些模型，并可将其设为默认。详情请参阅 Copilot Fusion 文档。</p>
+<p>欢迎在 GitHub 社区讨论中分享你使用 Copilot Fusion 的体验。</p>
+<p>Artificial Analysis 结果反映截至 2026 年 12 月 4 日的 Coding Agent Index v2.1，在 GitHub Copilot CLI 中的 Copilot Fusion Max 上评估得出。Terminal-Bench 4.1 结果反映截至 2026 年 12 月 4 日的 tbench.ai 排行榜。成本按 API 列表定价计算，不含促销折扣和订阅方案。在线实验结果来自 GitHub Copilot 上的受控实验。随着我们持续改进 Copilot Fusion，结果、模型和产品行为可能发生变化。</p>
+<p>致谢</p>
+<p>感谢 Artificial Analysis 的独立评估，感谢 Terminal-Bench 团队维护开放的排行榜，也感谢 GitHub 和 Microsoft 的研究人员、工程师、产品经理和设计师，他们共同推动 Copilot Fusion 从研究预览走向正式发布。</p>
+<p>认识团队</p>
+<p>Aashna Garg，Code AI 首席应用科学家</p>
+<p>Shengyu Fu，Code AI 应用科学合作经理</p>
+<p>Carlos Castro，GitHub Copilot 合伙人架构师</p>
+<p>Siddharth Singha Roy，Code AI 研究科学家 II</p>
+<p>Andy Salerno，GitHub Copilot 首席软件工程师</p>
+<hr><p><a href="https://blog.github.com/ai-and-ml/copilot-fusion-1-among-coding-agents-at-one-third-the-cost/">阅读原文</a> · Copilot Fusion: #1 among coding agents, at one-third the cost</p>]]></description>
+    <content:encoded><![CDATA[<p><img src="https://blog.github.com/media/blog/copilot-fusion-1-among-coding-agents-at-one-third-the-cost/diagram.png" alt=""></p>
+<p>Copilot Fusion：编程代理排名第一，成本仅三分之一</p>
+<p>Copilot Fusion 会为代理式编程任务的每一轮选择模型、工作流和推理力度。下面介绍我们是如何构建它的，以及它如何在 Artificial Analysis 编程代理指数中排名第一。</p>
+<p>一个耗时一小时的编程任务可能需要进行数百次模型调用。其中大多数都是例行操作：读取文件、运行测试、修复导入。只有少数调用决定任务能否成功。把所有调用都交给能力最强的模型，例行操作就会让你多花冤枉钱；把所有调用都交给高效模型，难题又可能失败。工程上的难题在于逐轮区分这两类调用，同时让判断本身的成本不超过它节省的开支。</p>
+<p>这正是 GitHub Copilot Fusion 要解决的问题。在独立的 Artificial Analysis 编程代理指数中，Copilot Fusion Max 排名第一，每个任务的成本约为使用 Claude Opus 5.5（max）的 Claude Code 的三分之一。在 Terminal-Bench 4.1 上，Copilot Fusion Max 达到 71.2% 的解决率，比领先的前沿模型 Opus 5.5 和 Fable 5.2 高出 5.4 个百分点，而成本比 Fable 5.2 低 88%，比 Opus 5.5 低 57%。</p>
+<p>Copilot Fusion 源自我们的研究预览项目 Project HydraFusion，现已在所有 Copilot 计划中全面开放。你选择一档力度（Standard、High 或 Max）。每一轮，Copilot Fusion 都会决定使用哪些模型、它们如何协同工作，以及每个模型该投入多大的思考力度。</p>
+<p>该选哪一档？日常编辑、提问和快速修复用 Fusion Standard。大多数功能开发和调试用 Fusion High。Fusion Max 留给耗时较长的多步骤工作，比如大规模重构、迁移或高难度终端任务，这类场景下做对比省钱更重要。无论选哪一档，Copilot Fusion 都会逐轮自适应，让简单的步骤保持低成本。</p>
+<p>每轮一个工作流</p>
+<p>在智能体编程中，解决一个问题的最佳方案可能不止涉及一个模型。Copilot Fusion 不会为每个提示只挑选单一模型，而是选定一套方案：一种工作流模式，再为其中每个角色搭配模型和推理强度。</p>
+<p>- 单模型：由一个模型处理该轮任务。大多数轮次到此为止。</p>
+<p>- 级联：先由一个高效模型尝试完成任务，再由一个只读评审模型对结果打分（1 到 5 分）。得分达到 3 分及以上即采纳草稿。低于此分数则将工作交给更强的模型修复。</p>
+<p>- 评审：一个模型起草，最多由来自不同模型家族的三个评审模型审查草稿，再由原模型修订。</p>
+<p>按每个角色所配的模型和推理强度计算，可能的方案有数万种。强度等级让这个空间变得可控。每个等级对应一个成本权重和一组允许的方案：Fusion Standard 允许少量高效方案，Fusion High 是较为适中的选择，而 Fusion Max 则开放 150 多种方案，包括以最高推理强度运行的最强模型。在同一等级内，Copilot Fusion 会评估该轮任务的需求，并沿着有序的决策表逐项判断，从而选定方案。</p>
+<p>图1. Copilot Fusion 的工作原理：路由会对每一轮的需求进行评分，而工作量级别的决策表则为每个角色挑选工作流、模型和推理工作量。</p>
+<p>切换模型是有代价的</p>
+<p>各提供商都会缓存每个模型处理过的对话，并按约为新价格十分之一的费用对缓存读取计费。把一段长会话迁移到另一个模型，会重新计费其全部历史。</p>
+<p>多模型系统中隐藏的成本是提示缓存。我们早期的遥测数据显示，对于某一个模型家族，同一模型轮次中只有约十分之一以完整缓存命中开始，而该模型单独运行时这一比例接近十分之九。原因在于，随着工作在角色之间转移，对话前缀发生了变化。这让缓存稳定性成为一项设计约束：</p>
+<p>- 一个根模型拥有该对话。评判者和批评者阅读工作内容并返回反馈。它们不会接管主上下文。</p>
+<p>- 默认保持不变。对于后续轮次，Copilot Fusion 优先选择能保持当前根模型和工作流形态的最接近方案。在一项在线实验中，默认保持根模型使根模型变更从占轮次的52%降至37%。</p>
+<p>- 只有在划算时才切换。切换的成本随着历史长度的增加和当前模型缓存热度的提高而增长。Copilot Fusion 只在任务真正发生变化时重新路由，例如从快速修复变成跨模块重构，否则就保持不动。</p>
+<p>基于对话而不只是最后一条消息进行路由，会带来实质差别。在 Copilot CLI 的一次在线路由实验中，在会话过程中结合用户最近的消息重新检查任务，与每个会话只路由一次相比，用户流失率降低了 10.5%，成本则高出 7%。</p>
+<p>Copilot Fusion Max 在 Artificial Analysis 指数上的缓存命中率达到 95%，在排名前五的智能体中并列最佳，尽管它会在模型之间转移工作负载。</p>
+<p>为生产环境而打造</p>
+<p>路由策略必须在大规模的真实工作中站得住脚。以下几个选择让 Copilot Fusion 保持可靠：</p>
+<p>- 策略即数据。每个投入级别的决策表都是一个带版本的文件，在启动时对照已知的能力维度、阈值、模式和模型进行校验。我们无需改动代码即可发布和回滚策略变更，而且每个路由决策都带有标签，因此我们可以看出是哪条规则被触发。</p>
+<p>- 健康感知方案。方案下发前，其中的每个模型都会对照用户的访问权限、端点可用性以及实时健康信号（如错误率和容量）进行检查。如果级联或评审方案中有模型不健康，请求会回退到由微调排序器选出的单个健康模型，而不是直接失败；该排序器会权衡任务需求与各模型的优势和成本。</p>
+<p>- 管理员控制。管理员决定 Copilot Fusion 可以使用哪些模型，所有方案都遵守这份列表。</p>
+<p>- 可观测的回退。每个被跳过的模型和每次回退都会被记录和计数，因此即使使用者毫无察觉，我们也能看到服务降级。</p>
+<p>构建 Copilot Fusion 过程中的经验</p>
+<p>每个设计决策都建立在实测之上。我们依据的是在不同方案下数万次编码任务的智能体运行。每次运行都记录了任务是否解决以及花费多少。我们还回放了真实的 Copilot 流量，以了解规模化下的成本。每个努力级别都必须在质量和成本上优于上一策略。其中有三点经验尤为突出：</p>
+<p>- 工作流在任务耗时长且可验证的场景中胜出。在长程、多步的终端任务上，我们测得的每一个成本质量最优配置都是多模型工作流。在多轮对话任务上，没有任何工作流能胜过最佳单模型。因此 Copilot Fusion 将大多数轮次按 Single 运行，只把级联和评审留给检查能改变结果的工作。</p>
+<p>- 在规则覆盖不足的地方，学习最能发挥作用。学习型规划器之所以能击败我们手写的规则，主要是在那些规则派给了能力太弱的模型的任务上。这让我们看清了该从哪里修规则，也看清了下一步学习会在哪里见效。</p>
+<p>- 以用户体验为优化目标。有一个学习型路由器在离线测试中表现很强，上线后却流失了参与度，因为它的奖励忽略了配额影响。现在每个候选策略都必须在真实流量上站得住脚。</p>
+<p>独立数据</p>
+<p>Artificial Analysis 在其自有基础设施上评估完整的编程智能体（模型加运行框架），使用各智能体公开的客户端。其 Coding Agent Index v2.1 对 Terminal-Bench 4.1、FrontierCode-AA 2.0 和 SWE-Atlas-QnA-AA 等权加权，并在得分旁报告每任务成本（按 API 标价，含缓存）、token 数和耗时。这对编排器很重要：一个调用多个模型的系统很容易靠多花钱来买质量。</p>
+<p>Copilot Fusion Max 在 17 个智能体中排名第一，得分 60，每任务成本在前五名中最低。</p>
+<p>智能体 | 指数 | 每任务成本 | 每任务 token 数 | 每任务耗时</p>
+<p>---|---|---|---|---|</p>
+<p>GitHub Copilot Fusion Max | 60 | $4.13 | 7.7M | 30 分钟 |</p>
+<p>Antigravity CLI、Gemini 4 Neon（xhigh） | 59 | $6.86 | 13.8M | 31 分钟 |</p>
+<p>Claude Code、Claude Fable 5.2（xhigh） | 58 | $15.47 | 9.8M | 53 分钟 |</p>
+<p>Devin Fusion、Claude Opus 5.5（max）+ GPT-6 Luna（high） | 58 | $8.75 | 12.4M | 55 分钟 |</p>
+<p>Claude Code、Claude Opus 5.5（max） | 58 | $12.61 | 15.9M | 66 分钟 |</p>
+<p>表1. Artificial Analysis 编码智能体指数 v2.1 排名前五的智能体。来源：Artificial Analysis，2026年12月4日。</p>
+<p>图2. 编码智能体指数与单任务成本对比。Copilot Fusion Max 得分最高，位于帕累托前沿。来源：Artificial Analysis，2026年12月4日。</p>
+<p>与使用 Claude Opus 5.5（max）的 Claude Code 相比，Copilot Fusion Max 的单任务成本低 67%，token 用量约为后者的一半，完成时间不到后者的一半。其优势来自终端任务，即这一设计所针对的长时间、多步骤、可验证的任务。</p>
+<p>在官方 Terminal-Bench 4.1 排行榜上，它以 71.2% 排名第一，领先使用 Claude Opus 5.5（max）或 Claude Fable 5.2（max）的 Claude Code 5.4 个百分点，总评估成本为 2000 美元，而后者分别为 4700 美元和 16500 美元。</p>
+<p>这种效率优势也延续到了生产环境：</p>
+<p>“GitHub Copilot Fusion Standard 已在 AT&amp;T 全公司提升了 token 效率，它能自动为任务选择最合适的模型，减少不必要的支出，并为更高价值的工作保留容量。”</p>
+<p>â Hari Pokhrel，AT&amp;T 首席软件工程师</p>
+<p>试试 Copilot Fusion</p>
+<p>Copilot Fusion 已在所有 Copilot 方案中提供。更新 Copilot 客户端，在模型选择器中选择 Copilot Fusion，并选择努力级别。对于最困难的任务，试试 Fusion Max。</p>
+<p>Copilot Fusion 使用的每个模型都会按该模型的标准费率计费。在 2026 年 12 月 31 日之前，付费 Copilot 方案可享受这些模型费用 30% 的折扣。</p>
+<p>管理员可控制 Copilot Fusion 能使用哪些模型，并可将其设为默认。详情请参阅 Copilot Fusion 文档。</p>
+<p>欢迎在 GitHub 社区讨论中分享你使用 Copilot Fusion 的体验。</p>
+<p>Artificial Analysis 结果反映截至 2026 年 12 月 4 日的 Coding Agent Index v2.1，在 GitHub Copilot CLI 中的 Copilot Fusion Max 上评估得出。Terminal-Bench 4.1 结果反映截至 2026 年 12 月 4 日的 tbench.ai 排行榜。成本按 API 列表定价计算，不含促销折扣和订阅方案。在线实验结果来自 GitHub Copilot 上的受控实验。随着我们持续改进 Copilot Fusion，结果、模型和产品行为可能发生变化。</p>
+<p>致谢</p>
+<p>感谢 Artificial Analysis 的独立评估，感谢 Terminal-Bench 团队维护开放的排行榜，也感谢 GitHub 和 Microsoft 的研究人员、工程师、产品经理和设计师，他们共同推动 Copilot Fusion 从研究预览走向正式发布。</p>
+<p>认识团队</p>
+<p>Aashna Garg，Code AI 首席应用科学家</p>
+<p>Shengyu Fu，Code AI 应用科学合作经理</p>
+<p>Carlos Castro，GitHub Copilot 合伙人架构师</p>
+<p>Siddharth Singha Roy，Code AI 研究科学家 II</p>
+<p>Andy Salerno，GitHub Copilot 首席软件工程师</p>
+<hr><p><a href="https://blog.github.com/ai-and-ml/copilot-fusion-1-among-coding-agents-at-one-third-the-cost/">阅读原文</a> · Copilot Fusion: #1 among coding agents, at one-third the cost</p>]]></content:encoded>
+    <dc:creator>GitHub Staff</dc:creator>
+  </item>
+  <item>
+    <title>AI写更多代码时，如何安全构建？</title>
+    <link>https://blog.github.com/security/application-security/how-do-you-build-securely-when-ai-is-writing-more-of-the-code/</link>
+    <guid isPermaLink="false">fb4bdb4457ae9a4025ea</guid>
+    <pubDate>Thu, 03 Dec 2026 02:30:34 +0800</pubDate>
+    <description><![CDATA[<p><img src="https://blog.github.com/media/blog/how-do-you-build-securely-when-ai-is-writing-more-of-the-code/image-1.png" alt=""></p>
+<p>当AI编写越来越多代码时，你如何安全地构建？</p>
+<p>AI编写代码更多、更快，但安全仍然需要你的判断。了解GitHub如何在你工作的地方，将静态安全分析与AI驱动的安全分析相结合。</p>
+<p>你的智能体已经完成了一项更改。测试通过了，代码看起来也合理，但你没有时间仔细审查每一行。你如何知道正在交付的内容是安全的？</p>
+<p>AI智能体正在加速软件开发，但它们也可能无意中引入有漏洞的代码、暴露密钥或建议不存在的依赖项。随着AI生成的代码在各个代码库和编程语言中规模化扩展，安全性变得越来越关键。根据内部数据，2026年1月至10月，GitHub检测到超过2亿个漏洞。这同比增长了100%，凸显了大规模保障代码安全的日益增长的需求。</p>
+<p>保持应用程序安全意味着在构建时检查代码、在合并前审查更改，并在更广泛的项目中寻找风险。这就是为什么GitHub将内置安全检查与不同类型的分析相结合，并为你提供在已经编写代码的地方调查发现结果和应用修复的方法。</p>
+<p>让我们跟随一项更改，从智能体会话到拉取请求，再到更广泛的代码库。在此过程中，你将了解如何在你自己的GitHub开发工作流中构建安全性。这些不是一次性检查或不断增长的发现积压。相反，这是一个持续的过程：发现漏洞，然后评估并应用建议的修复，而无需在互不连接的工具之间切换。</p>
+<p>智能体说它做完了。那它漏掉了什么？</p>
+<p>智能体说工作完成了，并不代表就安全了。你的改动可能通过了所有测试，却依然带着安全风险。</p>
+<p>举个例子：你的智能体更新了一个 PHP 搜索端点，把搜索文本直接拼进 SQL 来构建数据库查询。普通搜索照常能用，所以只有仔细读代码、追问智能体为什么这样构建查询，才能发现问题。但那段搜索文本可以改变 SQL 本身，让攻击者有机可乘，访问你的数据。</p>
+<p>逐行阅读来找出这类问题很慢，而且这种错误很容易被漏掉。本地安全审查可以帮你做这第一遍检查。在提交拉取请求之前，先运行 /security-review</p>
+<p>在 Copilot 应用、Copilot CLI，或 VS Code 里的 Copilot Chat 中，针对你当前的改动运行它。</p>
+<p>审查会返回按优先级排序的发现和修复建议。它只关注你的本地改动，不是对整个仓库的审计，而且审查本身不会修改你的代码。你可以让 Copilot 解释某项发现，或者在工作副本里试着修复。</p>
+<p>对于你的 PHP 端点，审查可能会标记出 SQL 注入问题。作为修复方案，它可能会建议使用参数化查询，将 SQL 指令与用户的搜索值分开。然后你可以应用该修复并测试普通搜索仍然正常工作，而精心构造的输入无法再改变查询。</p>
+<p>你的拉取请求已开启。还有什么可能溜过去？</p>
+<p>虽然本地审查很有价值，但拉取请求是下一个检查点，而它也有自己的薄弱之处：审查者可以提出并提交自己的更改，其中任何一个都可能引入新的风险。你的团队仍然需要在代码合并之前对每个拉取请求运行检查。</p>
+<p>CodeQL 是 GitHub Code Security 拉取请求检查的基础。在此基础上，AI 驱动的补充扫描进一步扩展了覆盖范围，涵盖更多语言和漏洞模式。</p>
+<p>这两种分析的工作方式不同：</p>
+<p>- CodeQL 构建一个表示代码的数据库，然后在该表示上运行查询以识别潜在问题。其默认查询套件专为高精度和低误报率而设计。</p>
+<p>AI 扫描利用智能体探索代码仓库，并推理代码的运行方式。它不局限于预定义的查询，还能调查不熟悉的攻击模式和业务逻辑中的漏洞，包括 CodeQL 覆盖范围之外的其他语言。</p>
+<p>在我们的示例中，PHP 就是 CodeQL 覆盖范围之外的语言之一。AI 扫描会检查拉取请求中的端点，任何发现都会附带建议修复方案，供你或审查者评估。</p>
+<p>那些你未改动的代码呢？</p>
+<p>拉取请求检查只审查新增或变更的代码，不会扫描已有代码。旧代码可能数月甚至数年都无人检查，而即便是发布时看似安全的代码，也可能随着攻击者发现新技术而不再可靠。</p>
+<p>在我们的示例中，应用的另一个旧部分同样会构建数据库查询，且数月来无人改动。它可能承载着与你刚修复的端点相同的风险，而永远不会有拉取请求将它带入审查。</p>
+<p>要检查这类代码，如果你对仓库有写入权限，可以在其默认分支上运行标准 AI 扫描。</p>
+<p>扫描使用专有的测试框架，在条件允许时会调用多个模型。它的智能体不会逐字通读每个文件，而是在项目内搜索，并在时间预算内挑选要检查的文件和函数。它既能检查 CodeQL 支持的语言，也能检查 CodeQL 覆盖范围之外的语言。</p>
+<p>扫描完成后，仓库 AI 扫描的结果会与 CodeQL 警报一起出现在代码扫描待处理列表中。如果 CodeQL 警报已经覆盖了同一个问题，AI 扫描会抑制重复的发现。</p>
+<p>在这里，你可以分配这些警报、关联 issue、将它们纳入安全活动，并使用受支持的自动修复工作流。</p>
+<p>如果你在 Copilot 应用中工作，GitHub 安全扩展会把所有代码扫描警报汇集到一个安全画布中。你可以查找警报，让 Copilot 解释它们，并在不离开应用的情况下着手修复。同一个画布还支持我们之前用过的本地安全审查，因此你可以在一个地方检查新改动并处理现有警报。</p>
+<p>你的关键项目值得再深入检查一遍</p>
+<p>对大多数工作而言，前面看到的这些检查已经足够。但常规扫描的设计目标是只在时间和范围等实际限制内工作。在某些情况下，比如重大发布或审计，你不能放过任何一处隐患。</p>
+<p>假设这个示例应用即将迎来一次关键发布。你已经检查了端点，也扫描了更广泛的代码库，但这次发布的利害关系要求你在交付前进行尽可能彻底的调查。</p>
+<p>Deep Scan 由微软代号为 MDASH 的项目提供支持，目前处于私人预览阶段，专为发布测试和审计等需要高度关注的场景而设计。与 Standard AI Scan 一样，你只需点击一下即可在代码仓库上运行它。</p>
+<p>CodeQL、Standard AI Scan 和 Deep Scan 的告警都共享同一个待办列表，并附带修复建议。智能体自动修复功能适用于这三种工具以及合作伙伴工具，帮助你在统一的工作流中将发现的问题转化为修复方案。</p>
+<p>将安全融入构建过程</p>
+<p>无论你是自己编写代码还是与智能体协作，这些安全检查都能帮助你评估从最初的本地更改到你所维护的代码库的整个过程。你可以在构建过程中使用聚焦的本地审查，在拉取请求上使用互补的 CodeQL 和 AI 驱动分析，以及使用更广泛的混合扫描来审视近期更改之外的内容，所有这些都在同一个 GitHub 工作流中完成。</p>
+<p>没有任何一个绿色勾选标记能证明整个代码库没有问题，但这些方法结合起来，能为你提供更多发现问题的机会，并为你提供一条从发现问题到你审查过的修复方案的更清晰路径。</p>
+<p>功能 | 适用场景 |</p>
+<p>---|---|</p>
+<p>本地安全审查（/security-review） | 在发起拉取请求之前，审查当前活跃的改动是否存在漏洞。 |</p>
+<p>CodeQL 与 AI 扫描 | 在合并之前，检查拉取请求中新增或变更的代码是否存在漏洞。 |</p>
+<p>标准 AI 扫描 | 扫描仓库的默认分支，查找近期未变更代码中的风险。 |</p>
+<p>深度扫描 | 针对需要重点关注的场景运行更彻底的扫描，例如发布测试或审计。 |</p>
+<p>把安全性纳入你的下一次改动</p>
+<p>下次使用 agent 时，运行 /security-review</p>
+<p>在 Copilot 应用、Copilot CLI 或 VS Code 中的 Copilot Chat 里，在创建拉取请求之前检查你的改动是否存在漏洞。</p>
+<hr><p><a href="https://blog.github.com/security/application-security/how-do-you-build-securely-when-ai-is-writing-more-of-the-code/">阅读原文</a> · How do you build securely when AI is writing more of the code?</p>]]></description>
+    <content:encoded><![CDATA[<p><img src="https://blog.github.com/media/blog/how-do-you-build-securely-when-ai-is-writing-more-of-the-code/image-1.png" alt=""></p>
+<p>当AI编写越来越多代码时，你如何安全地构建？</p>
+<p>AI编写代码更多、更快，但安全仍然需要你的判断。了解GitHub如何在你工作的地方，将静态安全分析与AI驱动的安全分析相结合。</p>
+<p>你的智能体已经完成了一项更改。测试通过了，代码看起来也合理，但你没有时间仔细审查每一行。你如何知道正在交付的内容是安全的？</p>
+<p>AI智能体正在加速软件开发，但它们也可能无意中引入有漏洞的代码、暴露密钥或建议不存在的依赖项。随着AI生成的代码在各个代码库和编程语言中规模化扩展，安全性变得越来越关键。根据内部数据，2026年1月至10月，GitHub检测到超过2亿个漏洞。这同比增长了100%，凸显了大规模保障代码安全的日益增长的需求。</p>
+<p>保持应用程序安全意味着在构建时检查代码、在合并前审查更改，并在更广泛的项目中寻找风险。这就是为什么GitHub将内置安全检查与不同类型的分析相结合，并为你提供在已经编写代码的地方调查发现结果和应用修复的方法。</p>
+<p>让我们跟随一项更改，从智能体会话到拉取请求，再到更广泛的代码库。在此过程中，你将了解如何在你自己的GitHub开发工作流中构建安全性。这些不是一次性检查或不断增长的发现积压。相反，这是一个持续的过程：发现漏洞，然后评估并应用建议的修复，而无需在互不连接的工具之间切换。</p>
+<p>智能体说它做完了。那它漏掉了什么？</p>
+<p>智能体说工作完成了，并不代表就安全了。你的改动可能通过了所有测试，却依然带着安全风险。</p>
+<p>举个例子：你的智能体更新了一个 PHP 搜索端点，把搜索文本直接拼进 SQL 来构建数据库查询。普通搜索照常能用，所以只有仔细读代码、追问智能体为什么这样构建查询，才能发现问题。但那段搜索文本可以改变 SQL 本身，让攻击者有机可乘，访问你的数据。</p>
+<p>逐行阅读来找出这类问题很慢，而且这种错误很容易被漏掉。本地安全审查可以帮你做这第一遍检查。在提交拉取请求之前，先运行 /security-review</p>
+<p>在 Copilot 应用、Copilot CLI，或 VS Code 里的 Copilot Chat 中，针对你当前的改动运行它。</p>
+<p>审查会返回按优先级排序的发现和修复建议。它只关注你的本地改动，不是对整个仓库的审计，而且审查本身不会修改你的代码。你可以让 Copilot 解释某项发现，或者在工作副本里试着修复。</p>
+<p>对于你的 PHP 端点，审查可能会标记出 SQL 注入问题。作为修复方案，它可能会建议使用参数化查询，将 SQL 指令与用户的搜索值分开。然后你可以应用该修复并测试普通搜索仍然正常工作，而精心构造的输入无法再改变查询。</p>
+<p>你的拉取请求已开启。还有什么可能溜过去？</p>
+<p>虽然本地审查很有价值，但拉取请求是下一个检查点，而它也有自己的薄弱之处：审查者可以提出并提交自己的更改，其中任何一个都可能引入新的风险。你的团队仍然需要在代码合并之前对每个拉取请求运行检查。</p>
+<p>CodeQL 是 GitHub Code Security 拉取请求检查的基础。在此基础上，AI 驱动的补充扫描进一步扩展了覆盖范围，涵盖更多语言和漏洞模式。</p>
+<p>这两种分析的工作方式不同：</p>
+<p>- CodeQL 构建一个表示代码的数据库，然后在该表示上运行查询以识别潜在问题。其默认查询套件专为高精度和低误报率而设计。</p>
+<p>AI 扫描利用智能体探索代码仓库，并推理代码的运行方式。它不局限于预定义的查询，还能调查不熟悉的攻击模式和业务逻辑中的漏洞，包括 CodeQL 覆盖范围之外的其他语言。</p>
+<p>在我们的示例中，PHP 就是 CodeQL 覆盖范围之外的语言之一。AI 扫描会检查拉取请求中的端点，任何发现都会附带建议修复方案，供你或审查者评估。</p>
+<p>那些你未改动的代码呢？</p>
+<p>拉取请求检查只审查新增或变更的代码，不会扫描已有代码。旧代码可能数月甚至数年都无人检查，而即便是发布时看似安全的代码，也可能随着攻击者发现新技术而不再可靠。</p>
+<p>在我们的示例中，应用的另一个旧部分同样会构建数据库查询，且数月来无人改动。它可能承载着与你刚修复的端点相同的风险，而永远不会有拉取请求将它带入审查。</p>
+<p>要检查这类代码，如果你对仓库有写入权限，可以在其默认分支上运行标准 AI 扫描。</p>
+<p>扫描使用专有的测试框架，在条件允许时会调用多个模型。它的智能体不会逐字通读每个文件，而是在项目内搜索，并在时间预算内挑选要检查的文件和函数。它既能检查 CodeQL 支持的语言，也能检查 CodeQL 覆盖范围之外的语言。</p>
+<p>扫描完成后，仓库 AI 扫描的结果会与 CodeQL 警报一起出现在代码扫描待处理列表中。如果 CodeQL 警报已经覆盖了同一个问题，AI 扫描会抑制重复的发现。</p>
+<p>在这里，你可以分配这些警报、关联 issue、将它们纳入安全活动，并使用受支持的自动修复工作流。</p>
+<p>如果你在 Copilot 应用中工作，GitHub 安全扩展会把所有代码扫描警报汇集到一个安全画布中。你可以查找警报，让 Copilot 解释它们，并在不离开应用的情况下着手修复。同一个画布还支持我们之前用过的本地安全审查，因此你可以在一个地方检查新改动并处理现有警报。</p>
+<p>你的关键项目值得再深入检查一遍</p>
+<p>对大多数工作而言，前面看到的这些检查已经足够。但常规扫描的设计目标是只在时间和范围等实际限制内工作。在某些情况下，比如重大发布或审计，你不能放过任何一处隐患。</p>
+<p>假设这个示例应用即将迎来一次关键发布。你已经检查了端点，也扫描了更广泛的代码库，但这次发布的利害关系要求你在交付前进行尽可能彻底的调查。</p>
+<p>Deep Scan 由微软代号为 MDASH 的项目提供支持，目前处于私人预览阶段，专为发布测试和审计等需要高度关注的场景而设计。与 Standard AI Scan 一样，你只需点击一下即可在代码仓库上运行它。</p>
+<p>CodeQL、Standard AI Scan 和 Deep Scan 的告警都共享同一个待办列表，并附带修复建议。智能体自动修复功能适用于这三种工具以及合作伙伴工具，帮助你在统一的工作流中将发现的问题转化为修复方案。</p>
+<p>将安全融入构建过程</p>
+<p>无论你是自己编写代码还是与智能体协作，这些安全检查都能帮助你评估从最初的本地更改到你所维护的代码库的整个过程。你可以在构建过程中使用聚焦的本地审查，在拉取请求上使用互补的 CodeQL 和 AI 驱动分析，以及使用更广泛的混合扫描来审视近期更改之外的内容，所有这些都在同一个 GitHub 工作流中完成。</p>
+<p>没有任何一个绿色勾选标记能证明整个代码库没有问题，但这些方法结合起来，能为你提供更多发现问题的机会，并为你提供一条从发现问题到你审查过的修复方案的更清晰路径。</p>
+<p>功能 | 适用场景 |</p>
+<p>---|---|</p>
+<p>本地安全审查（/security-review） | 在发起拉取请求之前，审查当前活跃的改动是否存在漏洞。 |</p>
+<p>CodeQL 与 AI 扫描 | 在合并之前，检查拉取请求中新增或变更的代码是否存在漏洞。 |</p>
+<p>标准 AI 扫描 | 扫描仓库的默认分支，查找近期未变更代码中的风险。 |</p>
+<p>深度扫描 | 针对需要重点关注的场景运行更彻底的扫描，例如发布测试或审计。 |</p>
+<p>把安全性纳入你的下一次改动</p>
+<p>下次使用 agent 时，运行 /security-review</p>
+<p>在 Copilot 应用、Copilot CLI 或 VS Code 中的 Copilot Chat 里，在创建拉取请求之前检查你的改动是否存在漏洞。</p>
+<hr><p><a href="https://blog.github.com/security/application-security/how-do-you-build-securely-when-ai-is-writing-more-of-the-code/">阅读原文</a> · How do you build securely when AI is writing more of the code?</p>]]></content:encoded>
+    <dc:creator>Pierre Tempel</dc:creator>
+  </item>
+</channel>
+</rss>

@@ -1,0 +1,924 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd">
+<channel>
+  <title>Huberman Lab 播客（中文）</title>
+  <link>https://www.hubermanlab.com</link>
+  <description>Huberman Lab 的中文翻译版，由 folo-zh 自动翻译。原文：https://www.hubermanlab.com</description>
+  <language>zh-CN</language>
+  <lastBuildDate>Sun, 27 Dec 2026 01:48:23 +0800</lastBuildDate>
+  <atom:link href="https://ubuntu-super.tailfa2169.ts.net/f/8f84a927b417f938dca22205/huberman-lab.xml" rel="self" type="application/rss+xml"/>
+  <generator>folo-zh</generator>
+  <item>
+    <title>Tony Hawk&#x27;s *&quot;Essentials&quot;* (with host Lewis Howes, part of *The School of Greatness* series) distills his lifelong journey in skateboarding into core lessons on passion, drive, and persistence. Here are the key takeaways:
+
+**1. Passion as the foundation.** Hawk started skating at age 9 because he genuinely loved it—not for money or fame. That intrinsic love sustained him through decades when skateboarding wasn&#x27;t a viable career. Passion, he argues, is what makes the thousands of hours of practice feel like play.
+
+**2. Persistence through failure.** He describes endless failed attempts at tricks before landing them—skateboarding is literally built on falling and getting back up. The lesson: treat failure as data, not defeat. &quot;You&#x27;re not going to land it the first time; you&#x27;re going to keep trying until it becomes muscle memory.&quot;
+
+**3. Reinvention after setbacks.** After his peak fame in the 1980s, the skateboarding market collapsed and his company went bankrupt. Rather than quitting, he pivoted—launching Birdhouse, building the Tony Hawk&#x27;s Pro Skater video game franchise, and eventually the Birdhouse/Foundation brands. He emphasizes staying adaptable when the industry shifts around you.
+
+**4. Drive over talent.** Hawk credits relentless work ethic over natural gifts. He practiced obsessively as a kid, and that drive—not raw talent—separated him. He also talks about constantly pushing the</title>
+    <link>https://www.hubermanlab.com/episode/essentials-harnessing-passion-drive-and-persistence-for-lifelong-success-tony-hawk</link>
+    <guid isPermaLink="false">8606de4161daea40c6cf</guid>
+    <pubDate>Thu, 24 Dec 2026 17:00:00 +0800</pubDate>
+    <description><![CDATA[<p>This is a summary of a Huberman Lab Essentials episode featuring Tony Hawk. Here are the key topics covered:
+
+- **Discovery of skateboarding** and his early path into the sport
+- **How he develops new tricks** and the intrinsic motivation driving decades of continued progress
+- **Recovery from a broken femur** — including setbacks, the role of sleep, nutrition, and physical therapy, and his return to the 540 McTwist
+- **Evolution of skateboarding culture**
+- **The Skatepark Project** — his nonprofit helping underserved communities build public skateparks, which he calls his proudest work
+
+Would you like me to help with something specific regarding this episode — such as a deeper summary, key takeaways, discussion questions, or notes?</p>
+<p>请在hubermanlab.com阅读本期节目说明。</p>
+<p>感谢我们的赞助商</p>
+<p>AG1：<a href="https://drinkag1.com/huberman">https://drinkag1.com/huberman</a></p>
+<p>Eight Sleep：<a href="https://eightsleep.com/huberman">https://eightsleep.com/huberman</a></p>
+<p>LMNT：<a href="https://drinklmnt.com/huberman">https://drinklmnt.com/huberman</a></p>
+<p>时间戳</p>
+<p>Tony Hawk is an American professional skateboarder, widely regarded as one of the most influential figures in the sport&#x27;s history. He was born on May 12, 1968, in San Diego, California. Known for pioneering vertical skateboarding and completing the first documented &quot;900&quot; (a 900-degree aerial spin) in competition at the 1999 X Games, he became a household name. He also founded the skateboard company Birdhouse and is the namesake of the hugely popular *Tony Hawk&#x27;s Pro Skater* video game series.</p>
+<p>Could you clarify what you&#x27;d like me to do with this? A few possibilities:
+
+1. **Summarize/analyze** the topic &quot;Childhood &amp; Self-Concept&quot; (timestamped 00:00:22 — possibly from a transcript or video).
+2. **Transcribe/continue** — if this is a fragment of a longer transcript you&#x27;re building.
+3. **Develop content** — e.g., talking points, an essay section, or a lecture segment on how childhood shapes self-concept.
+4. **Timestamp note** — flag it for a specific section of a recording.
+
+If you can share the surrounding transcript or tell me the goal, I&#x27;ll proceed directly.</p>
+<p>**Discovering Skateboarding, SkateStack** — roughly 3 minutes in, this segment covers first encounters with skateboarding and skateparks: how people get introduced to skating, what draws them to it, and the role skateparks play as gathering spots and learning grounds.</p>
+<p>Adolescence and body size — I can go a#!/usr/bin/env python3
+import re, sys, json
+
+lines = sys.stdin.read().splitlines()
+out = []
+for line in lines:
+    if line.strip().startswith(&quot;(00:03:35)&quot;):
+        line = re.sub(r&quot;\(00:03:35\)\s*&quot;, &quot;&quot;, line)
+        out.append(line)
+    else:
+        out.append(line)
+print(&quot;\n&quot;.join(out))</p>
+<p>Eight Sleep — sponsor mention at 00:04:12.</p>
+<p>I don&#x27;t have any context for this — it looks like a timestamped note or outline entry (&quot;Puberty &amp; Longevity; Growth Spurt &amp; Skateboarding&quot;) with no accompanying question.
+
+Could you clarify what you&#x27;d like? For example:
+- A summary or explanation of those topics
+- Help turning this into an outline/section heading
+- Fact-checking claims about puberty, longevity, or growth spurts</p>
+<p>Here are some talking points on **Turning Professional &amp; Love of Skateboarding** (for a ~00:07:54 segment):
+
+**Turning Professional**
+- The moment/decision that marked the shift from amateur to pro — what triggered it
+- What &quot;going pro&quot; actually required: consistency, contest results, filming parts, sponsors noticing
+- The gap between talent and professionalism — discipline, showing up, handling pressure
+- Sacrifices made: school, other interests, time, money
+- Misconceptions about turning pro — it&#x27;s not a single moment, it&#x27;s a process
+- Support system: family, sponsors, teammates, mentors
+- First pro milestone (first board, first check, first contest) and how it felt
+
+**Love of Skateboarding**
+- What drew them to skating in the first place — the feeling, freedom, community
+- How the love evolved from hobby to career — did it ever feel like &quot;work&quot;?
+- Staying motivated through injuries, slumps, and rejection
+- Balancing passion with the business side (sponsors, contracts, pressure)
+- Advice for young skaters: keep the love first, don&#x27;t chase the label
+- What skateboarding gives back beyond the career — friendships, identity, perspective
+
+**Possible Questions**
+- When did you first feel like a &quot;real&quot; pro?
+- Was there a moment you almost quit?
+- How do you protect your love for skating when it becomes your job?
+- What would you tell your younger self before turning pro?
+
+Want me to format this as interview questions, a script outline, or bullet notes for the speaker?</p>
+<p>What would you like to do with &quot;Developing New Tricks&quot;? For example, I can help you brainstorm trick ideas, outline a tutorial, write a script, or create a practice plan. Let me know the context (e.g., dog training, skateboarding, magic, programming, etc.).</p>
+<p>Here&#x27;s a concise overview of **visualization, dreaming, and REM sleep**:
+
+**REM sleep** (rapid eye movement) is the sleep stage where most vivid dreaming occurs. It&#x27;s marked by high brain activity, rapid eye movements, and muscle atonia (temporary paralysis). It cycles roughly every 90 minutes, lengthening toward morning.
+
+**Dreaming** happens mostly in REM, though non-REM dreams occur too (shorter, more thought-like). Theories include memory consolidation, emotional processing, and threat simulation.
+
+**Visualization** — deliberately imagining images/scenes — is a waking, controlled process. It shares neural machinery with dreaming (visual cortex, hippocampus, default mode network), which is why practices like lucid dreaming and dream recall training try to bridge the two.
+
+If you want, I can go deeper on any piece (e.g., REM physiology, lucid dreaming techniques, or visualization for performance).</p>
+<p>Thanks for sharing — though I&#x27;m not sure what you&#x27;d like me to do with this. It looks like a timestamped sponsor mention (&quot;Sponsor: AG1&quot;) from a transcript or podcast at 00:13:46.
+
+Could you let me know what you&lt;? What would you like me to do — e.g., identify the podcast, summarize, extract sponsor segments, or something else?</p>
+<p>Here&#x27;s a concise &quot;Insp which you can adapt.
+
+## Meaning
+A short pre-workout routine (~5–10 min) meant to **sp**—raise&#x27;s body temperature, rehearsal/intentional moment to get ideas flowing, and prime you to **act on an idea**.
+
+## Structure
+
+**1. Frame (30 sec)**
+- State your focus aloud: &quot;For the next X minutes, I&#x27;m working on ___.&quot;
+
+**2. Prime (2–3 min)**
+- Recall a moment you felt most inspired/creative. Note 3 details (what you saw, felt, were doing).
+- One line: why that matters to you.
+
+**3. Capture (2 min)**
+- Free-write 5–10 ideas, no filtering. Quantity over quality.
+
+**4. Movement (2–3 min)**
+- Quick physical activation (stretch, walk, or breathing) to shift state before work.
+
+**5. Commit (30 sec)**
+- Pick one idea and define the **smallest next action** + when you&#x27;ll do it.
+
+## Tips
+- Keep to 8 minutes for first up-to-10 minutes.
+- Repeat daily; consistency beats intensity.
+- If you meant a *warm-up routine for warm-U**, tell me the activity and I&#x27;ll tailor it.</p>
+<p>&quot;Feeling of Learning New Tricks&quot; — this phrase likely refers to the subjective, affective experience of acquiring a new skill or piece of knowledge. A few angles on what that &quot;fe
+feeling&quot; typically involves:
+
+- **The struggle phase:** confusion, frustration, and a sense of incompetence as old habits don&#x27;t apply. This is often the most emotionally aversive part.
+- **The &quot;aha&quot; moment:** a sudden shift from confusion to clarity — often accompanied by relief and a burst of motivation.
+- **Consolidation:** repetition turns effortful performance into automaticity; the feeling shifts from strained concentration to fluency and ease.
+- **Mastery/play:** once competent, the learner can experiment, take risks, and enjoy the skill — often described as &quot;flow.&quot;
+
+If this is a timestamped clip (00:16:00) from a longer recording, it may be a segment discussing metacognition, the emotional arc of learning, or a specific &quot;trick&quot; being demonstrated. Could you share more context — e.g., the source material or what kind of &quot;tricks&quot; (cognitive, physical, software, magic) — so I can give a more targeted response?</p>
+<p>**Drive &amp; Discipline vs. Natural Talent**
+
+The core tension: talent gives you a head start; drive and discipline determine how far you go.
+
+**Natural talent**
+- Advantages: faster early progress, higher ceiling in some domains, intrinsic ease that can fuel confidence.
+- Risks: plateaus once difficulty outpaces raw ability, fragility when challenged, complacency, and identity built on &quot;being good&quot; rather than &quot;getting better.&quot;
+
+**Drive &amp; discipline**
+- Advantages: compounding gains, resilience through plateaus, ability to outwork talent over long horizons, transferable across domains.
+- Risks: burnout, diminishing returns if the ceiling is genuinely low, discipline without direction (grinding on the wrong thing).
+
+**Where each wins**
+- Short-term, high-ceiling, early-specialization fields (sprint times, some music/chess prodigies): talent matters disproportionately early.
+- Long-horizon, skill-compounding fields (engineering, writing, leadership, entrepreneurship): discipline usually dominates, because the curve rewards volume and deliberate practice.
+
+**The synthesis**
+- Talent × Drive × Discipline × Time. Talent sets the slope; discipline sustains it; drive decides whether you keep showing up when feedback is negative.
+- Talent is also partly built: &quot;grit&quot; and disciplined practice can *create* what looks like natural ability.
+- Best case: talent + discipline = the &quot;10,000 hours&quot; that actually converts potential into mastery. Worst case: talent without discipline (wasted), or discipline without talent/feedback (misallocated effort).
+
+**Practical takeaway**
+- If you have talent: treat it as an obligation to add discipline, not a substitute for it.
+- If you lack obvious talent: pick fields where compounding and consistency matter, get feedback early, and outlast the talented-but-undisciplined.</p>
+<p>Femur Injury, Returning to the+@@ 540 McTwist (00:19:43)
+
+That timestamp and title look like a video chapter marker — likely a snowboard or skateboarding edit covering a femur fracture recovery and the rider working back toward a 540 McTwist. I don&#x27;t have the video itself, so I can&#x27;t describe what happens at 19:43.
+
+What do you need — a summary of that segment, a transcript, or help with the injury/rehab side?</p>
+<p>It looks like you&#x27;ve shared a timestamped heading — **&quot;Injury Recovery, Setbacks &amp; Nonunion Fracture&quot;** — but no actual question or context.
+
+What would you like me to do with this? For example:
+
+- **Explain** what a nonunion fracture is and how it&#x27;s treated
+- **Outline** typical injury recovery timelines and common setbacks
+- **Summarize** a podcast/video segment starting at 00:21:51 (if you share the transcript or source)
+- **Draft** content (e.g., an article section, notes, or a patient guide) on this topic
+
+Let me know and I&#x27;ll get started.</p>
+<p>LMNT is a sponsor at 00:25:20.</p>
+<p>What would youimport you like me to do with this timestamped topic, &quot;Recovery, Sleep, Nutrition &amp; Physical Therapy&quot;? For example, I can:
+
+- Summarize key points for each area
+- Create an outline or agenda
+- Draft speaker notes or talking points
+- Expand it into a section of a presentation
+- Turn it into a Q&amp;A or discussion guide
+
+Let me know the format and depth you need.</p>
+<p>Skateboarding culture centers on creativity, individuality, and community. Key elements:
+
+**Culture**
+- DIY ethos: skaters build their own spots, film parts, and make zines/videos
+- Street vs. park vs. vert scenes, each with distinct styles
+- Strong local shop culture and tight-k (regional) communities
+- Countercultural roots, now partly mainstream (Olympics since 2020)
+
+**Athletes**
+- Career paths: amateur → sponsored → pro; contests (Street League, X Games, Dew Tour) vs. video parts
+- Olympians like Nyjah Huston, Rayssa Leal, Sky Brown, Tony Hawk (legend)
+- Injuries are common; longevity varies widely
+
+**Training**
+- Skateboarding is skill-based, not traditionally &quot;trained&quot; — practice and repetition dominate
+- Increasingly: strength/conditioning for injury prevention (ankles, knees, wrists), mobility, balance work
+- Recovery matters: impact-heavy sport, so rest and joint care are key
+- Mental side: confidence, fear management (especially for tricks like handrails/vert)
+
+Want me to go deeper on any part — e.g., training routines, contest structure, or cultural history?</p>
+<p>I don&#x27;t have specific information about a segment at 00:32:39 referencing &quot;The Skatepark Project, Public Skateparks.&quot; Could you clarify what you&#x27;re looking for? For example:
+
+- A summary of The Skatepark Project (formerly the Tony Hawk Foundation) and its public skatepark grants?
+- A transcript or context from a specific video/podcast at that timestamp?
+- Information on public skatepark advocacy/resources?
+
+Let me know and I&#x27;ll help.</p>
+<p>Here&#x27;s a structured take on **Priorities, Family &amp; Future Goals**—feel freeusing it as a framework, or tell me more about your context (e.g., a talk, a personal plan, a team discussion) and I&#x27;ll tailor it.
+
+## 1. Priorities
+- **Clarity over quantity** — few things done well beat many done poorly
+- **Health first** — physical and mental energy enable everything else
+- **Relationships before tasks** — people outlast projects
+- **Time as the real currency** — protect it deliberately
+
+## 2. Family
+- **Presence over perfection** — showing up consistently matters more than grand gestures
+- **Shared rituals** — meals, traditions, and check-ins build belonging
+- **Boundaries that protect family time** — work has its hours; family has its own
+- **Listening as the foundation** — understanding precedes influence
+
+## 3. Future Goals
+- **Short-term:** habits and systems that compound (savings, fitness, learning)
+- **Medium-term:** milestones tied to values (career, home, education)
+- **Long-term:** legacy — what you want to be remembered for
+- **Review rhythm:** set goals quarterly, revisit annually, adjust without guilt
+
+## 4. Bringing It Together
+- Priorities guide **where time goes**
+- Family defines **why it matters**
+- Goals give **direction and momentum**
+
+**Key question:** *What&#x27;s one thing you&#x27;d protect above all else if your calendar and budget reflected your true priorities?*
+
+Want me to turn this into slides, a personal reflection worksheet, or a script?</p>
+<p>Acknowledged (00:36:Scanning…) 
+
+If you meant to ask for something specific — e.g., writing acknowledgments for a paper, a talk, or a video — let me know the context (genre, length, names/organizations to thank) and I&#x27;ll draft them.</p>
+<p>免责声明与披露
+
+了解你的广告选择，请访问 megaphone.fm/adchoices</p>
+<hr><p><a href="https://www.hubermanlab.com/episode/essentials-harnessing-passion-drive-and-persistence-for-lifelong-success-tony-hawk">阅读原文</a> · Essentials: Harnessing Passion, Drive &amp; Persistence for Lifelong Success | Tony Hawk</p>]]></description>
+    <content:encoded><![CDATA[<p>This is a summary of a Huberman Lab Essentials episode featuring Tony Hawk. Here are the key topics covered:
+
+- **Discovery of skateboarding** and his early path into the sport
+- **How he develops new tricks** and the intrinsic motivation driving decades of continued progress
+- **Recovery from a broken femur** — including setbacks, the role of sleep, nutrition, and physical therapy, and his return to the 540 McTwist
+- **Evolution of skateboarding culture**
+- **The Skatepark Project** — his nonprofit helping underserved communities build public skateparks, which he calls his proudest work
+
+Would you like me to help with something specific regarding this episode — such as a deeper summary, key takeaways, discussion questions, or notes?</p>
+<p>请在hubermanlab.com阅读本期节目说明。</p>
+<p>感谢我们的赞助商</p>
+<p>AG1：<a href="https://drinkag1.com/huberman">https://drinkag1.com/huberman</a></p>
+<p>Eight Sleep：<a href="https://eightsleep.com/huberman">https://eightsleep.com/huberman</a></p>
+<p>LMNT：<a href="https://drinklmnt.com/huberman">https://drinklmnt.com/huberman</a></p>
+<p>时间戳</p>
+<p>Tony Hawk is an American professional skateboarder, widely regarded as one of the most influential figures in the sport&#x27;s history. He was born on May 12, 1968, in San Diego, California. Known for pioneering vertical skateboarding and completing the first documented &quot;900&quot; (a 900-degree aerial spin) in competition at the 1999 X Games, he became a household name. He also founded the skateboard company Birdhouse and is the namesake of the hugely popular *Tony Hawk&#x27;s Pro Skater* video game series.</p>
+<p>Could you clarify what you&#x27;d like me to do with this? A few possibilities:
+
+1. **Summarize/analyze** the topic &quot;Childhood &amp; Self-Concept&quot; (timestamped 00:00:22 — possibly from a transcript or video).
+2. **Transcribe/continue** — if this is a fragment of a longer transcript you&#x27;re building.
+3. **Develop content** — e.g., talking points, an essay section, or a lecture segment on how childhood shapes self-concept.
+4. **Timestamp note** — flag it for a specific section of a recording.
+
+If you can share the surrounding transcript or tell me the goal, I&#x27;ll proceed directly.</p>
+<p>**Discovering Skateboarding, SkateStack** — roughly 3 minutes in, this segment covers first encounters with skateboarding and skateparks: how people get introduced to skating, what draws them to it, and the role skateparks play as gathering spots and learning grounds.</p>
+<p>Adolescence and body size — I can go a#!/usr/bin/env python3
+import re, sys, json
+
+lines = sys.stdin.read().splitlines()
+out = []
+for line in lines:
+    if line.strip().startswith(&quot;(00:03:35)&quot;):
+        line = re.sub(r&quot;\(00:03:35\)\s*&quot;, &quot;&quot;, line)
+        out.append(line)
+    else:
+        out.append(line)
+print(&quot;\n&quot;.join(out))</p>
+<p>Eight Sleep — sponsor mention at 00:04:12.</p>
+<p>I don&#x27;t have any context for this — it looks like a timestamped note or outline entry (&quot;Puberty &amp; Longevity; Growth Spurt &amp; Skateboarding&quot;) with no accompanying question.
+
+Could you clarify what you&#x27;d like? For example:
+- A summary or explanation of those topics
+- Help turning this into an outline/section heading
+- Fact-checking claims about puberty, longevity, or growth spurts</p>
+<p>Here are some talking points on **Turning Professional &amp; Love of Skateboarding** (for a ~00:07:54 segment):
+
+**Turning Professional**
+- The moment/decision that marked the shift from amateur to pro — what triggered it
+- What &quot;going pro&quot; actually required: consistency, contest results, filming parts, sponsors noticing
+- The gap between talent and professionalism — discipline, showing up, handling pressure
+- Sacrifices made: school, other interests, time, money
+- Misconceptions about turning pro — it&#x27;s not a single moment, it&#x27;s a process
+- Support system: family, sponsors, teammates, mentors
+- First pro milestone (first board, first check, first contest) and how it felt
+
+**Love of Skateboarding**
+- What drew them to skating in the first place — the feeling, freedom, community
+- How the love evolved from hobby to career — did it ever feel like &quot;work&quot;?
+- Staying motivated through injuries, slumps, and rejection
+- Balancing passion with the business side (sponsors, contracts, pressure)
+- Advice for young skaters: keep the love first, don&#x27;t chase the label
+- What skateboarding gives back beyond the career — friendships, identity, perspective
+
+**Possible Questions**
+- When did you first feel like a &quot;real&quot; pro?
+- Was there a moment you almost quit?
+- How do you protect your love for skating when it becomes your job?
+- What would you tell your younger self before turning pro?
+
+Want me to format this as interview questions, a script outline, or bullet notes for the speaker?</p>
+<p>What would you like to do with &quot;Developing New Tricks&quot;? For example, I can help you brainstorm trick ideas, outline a tutorial, write a script, or create a practice plan. Let me know the context (e.g., dog training, skateboarding, magic, programming, etc.).</p>
+<p>Here&#x27;s a concise overview of **visualization, dreaming, and REM sleep**:
+
+**REM sleep** (rapid eye movement) is the sleep stage where most vivid dreaming occurs. It&#x27;s marked by high brain activity, rapid eye movements, and muscle atonia (temporary paralysis). It cycles roughly every 90 minutes, lengthening toward morning.
+
+**Dreaming** happens mostly in REM, though non-REM dreams occur too (shorter, more thought-like). Theories include memory consolidation, emotional processing, and threat simulation.
+
+**Visualization** — deliberately imagining images/scenes — is a waking, controlled process. It shares neural machinery with dreaming (visual cortex, hippocampus, default mode network), which is why practices like lucid dreaming and dream recall training try to bridge the two.
+
+If you want, I can go deeper on any piece (e.g., REM physiology, lucid dreaming techniques, or visualization for performance).</p>
+<p>Thanks for sharing — though I&#x27;m not sure what you&#x27;d like me to do with this. It looks like a timestamped sponsor mention (&quot;Sponsor: AG1&quot;) from a transcript or podcast at 00:13:46.
+
+Could you let me know what you&lt;? What would you like me to do — e.g., identify the podcast, summarize, extract sponsor segments, or something else?</p>
+<p>Here&#x27;s a concise &quot;Insp which you can adapt.
+
+## Meaning
+A short pre-workout routine (~5–10 min) meant to **sp**—raise&#x27;s body temperature, rehearsal/intentional moment to get ideas flowing, and prime you to **act on an idea**.
+
+## Structure
+
+**1. Frame (30 sec)**
+- State your focus aloud: &quot;For the next X minutes, I&#x27;m working on ___.&quot;
+
+**2. Prime (2–3 min)**
+- Recall a moment you felt most inspired/creative. Note 3 details (what you saw, felt, were doing).
+- One line: why that matters to you.
+
+**3. Capture (2 min)**
+- Free-write 5–10 ideas, no filtering. Quantity over quality.
+
+**4. Movement (2–3 min)**
+- Quick physical activation (stretch, walk, or breathing) to shift state before work.
+
+**5. Commit (30 sec)**
+- Pick one idea and define the **smallest next action** + when you&#x27;ll do it.
+
+## Tips
+- Keep to 8 minutes for first up-to-10 minutes.
+- Repeat daily; consistency beats intensity.
+- If you meant a *warm-up routine for warm-U**, tell me the activity and I&#x27;ll tailor it.</p>
+<p>&quot;Feeling of Learning New Tricks&quot; — this phrase likely refers to the subjective, affective experience of acquiring a new skill or piece of knowledge. A few angles on what that &quot;fe
+feeling&quot; typically involves:
+
+- **The struggle phase:** confusion, frustration, and a sense of incompetence as old habits don&#x27;t apply. This is often the most emotionally aversive part.
+- **The &quot;aha&quot; moment:** a sudden shift from confusion to clarity — often accompanied by relief and a burst of motivation.
+- **Consolidation:** repetition turns effortful performance into automaticity; the feeling shifts from strained concentration to fluency and ease.
+- **Mastery/play:** once competent, the learner can experiment, take risks, and enjoy the skill — often described as &quot;flow.&quot;
+
+If this is a timestamped clip (00:16:00) from a longer recording, it may be a segment discussing metacognition, the emotional arc of learning, or a specific &quot;trick&quot; being demonstrated. Could you share more context — e.g., the source material or what kind of &quot;tricks&quot; (cognitive, physical, software, magic) — so I can give a more targeted response?</p>
+<p>**Drive &amp; Discipline vs. Natural Talent**
+
+The core tension: talent gives you a head start; drive and discipline determine how far you go.
+
+**Natural talent**
+- Advantages: faster early progress, higher ceiling in some domains, intrinsic ease that can fuel confidence.
+- Risks: plateaus once difficulty outpaces raw ability, fragility when challenged, complacency, and identity built on &quot;being good&quot; rather than &quot;getting better.&quot;
+
+**Drive &amp; discipline**
+- Advantages: compounding gains, resilience through plateaus, ability to outwork talent over long horizons, transferable across domains.
+- Risks: burnout, diminishing returns if the ceiling is genuinely low, discipline without direction (grinding on the wrong thing).
+
+**Where each wins**
+- Short-term, high-ceiling, early-specialization fields (sprint times, some music/chess prodigies): talent matters disproportionately early.
+- Long-horizon, skill-compounding fields (engineering, writing, leadership, entrepreneurship): discipline usually dominates, because the curve rewards volume and deliberate practice.
+
+**The synthesis**
+- Talent × Drive × Discipline × Time. Talent sets the slope; discipline sustains it; drive decides whether you keep showing up when feedback is negative.
+- Talent is also partly built: &quot;grit&quot; and disciplined practice can *create* what looks like natural ability.
+- Best case: talent + discipline = the &quot;10,000 hours&quot; that actually converts potential into mastery. Worst case: talent without discipline (wasted), or discipline without talent/feedback (misallocated effort).
+
+**Practical takeaway**
+- If you have talent: treat it as an obligation to add discipline, not a substitute for it.
+- If you lack obvious talent: pick fields where compounding and consistency matter, get feedback early, and outlast the talented-but-undisciplined.</p>
+<p>Femur Injury, Returning to the+@@ 540 McTwist (00:19:43)
+
+That timestamp and title look like a video chapter marker — likely a snowboard or skateboarding edit covering a femur fracture recovery and the rider working back toward a 540 McTwist. I don&#x27;t have the video itself, so I can&#x27;t describe what happens at 19:43.
+
+What do you need — a summary of that segment, a transcript, or help with the injury/rehab side?</p>
+<p>It looks like you&#x27;ve shared a timestamped heading — **&quot;Injury Recovery, Setbacks &amp; Nonunion Fracture&quot;** — but no actual question or context.
+
+What would you like me to do with this? For example:
+
+- **Explain** what a nonunion fracture is and how it&#x27;s treated
+- **Outline** typical injury recovery timelines and common setbacks
+- **Summarize** a podcast/video segment starting at 00:21:51 (if you share the transcript or source)
+- **Draft** content (e.g., an article section, notes, or a patient guide) on this topic
+
+Let me know and I&#x27;ll get started.</p>
+<p>LMNT is a sponsor at 00:25:20.</p>
+<p>What would youimport you like me to do with this timestamped topic, &quot;Recovery, Sleep, Nutrition &amp; Physical Therapy&quot;? For example, I can:
+
+- Summarize key points for each area
+- Create an outline or agenda
+- Draft speaker notes or talking points
+- Expand it into a section of a presentation
+- Turn it into a Q&amp;A or discussion guide
+
+Let me know the format and depth you need.</p>
+<p>Skateboarding culture centers on creativity, individuality, and community. Key elements:
+
+**Culture**
+- DIY ethos: skaters build their own spots, film parts, and make zines/videos
+- Street vs. park vs. vert scenes, each with distinct styles
+- Strong local shop culture and tight-k (regional) communities
+- Countercultural roots, now partly mainstream (Olympics since 2020)
+
+**Athletes**
+- Career paths: amateur → sponsored → pro; contests (Street League, X Games, Dew Tour) vs. video parts
+- Olympians like Nyjah Huston, Rayssa Leal, Sky Brown, Tony Hawk (legend)
+- Injuries are common; longevity varies widely
+
+**Training**
+- Skateboarding is skill-based, not traditionally &quot;trained&quot; — practice and repetition dominate
+- Increasingly: strength/conditioning for injury prevention (ankles, knees, wrists), mobility, balance work
+- Recovery matters: impact-heavy sport, so rest and joint care are key
+- Mental side: confidence, fear management (especially for tricks like handrails/vert)
+
+Want me to go deeper on any part — e.g., training routines, contest structure, or cultural history?</p>
+<p>I don&#x27;t have specific information about a segment at 00:32:39 referencing &quot;The Skatepark Project, Public Skateparks.&quot; Could you clarify what you&#x27;re looking for? For example:
+
+- A summary of The Skatepark Project (formerly the Tony Hawk Foundation) and its public skatepark grants?
+- A transcript or context from a specific video/podcast at that timestamp?
+- Information on public skatepark advocacy/resources?
+
+Let me know and I&#x27;ll help.</p>
+<p>Here&#x27;s a structured take on **Priorities, Family &amp; Future Goals**—feel freeusing it as a framework, or tell me more about your context (e.g., a talk, a personal plan, a team discussion) and I&#x27;ll tailor it.
+
+## 1. Priorities
+- **Clarity over quantity** — few things done well beat many done poorly
+- **Health first** — physical and mental energy enable everything else
+- **Relationships before tasks** — people outlast projects
+- **Time as the real currency** — protect it deliberately
+
+## 2. Family
+- **Presence over perfection** — showing up consistently matters more than grand gestures
+- **Shared rituals** — meals, traditions, and check-ins build belonging
+- **Boundaries that protect family time** — work has its hours; family has its own
+- **Listening as the foundation** — understanding precedes influence
+
+## 3. Future Goals
+- **Short-term:** habits and systems that compound (savings, fitness, learning)
+- **Medium-term:** milestones tied to values (career, home, education)
+- **Long-term:** legacy — what you want to be remembered for
+- **Review rhythm:** set goals quarterly, revisit annually, adjust without guilt
+
+## 4. Bringing It Together
+- Priorities guide **where time goes**
+- Family defines **why it matters**
+- Goals give **direction and momentum**
+
+**Key question:** *What&#x27;s one thing you&#x27;d protect above all else if your calendar and budget reflected your true priorities?*
+
+Want me to turn this into slides, a personal reflection worksheet, or a script?</p>
+<p>Acknowledged (00:36:Scanning…) 
+
+If you meant to ask for something specific — e.g., writing acknowledgments for a paper, a talk, or a video — let me know the context (genre, length, names/organizations to thank) and I&#x27;ll draft them.</p>
+<p>免责声明与披露
+
+了解你的广告选择，请访问 megaphone.fm/adchoices</p>
+<hr><p><a href="https://www.hubermanlab.com/episode/essentials-harnessing-passion-drive-and-persistence-for-lifelong-success-tony-hawk">阅读原文</a> · Essentials: Harnessing Passion, Drive &amp; Persistence for Lifelong Success | Tony Hawk</p>]]></content:encoded>
+    <dc:creator>Scicomm Media</dc:creator>
+    <enclosure url="https://traffic.megaphone.fm/SCIM5090856718.mp3" type="audio/mpeg" length="0"/>
+  </item>
+  <item>
+    <title>迷幻药如何改变你的大脑 | 居尔·德伦博士</title>
+    <link>https://www.hubermanlab.com/episode/how-psychedelics-change-your-brain-gul-dolen</link>
+    <guid isPermaLink="false">065d33dc7c0533c76b6c</guid>
+    <pubDate>Mon, 21 Dec 2026 17:00:00 +0800</pubDate>
+    <description><![CDATA[<p>Gül Dölen 医学博士、哲学博士，是加州大学伯克利分校的心理学教授。她是神经可塑性领域的专家，研究这一机制如何让人在生命全程中进行不同类型的学习，以及致幻剂如何增强各种以健康为导向的疗法，包括心理治疗、创伤治疗、中风康复等。我们探讨了多巴胺、血清素和催产素在不同类型学习中的生物学机制，以及各种致幻剂如何增强特定形式的学习和大脑可塑性。我们还特别讨论了致幻剂在不同年龄、心理健康状况和治疗环境下的风险。</p>
+<p>请在hubermanlab.com阅读本期节目说明。</p>
+<p>感谢我们的赞助商</p>
+<p>AG1：<a href="https://drinkag1.com/huberman">https://drinkag1.com/huberman</a></p>
+<p>Eight Sleep：<a href="https://eightsleep.com/huberman">https://eightsleep.com/huberman</a></p>
+<p>LMNT：<a href="https://drinklmnt.com/huberman">https://drinklmnt.com/huberman</a></p>
+<p>ROKA：<a href="https://roka.com/huberman">https://roka.com/huberman</a></p>
+<p>Function：<a href="https://functionhealth.com/huberman">https://functionhealth.com/huberman</a></p>
+<p>时间戳</p>
+<p>(00:00:00) Gül Dölen</p>
+<p>(00:02:40) 社交奖赏学习与大脑、血清素、催产素</p>
+<p>(00:10:26) 赞助商：Eight Sleep 与 LMNT</p>
+<p>(00:12:53) 社交媒体、八卦、心智理论；自闭症</p>
+<p>(00:21:44) 多巴胺与血清素、奖赏学习、延迟满足</p>
+<p>(00:25:52) 致幻剂的种类</p>
+<p>(00:31:25) 赞助商：AG1</p>
+<p>(00:32:31) 致幻剂、心向与环境、治疗效果；重启关键期</p>
+<p>(00:41:47) 致幻剂的风险与安全性；治疗支持</p>
+<p>(00:47:03) 关键期、神经胶质细胞、致幻剂、神经可塑性</p>
+<p>(00:53:16) 引导神经可塑性；致幻剂辅助的中风康复</p>
+<p>（00:58:22）赞助商：ROKA</p>
+<p>（00:59:31）SSRI、致幻剂、生化失衡说与学习模型、神经可塑性</p>
+<p>（01:07:29）树突棘、致幻剂、细胞培养研究与局限、元可塑性</p>
+<p>（01:17:10）元可塑性、学习</p>
+<p>（01:21:09）MDMA、催产素、血清素</p>
+<p>（01:27:56）赞助商：Function</p>
+<p>(01:28:59) MDMA、迷幻体验与治疗语境；音乐、呼吸法</p>
+<p>(01:40:40) 自我消融、突触可塑性、迷幻药研究</p>
+<p>(01:47:25) 感觉剥夺、关键期重新开启、迷幻药与意识</p>
+<p>(01:52:35) 迷幻药、神秘体验、治疗价值与学习</p>
+<p>(02:00:36) 中风康复与迷幻药、初步临床试验结果</p>
+<p>(02:08:57) 运动功能的持续恢复、PANTHER Clinic；迷幻药能延年益寿吗？</p>
+<p>（02:15:10）章鱼、MDMA 与社会互动</p>
+<p>（02:21:26）章鱼实验的灵感来源</p>
+<p>（02:28:34）MDMA、裸盖菇素与 FDA 批准；伊博格因、退伍军人与心脏风险</p>
+<p>（02:35:09）零成本支持方式：关注 YouTube、Spotify 和 Apple，留下评论与反馈，了解赞助商，关注社交媒体，订阅 Neural Network Newsletter</p>
+<p>免责声明与披露
+
+了解你的广告选择，请访问 megaphone.fm/adchoices</p>
+<hr><p><a href="https://www.hubermanlab.com/episode/how-psychedelics-change-your-brain-gul-dolen">阅读原文</a> · How Psychedelics Change Your Brain | Dr. Gül Dölen</p>]]></description>
+    <content:encoded><![CDATA[<p>Gül Dölen 医学博士、哲学博士，是加州大学伯克利分校的心理学教授。她是神经可塑性领域的专家，研究这一机制如何让人在生命全程中进行不同类型的学习，以及致幻剂如何增强各种以健康为导向的疗法，包括心理治疗、创伤治疗、中风康复等。我们探讨了多巴胺、血清素和催产素在不同类型学习中的生物学机制，以及各种致幻剂如何增强特定形式的学习和大脑可塑性。我们还特别讨论了致幻剂在不同年龄、心理健康状况和治疗环境下的风险。</p>
+<p>请在hubermanlab.com阅读本期节目说明。</p>
+<p>感谢我们的赞助商</p>
+<p>AG1：<a href="https://drinkag1.com/huberman">https://drinkag1.com/huberman</a></p>
+<p>Eight Sleep：<a href="https://eightsleep.com/huberman">https://eightsleep.com/huberman</a></p>
+<p>LMNT：<a href="https://drinklmnt.com/huberman">https://drinklmnt.com/huberman</a></p>
+<p>ROKA：<a href="https://roka.com/huberman">https://roka.com/huberman</a></p>
+<p>Function：<a href="https://functionhealth.com/huberman">https://functionhealth.com/huberman</a></p>
+<p>时间戳</p>
+<p>(00:00:00) Gül Dölen</p>
+<p>(00:02:40) 社交奖赏学习与大脑、血清素、催产素</p>
+<p>(00:10:26) 赞助商：Eight Sleep 与 LMNT</p>
+<p>(00:12:53) 社交媒体、八卦、心智理论；自闭症</p>
+<p>(00:21:44) 多巴胺与血清素、奖赏学习、延迟满足</p>
+<p>(00:25:52) 致幻剂的种类</p>
+<p>(00:31:25) 赞助商：AG1</p>
+<p>(00:32:31) 致幻剂、心向与环境、治疗效果；重启关键期</p>
+<p>(00:41:47) 致幻剂的风险与安全性；治疗支持</p>
+<p>(00:47:03) 关键期、神经胶质细胞、致幻剂、神经可塑性</p>
+<p>(00:53:16) 引导神经可塑性；致幻剂辅助的中风康复</p>
+<p>（00:58:22）赞助商：ROKA</p>
+<p>（00:59:31）SSRI、致幻剂、生化失衡说与学习模型、神经可塑性</p>
+<p>（01:07:29）树突棘、致幻剂、细胞培养研究与局限、元可塑性</p>
+<p>（01:17:10）元可塑性、学习</p>
+<p>（01:21:09）MDMA、催产素、血清素</p>
+<p>（01:27:56）赞助商：Function</p>
+<p>(01:28:59) MDMA、迷幻体验与治疗语境；音乐、呼吸法</p>
+<p>(01:40:40) 自我消融、突触可塑性、迷幻药研究</p>
+<p>(01:47:25) 感觉剥夺、关键期重新开启、迷幻药与意识</p>
+<p>(01:52:35) 迷幻药、神秘体验、治疗价值与学习</p>
+<p>(02:00:36) 中风康复与迷幻药、初步临床试验结果</p>
+<p>(02:08:57) 运动功能的持续恢复、PANTHER Clinic；迷幻药能延年益寿吗？</p>
+<p>（02:15:10）章鱼、MDMA 与社会互动</p>
+<p>（02:21:26）章鱼实验的灵感来源</p>
+<p>（02:28:34）MDMA、裸盖菇素与 FDA 批准；伊博格因、退伍军人与心脏风险</p>
+<p>（02:35:09）零成本支持方式：关注 YouTube、Spotify 和 Apple，留下评论与反馈，了解赞助商，关注社交媒体，订阅 Neural Network Newsletter</p>
+<p>免责声明与披露
+
+了解你的广告选择，请访问 megaphone.fm/adchoices</p>
+<hr><p><a href="https://www.hubermanlab.com/episode/how-psychedelics-change-your-brain-gul-dolen">阅读原文</a> · How Psychedelics Change Your Brain | Dr. Gül Dölen</p>]]></content:encoded>
+    <dc:creator>Scicomm Media</dc:creator>
+    <enclosure url="https://traffic.megaphone.fm/SCIM7138488248.mp3" type="audio/mpeg" length="0"/>
+  </item>
+  <item>
+    <title>要点：大脑的奖赏回路如何驱动你的选择 | Robert Malenka 博士</title>
+    <link>https://www.hubermanlab.com/episode/essentials-how-your-brains-reward-circuits-shape-behavior-and-addiction-robert-malenka</link>
+    <guid isPermaLink="false">88e7e1a4bd147d44dc3e</guid>
+    <pubDate>Thu, 17 Dec 2026 17:00:00 +0800</pubDate>
+    <description><![CDATA[<p>在本期 Huberman Lab Essentials 节目中，我的嘉宾是 Robert Malenka 博士，他是医学博士、哲学博士，斯坦福大学医学院精神病学与行为科学教授，也是神经可塑性与奖赏回路领域的专家。我们讨论了多巴胺和血清素如何影响动机与行为、奖赏回路如何被情境与记忆塑造，以及它如何在成瘾中被劫持。我们还探讨了这些奖赏系统如何影响社交联结与共情。</p>
+<p>请在 hubermanlab.com 查看节目笔记。</p>
+<p>感谢我们的赞助商</p>
+<p>AG1：<a href="https://drinkag1.com/huberman">https://drinkag1.com/huberman</a></p>
+<p>ROKA：<a href="https://roka.com/huberman">https://roka.com/huberman</a></p>
+<p>Our Place：<a href="https://fromourplace.com/huberman">https://fromourplace.com/huberman</a></p>
+<p>时间戳</p>
+<p>(00:00:00) Robert Malenka</p>
+<p>(00:00:20) 多巴胺、奖赏回路、进化</p>
+<p>(00:04:47) 赞助商：ROKA</p>
+<p>(00:06:01) 背景及其对奖赏回路、记忆与情绪的影响</p>
+<p>(00:10:47) 成瘾与多巴胺、滥用药物、成瘾倾向</p>
+<p>(00:16:07) 赞助商：AG1</p>
+<p>(00:17:13) 阿片类药物与可卡因、甲基苯丙胺成瘾倾向的对比</p>
+<p>(00:21:27) 积极的社交互动、催产素、血清素与多巴胺</p>
+<p>(00:26:01) 赞助商：Our Place</p>
+<p>（00:27:17）多巴胺对行为的调节；自闭症谱系障碍</p>
+<p>（00:31:33）MDMA、致幻剂、研究与治疗潜力</p>
+<p>（00:36:27）致谢</p>
+<p>免责声明与披露
+
+了解你的广告选择，请访问 megaphone.fm/adchoices</p>
+<hr><p><a href="https://www.hubermanlab.com/episode/essentials-how-your-brains-reward-circuits-shape-behavior-and-addiction-robert-malenka">阅读原文</a> · Essentials: How Your Brain&#x27;s Reward Circuits Drive Your Choices | Dr. Robert Malenka</p>]]></description>
+    <content:encoded><![CDATA[<p>在本期 Huberman Lab Essentials 节目中，我的嘉宾是 Robert Malenka 博士，他是医学博士、哲学博士，斯坦福大学医学院精神病学与行为科学教授，也是神经可塑性与奖赏回路领域的专家。我们讨论了多巴胺和血清素如何影响动机与行为、奖赏回路如何被情境与记忆塑造，以及它如何在成瘾中被劫持。我们还探讨了这些奖赏系统如何影响社交联结与共情。</p>
+<p>请在 hubermanlab.com 查看节目笔记。</p>
+<p>感谢我们的赞助商</p>
+<p>AG1：<a href="https://drinkag1.com/huberman">https://drinkag1.com/huberman</a></p>
+<p>ROKA：<a href="https://roka.com/huberman">https://roka.com/huberman</a></p>
+<p>Our Place：<a href="https://fromourplace.com/huberman">https://fromourplace.com/huberman</a></p>
+<p>时间戳</p>
+<p>(00:00:00) Robert Malenka</p>
+<p>(00:00:20) 多巴胺、奖赏回路、进化</p>
+<p>(00:04:47) 赞助商：ROKA</p>
+<p>(00:06:01) 背景及其对奖赏回路、记忆与情绪的影响</p>
+<p>(00:10:47) 成瘾与多巴胺、滥用药物、成瘾倾向</p>
+<p>(00:16:07) 赞助商：AG1</p>
+<p>(00:17:13) 阿片类药物与可卡因、甲基苯丙胺成瘾倾向的对比</p>
+<p>(00:21:27) 积极的社交互动、催产素、血清素与多巴胺</p>
+<p>(00:26:01) 赞助商：Our Place</p>
+<p>（00:27:17）多巴胺对行为的调节；自闭症谱系障碍</p>
+<p>（00:31:33）MDMA、致幻剂、研究与治疗潜力</p>
+<p>（00:36:27）致谢</p>
+<p>免责声明与披露
+
+了解你的广告选择，请访问 megaphone.fm/adchoices</p>
+<hr><p><a href="https://www.hubermanlab.com/episode/essentials-how-your-brains-reward-circuits-shape-behavior-and-addiction-robert-malenka">阅读原文</a> · Essentials: How Your Brain&#x27;s Reward Circuits Drive Your Choices | Dr. Robert Malenka</p>]]></content:encoded>
+    <dc:creator>Scicomm Media</dc:creator>
+    <enclosure url="https://traffic.megaphone.fm/SCIM7141271032.mp3" type="audio/mpeg" length="0"/>
+  </item>
+  <item>
+    <title>用科学最大化全身健康与活力 | 丹尼尔·利伯曼博士</title>
+    <link>https://www.hubermanlab.com/episode/maximize-whole-body-health-and-vigor-with-science-daniel-lieberman</link>
+    <guid isPermaLink="false">c8fb7e6d8653d357e596</guid>
+    <pubDate>Mon, 14 Dec 2026 17:00:00 +0800</pubDate>
+    <description><![CDATA[<p>Daniel Lieberman博士是哈佛大学人类进化生物学教授，也是运动、营养和生活方式因素方面的知名专家，专门研究哪些具体形式对提升活力和健康最有效。他解释了进化而来的生理机制与现代生活方式之间的“错配”为何是几乎所有身体健康问题的根本原因。他还分享了大幅提升活力和健康寿命的方法，包括一些鲜为人知却十分有效的方式，能在任何年龄改善心脏健康、骨骼强度与密度、耐力、力量、体态和心理健康。</p>
+<p>请在hubermanlab.com阅读本期节目说明。</p>
+<p>感谢我们的赞助商</p>
+<p>AG1：<a href="https://drinkag1.com/huberman">https://drinkag1.com/huberman</a></p>
+<p>Function：<a href="https://functionhealth.com/huberman">https://functionhealth.com/huberman</a></p>
+<p>Joovv：<a href="https://joovv.com/huberman">https://joovv.com/huberman</a></p>
+<p>Lingo：<a href="https://hellolingo.com/huberman">https://hellolingo.com/huberman</a></p>
+<p>Our Place：<a href="https://fromourplace.com/huberman">https://fromourplace.com/huberman</a></p>
+<p>时间戳</p>
+<p>(00:00:00) Daniel Lieberman</p>
+<p>(00:03:48) 进化错配与慢性疾病</p>
+<p>(00:10:06) 祖先饮食、食物多样性与微生物组</p>
+<p>(00:13:57) 赞助商：Joovv 和 Lingo</p>
+<p>(00:16:10) 人类寿命、狩猎采集人群、祖父母、锻炼</p>
+<p>(00:21:30) 健康寿命与寿命、慢性病；能量平衡</p>
+<p>(00:26:21) 能量消耗、过度饮食、遗传学、西方人群</p>
+<p>(00:32:37) 锻炼、体力活动进化、回避锻炼</p>
+<p>(00:38:24) 赞助商：AG1</p>
+<p>（00:39:30）现代生活便利、高度加工食品、运动</p>
+<p>（00:44:23）反叛；工具：长期目标、身体哲学</p>
+<p>（00:52:53）自主性与痛点；跑步的演变、间歇性禁食</p>
+<p>（01:00:38）公共卫生政策、糖税、体育教育</p>
+<p>（01:09:06）赞助商：Our Place</p>
+<p>（01:10:21）吸烟、健康差距、医疗保健、工具：让运动变得有回报</p>
+<p>(01:15:22) 骨骼健康、骨质疏松、机械负荷、雌激素</p>
+<p>(01:20:57) 心血管训练与力量训练、肌肉减少症；刺猬与狐狸的比喻</p>
+<p>(01:26:51) 力量训练与衰老、女性、衰弱</p>
+<p>(01:31:30) 外鼻演化、鼻呼吸与口呼吸；赤脚跑步</p>
+<p>(01:39:11) 赞助商：Function</p>
+<p>(01:40:14) 面部发育、咀嚼硬质食物与下颌尺寸；乳香胶</p>
+<p>(01:46:38) 祖先健康与现代健康、自然主义谬误、原始人幻想</p>
+<p>(01:50:53) 赤脚跑步、足部着地模式、跑鞋</p>
+<p>(01:55:43) 功能性力量、背部力量、背痛；怀孕</p>
+<p>(02:01:17) 负重背心、随机对照试验与科学证据评估</p>
+<p>(02:05:51) 运动药丸？、工具：基础健康行为与长寿</p>
+<p>(02:09:49) 非工业化人群、慢性病、进化失配</p>
+<p>（02:15:56）昼夜节律、睡眠、正念失眠与焦虑、变异性</p>
+<p>（02:24:01）致谢、《忍无可忍》一书</p>
+<p>（02:25:13）零成本支持、YouTube、Spotify 与 Apple 关注、评论与反馈、赞助商、社交媒体、神经网络通讯</p>
+<p>免责声明与披露
+
+了解你的广告选择，请访问 megaphone.fm/adchoices</p>
+<hr><p><a href="https://www.hubermanlab.com/episode/maximize-whole-body-health-and-vigor-with-science-daniel-lieberman">阅读原文</a> · Maximize Whole-Body Health &amp; Vigor with Science | Dr. Daniel Lieberman</p>]]></description>
+    <content:encoded><![CDATA[<p>Daniel Lieberman博士是哈佛大学人类进化生物学教授，也是运动、营养和生活方式因素方面的知名专家，专门研究哪些具体形式对提升活力和健康最有效。他解释了进化而来的生理机制与现代生活方式之间的“错配”为何是几乎所有身体健康问题的根本原因。他还分享了大幅提升活力和健康寿命的方法，包括一些鲜为人知却十分有效的方式，能在任何年龄改善心脏健康、骨骼强度与密度、耐力、力量、体态和心理健康。</p>
+<p>请在hubermanlab.com阅读本期节目说明。</p>
+<p>感谢我们的赞助商</p>
+<p>AG1：<a href="https://drinkag1.com/huberman">https://drinkag1.com/huberman</a></p>
+<p>Function：<a href="https://functionhealth.com/huberman">https://functionhealth.com/huberman</a></p>
+<p>Joovv：<a href="https://joovv.com/huberman">https://joovv.com/huberman</a></p>
+<p>Lingo：<a href="https://hellolingo.com/huberman">https://hellolingo.com/huberman</a></p>
+<p>Our Place：<a href="https://fromourplace.com/huberman">https://fromourplace.com/huberman</a></p>
+<p>时间戳</p>
+<p>(00:00:00) Daniel Lieberman</p>
+<p>(00:03:48) 进化错配与慢性疾病</p>
+<p>(00:10:06) 祖先饮食、食物多样性与微生物组</p>
+<p>(00:13:57) 赞助商：Joovv 和 Lingo</p>
+<p>(00:16:10) 人类寿命、狩猎采集人群、祖父母、锻炼</p>
+<p>(00:21:30) 健康寿命与寿命、慢性病；能量平衡</p>
+<p>(00:26:21) 能量消耗、过度饮食、遗传学、西方人群</p>
+<p>(00:32:37) 锻炼、体力活动进化、回避锻炼</p>
+<p>(00:38:24) 赞助商：AG1</p>
+<p>（00:39:30）现代生活便利、高度加工食品、运动</p>
+<p>（00:44:23）反叛；工具：长期目标、身体哲学</p>
+<p>（00:52:53）自主性与痛点；跑步的演变、间歇性禁食</p>
+<p>（01:00:38）公共卫生政策、糖税、体育教育</p>
+<p>（01:09:06）赞助商：Our Place</p>
+<p>（01:10:21）吸烟、健康差距、医疗保健、工具：让运动变得有回报</p>
+<p>(01:15:22) 骨骼健康、骨质疏松、机械负荷、雌激素</p>
+<p>(01:20:57) 心血管训练与力量训练、肌肉减少症；刺猬与狐狸的比喻</p>
+<p>(01:26:51) 力量训练与衰老、女性、衰弱</p>
+<p>(01:31:30) 外鼻演化、鼻呼吸与口呼吸；赤脚跑步</p>
+<p>(01:39:11) 赞助商：Function</p>
+<p>(01:40:14) 面部发育、咀嚼硬质食物与下颌尺寸；乳香胶</p>
+<p>(01:46:38) 祖先健康与现代健康、自然主义谬误、原始人幻想</p>
+<p>(01:50:53) 赤脚跑步、足部着地模式、跑鞋</p>
+<p>(01:55:43) 功能性力量、背部力量、背痛；怀孕</p>
+<p>(02:01:17) 负重背心、随机对照试验与科学证据评估</p>
+<p>(02:05:51) 运动药丸？、工具：基础健康行为与长寿</p>
+<p>(02:09:49) 非工业化人群、慢性病、进化失配</p>
+<p>（02:15:56）昼夜节律、睡眠、正念失眠与焦虑、变异性</p>
+<p>（02:24:01）致谢、《忍无可忍》一书</p>
+<p>（02:25:13）零成本支持、YouTube、Spotify 与 Apple 关注、评论与反馈、赞助商、社交媒体、神经网络通讯</p>
+<p>免责声明与披露
+
+了解你的广告选择，请访问 megaphone.fm/adchoices</p>
+<hr><p><a href="https://www.hubermanlab.com/episode/maximize-whole-body-health-and-vigor-with-science-daniel-lieberman">阅读原文</a> · Maximize Whole-Body Health &amp; Vigor with Science | Dr. Daniel Lieberman</p>]]></content:encoded>
+    <dc:creator>Scicomm Media</dc:creator>
+    <enclosure url="https://traffic.megaphone.fm/SCIM1139986728.mp3" type="audio/mpeg" length="0"/>
+  </item>
+  <item>
+    <title>要点：冥想如何运作及基于科学的有效冥想方法</title>
+    <link>https://www.hubermanlab.com/episode/essentials-the-science-of-meditation-and-effective-meditation-practices</link>
+    <guid isPermaLink="false">94a4a9a00f297c009566</guid>
+    <pubDate>Thu, 10 Dec 2026 17:00:00 +0800</pubDate>
+    <description><![CDATA[<p>在本期Huberman Lab Essentials节目中，我将讲解冥想的神经科学，以及不同练习方式如何改善专注力、情绪、情绪调节和睡眠。我会讨论如何根据你的具体目标选择最合适的冥想练习，以及如何利用不同的呼吸模式来提升警觉性或促进放松。我还会分享一些实用工具，帮助你建立短时且持续的冥想练习，并解释瑜伽睡眠（yoga nidra）和非睡眠深度休息（NSDR）如何增强放松感并改善睡眠。</p>
+<p>请在hubermanlab.com阅读本期节目说明。</p>
+<p>感谢我们的赞助商</p>
+<p>AG1：<a href="https://drinkag1.com/huberman">https://drinkag1.com/huberman</a></p>
+<p>Eight Sleep：<a href="https://eightsleep.com/huberman">https://eightsleep.com/huberman</a></p>
+<p>Waking Up：<a href="https://wakingup.com/huberman">https://wakingup.com/huberman</a></p>
+<p>时间戳</p>
+<p>（00:00:00）冥想</p>
+<p>（00:01:08）冥想简史与益处</p>
+<p>（00:04:13）赞助商：Eight Sleep</p>
+<p>（00:05:41）大脑如何解读身体与环境</p>
+<p>(00:09:28) 冥想与大脑；感知聚光灯，内感受与外感受</p>
+<p>(00:12:40) 默认模式网络、心智游移；正念冥想</p>
+<p>(00:15:18) 赞助商：Waking Up</p>
+<p>(00:16:40) 工具：内感受或外感受偏差，冥想挑战</p>
+<p>(00:19:15) 冥想中的重新聚焦</p>
+<p>(00:20:21) 工具：简短冥想；呼吸练习，循环式与复杂式呼吸练习</p>
+<p>（00:25:39）赞助商：AG1</p>
+<p>（00:26:44）冥想与睡眠，工具：瑜伽睡眠法、非睡眠深度休息（NSDR）</p>
+<p>（00:30:30）选择冥想练习；工具：时空桥接冥想</p>
+<p>免责声明与披露
+
+了解你的广告选择，请访问 megaphone.fm/adchoices</p>
+<hr><p><a href="https://www.hubermanlab.com/episode/essentials-the-science-of-meditation-and-effective-meditation-practices">阅读原文</a> · Essentials: How Meditation Works &amp; Science-Based Effective Meditations</p>]]></description>
+    <content:encoded><![CDATA[<p>在本期Huberman Lab Essentials节目中，我将讲解冥想的神经科学，以及不同练习方式如何改善专注力、情绪、情绪调节和睡眠。我会讨论如何根据你的具体目标选择最合适的冥想练习，以及如何利用不同的呼吸模式来提升警觉性或促进放松。我还会分享一些实用工具，帮助你建立短时且持续的冥想练习，并解释瑜伽睡眠（yoga nidra）和非睡眠深度休息（NSDR）如何增强放松感并改善睡眠。</p>
+<p>请在hubermanlab.com阅读本期节目说明。</p>
+<p>感谢我们的赞助商</p>
+<p>AG1：<a href="https://drinkag1.com/huberman">https://drinkag1.com/huberman</a></p>
+<p>Eight Sleep：<a href="https://eightsleep.com/huberman">https://eightsleep.com/huberman</a></p>
+<p>Waking Up：<a href="https://wakingup.com/huberman">https://wakingup.com/huberman</a></p>
+<p>时间戳</p>
+<p>（00:00:00）冥想</p>
+<p>（00:01:08）冥想简史与益处</p>
+<p>（00:04:13）赞助商：Eight Sleep</p>
+<p>（00:05:41）大脑如何解读身体与环境</p>
+<p>(00:09:28) 冥想与大脑；感知聚光灯，内感受与外感受</p>
+<p>(00:12:40) 默认模式网络、心智游移；正念冥想</p>
+<p>(00:15:18) 赞助商：Waking Up</p>
+<p>(00:16:40) 工具：内感受或外感受偏差，冥想挑战</p>
+<p>(00:19:15) 冥想中的重新聚焦</p>
+<p>(00:20:21) 工具：简短冥想；呼吸练习，循环式与复杂式呼吸练习</p>
+<p>（00:25:39）赞助商：AG1</p>
+<p>（00:26:44）冥想与睡眠，工具：瑜伽睡眠法、非睡眠深度休息（NSDR）</p>
+<p>（00:30:30）选择冥想练习；工具：时空桥接冥想</p>
+<p>免责声明与披露
+
+了解你的广告选择，请访问 megaphone.fm/adchoices</p>
+<hr><p><a href="https://www.hubermanlab.com/episode/essentials-the-science-of-meditation-and-effective-meditation-practices">阅读原文</a> · Essentials: How Meditation Works &amp; Science-Based Effective Meditations</p>]]></content:encoded>
+    <dc:creator>Scicomm Media</dc:creator>
+    <enclosure url="https://traffic.megaphone.fm/SCIM3207440159.mp3" type="audio/mpeg" length="0"/>
+  </item>
+  <item>
+    <title>专注力、学习与创造力的精通之道 | 维诺德·梅农博士</title>
+    <link>https://www.hubermanlab.com/episode/master-focus-learning-and-creativity-vinod-menon</link>
+    <guid isPermaLink="false">f28cb371bf0f96a9698b</guid>
+    <pubDate>Mon, 07 Dec 2026 17:00:00 +0800</pubDate>
+    <description><![CDATA[<p>斯坦福大学精神病学与行为科学教授、博士维诺德·梅农是注意力、学习和创造力相关大脑网络方面的专家。我们讨论注意力难以集中的根源，以及基于科学的应对分心的方法。我们还讨论自闭症、冥想、尼古丁和咖啡因等兴奋剂，以及一些鲜为人知但切实可行的工具，用来改善专注力、学习、创造力和情绪。</p>
+<p>请在hubermanlab.com阅读本期节目说明。</p>
+<p>感谢我们的赞助商</p>
+<p>AG1：<a href="https://drinkag1.com/huberman">https://drinkag1.com/huberman</a></p>
+<p>Eight Sleep：<a href="https://eightsleep.com/huberman">https://eightsleep.com/huberman</a></p>
+<p>Function：<a href="https://functionhealth.com/huberman">https://functionhealth.com/huberman</a></p>
+<p>Joovv：<a href="https://joovv.com/huberman">https://joovv.com/huberman</a></p>
+<p>Rorra：<a href="https://rorra.com/huberman">https://rorra.com/huberman</a></p>
+<p>时间戳</p>
+<p>(00:00:00) 维诺德·梅农</p>
+<p>(00:02:43) 注意力、个人相关性、突显网络</p>
+<p>(00:07:51) 分心、默认模式网络（DMN）</p>
+<p>(00:13:00) 赞助商：Rorra 和 Joovv</p>
+<p>(00:15:30) 外部与内部干扰、创造力</p>
+<p>(00:19:55) DMN；走神、抑郁性反刍、反思</p>
+<p>(00:24:35) 社交媒体算法与参与度；新颖性、惊喜</p>
+<p>(00:31:00) 注意力疏忽、ADHD、DMN</p>
+<p>(00:33:39) 冥想、外部与内部专注；瑜伽</p>
+<p>(00:38:09) 赞助商：AG1</p>
+<p>(00:39:15) 心流状态、呼吸、运动表现</p>
+<p>(00:42:24) 反应状态与反思状态；深度思考</p>
+<p>(00:48:37) 发短信、言语预期、DMN</p>
+<p>（00:52:54）自闭症、社会认知；魅力</p>
+<p>（01:00:47）自闭症、可塑性、技能发展；权衡取舍、专才</p>
+<p>（01:06:52）赞助商：Function</p>
+<p>（01:07:55）AI导师、批判性思维</p>
+<p>（01:10:03）技能发展、数学、学习障碍、数学焦虑、阅读障碍</p>
+<p>（01:19:11）咖啡因、尼古丁、兴奋剂与专注力；安慰剂效应</p>
+<p>（01:26:50）注意力可以训练吗？多动症，个人兴趣</p>
+<p>（01:30:38）赞助商：Eight Sleep</p>
+<p>（01:32:07）个性化学习，有意识地使用科技</p>
+<p>（01:41:48）关闭注意力与脱离参与，睡眠，工具：瑜伽睡眠法</p>
+<p>（01:53:35）智力、创造性过程与默认模式网络</p>
+<p>（02:03:26）职业历程、数学与人体生物学；人工大脑</p>
+<p>（02:12:21）零成本支持、YouTube、Spotify 与 Apple 关注、评价与反馈、赞助商、社交媒体、神经网络通讯</p>
+<p>免责声明与披露
+
+了解你的广告选择，请访问 megaphone.fm/adchoices</p>
+<hr><p><a href="https://www.hubermanlab.com/episode/master-focus-learning-and-creativity-vinod-menon">阅读原文</a> · Master Focus, Learning and Creativity | Dr. Vinod Menon</p>]]></description>
+    <content:encoded><![CDATA[<p>斯坦福大学精神病学与行为科学教授、博士维诺德·梅农是注意力、学习和创造力相关大脑网络方面的专家。我们讨论注意力难以集中的根源，以及基于科学的应对分心的方法。我们还讨论自闭症、冥想、尼古丁和咖啡因等兴奋剂，以及一些鲜为人知但切实可行的工具，用来改善专注力、学习、创造力和情绪。</p>
+<p>请在hubermanlab.com阅读本期节目说明。</p>
+<p>感谢我们的赞助商</p>
+<p>AG1：<a href="https://drinkag1.com/huberman">https://drinkag1.com/huberman</a></p>
+<p>Eight Sleep：<a href="https://eightsleep.com/huberman">https://eightsleep.com/huberman</a></p>
+<p>Function：<a href="https://functionhealth.com/huberman">https://functionhealth.com/huberman</a></p>
+<p>Joovv：<a href="https://joovv.com/huberman">https://joovv.com/huberman</a></p>
+<p>Rorra：<a href="https://rorra.com/huberman">https://rorra.com/huberman</a></p>
+<p>时间戳</p>
+<p>(00:00:00) 维诺德·梅农</p>
+<p>(00:02:43) 注意力、个人相关性、突显网络</p>
+<p>(00:07:51) 分心、默认模式网络（DMN）</p>
+<p>(00:13:00) 赞助商：Rorra 和 Joovv</p>
+<p>(00:15:30) 外部与内部干扰、创造力</p>
+<p>(00:19:55) DMN；走神、抑郁性反刍、反思</p>
+<p>(00:24:35) 社交媒体算法与参与度；新颖性、惊喜</p>
+<p>(00:31:00) 注意力疏忽、ADHD、DMN</p>
+<p>(00:33:39) 冥想、外部与内部专注；瑜伽</p>
+<p>(00:38:09) 赞助商：AG1</p>
+<p>(00:39:15) 心流状态、呼吸、运动表现</p>
+<p>(00:42:24) 反应状态与反思状态；深度思考</p>
+<p>(00:48:37) 发短信、言语预期、DMN</p>
+<p>（00:52:54）自闭症、社会认知；魅力</p>
+<p>（01:00:47）自闭症、可塑性、技能发展；权衡取舍、专才</p>
+<p>（01:06:52）赞助商：Function</p>
+<p>（01:07:55）AI导师、批判性思维</p>
+<p>（01:10:03）技能发展、数学、学习障碍、数学焦虑、阅读障碍</p>
+<p>（01:19:11）咖啡因、尼古丁、兴奋剂与专注力；安慰剂效应</p>
+<p>（01:26:50）注意力可以训练吗？多动症，个人兴趣</p>
+<p>（01:30:38）赞助商：Eight Sleep</p>
+<p>（01:32:07）个性化学习，有意识地使用科技</p>
+<p>（01:41:48）关闭注意力与脱离参与，睡眠，工具：瑜伽睡眠法</p>
+<p>（01:53:35）智力、创造性过程与默认模式网络</p>
+<p>（02:03:26）职业历程、数学与人体生物学；人工大脑</p>
+<p>（02:12:21）零成本支持、YouTube、Spotify 与 Apple 关注、评价与反馈、赞助商、社交媒体、神经网络通讯</p>
+<p>免责声明与披露
+
+了解你的广告选择，请访问 megaphone.fm/adchoices</p>
+<hr><p><a href="https://www.hubermanlab.com/episode/master-focus-learning-and-creativity-vinod-menon">阅读原文</a> · Master Focus, Learning and Creativity | Dr. Vinod Menon</p>]]></content:encoded>
+    <dc:creator>Scicomm Media</dc:creator>
+    <enclosure url="https://traffic.megaphone.fm/SCIM2502212506.mp3" type="audio/mpeg" length="0"/>
+  </item>
+  <item>
+    <title>要点：如何练出体能与耐力｜安迪·加尔平博士</title>
+    <link>https://www.hubermanlab.com/episode/essentials-how-to-build-physical-fitness-and-endurance-andy-galpin</link>
+    <guid isPermaLink="false">4f31ebd031a61fb479c8</guid>
+    <pubDate>Thu, 03 Dec 2026 17:00:00 +0800</pubDate>
+    <description><![CDATA[<p>在本期Huberman Lab Essentials节目中，我的嘉宾是Andy Galpin博士，他是帕克大学人类表现中心的执行主任，也是运动生理学和优化运动表现领域的专家。我们讨论耐力训练的科学原理，以及改善心血管健康和代谢灵活性的实用策略。我们讲解如何选择运动项目，并纳入“运动零食”、高强度间歇训练和长时间稳态训练，以建立耐力、提升身体表现并支持长期健康。</p>
+<p>请在hubermanlab.com阅读本期节目说明。</p>
+<p>感谢我们的赞助商</p>
+<p>AG1：<a href="https://drinkag1.com/huberman">https://drinkag1.com/huberman</a></p>
+<p>LMNT：<a href="https://drinklmnt.com/huberman">https://drinklmnt.com/huberman</a></p>
+<p>Mateina：<a href="https://drinkmateina.com/huberman">https://drinkmateina.com/huberman</a></p>
+<p>时间戳</p>
+<p>(00:00:00) Andy Galpin</p>
+<p>(00:00:20) 耐力；工具：运动零食</p>
+<p>(00:03:19) 运动选择、强度</p>
+<p>(00:05:02) 赞助商：LMNT</p>
+<p>(00:06:34) 冲刺、组数、HIIT、最大心率、持续时间、休息、每周方案</p>
+<p>（00:11:21）工具：“Sugarcane”耐力方案</p>
+<p>（00:15:15）赞助商：AG1</p>
+<p>（00:16:26）工具：最大有氧输出、训练与运动选择</p>
+<p>（00:18:29）工具：长时间耐力、训练、循环训练；疲劳与呼吸训练</p>
+<p>（00:23:33）长时间耐力、时长、时机</p>
+<p>（00:27:18）赞助商：Mateina</p>
+<p>（00:28:28）每周组合训练、代谢灵活性与长寿</p>
+<p>（00:31:27）工具：混合耐力训练，半程马拉松示例</p>
+<p>（00:36:55）致谢</p>
+<p>免责声明与披露
+
+了解你的广告选择，请访问 megaphone.fm/adchoices</p>
+<hr><p><a href="https://www.hubermanlab.com/episode/essentials-how-to-build-physical-fitness-and-endurance-andy-galpin">阅读原文</a> · Essentials: How to Build Physical Fitness &amp; Endurance | Dr. Andy Galpin</p>]]></description>
+    <content:encoded><![CDATA[<p>在本期Huberman Lab Essentials节目中，我的嘉宾是Andy Galpin博士，他是帕克大学人类表现中心的执行主任，也是运动生理学和优化运动表现领域的专家。我们讨论耐力训练的科学原理，以及改善心血管健康和代谢灵活性的实用策略。我们讲解如何选择运动项目，并纳入“运动零食”、高强度间歇训练和长时间稳态训练，以建立耐力、提升身体表现并支持长期健康。</p>
+<p>请在hubermanlab.com阅读本期节目说明。</p>
+<p>感谢我们的赞助商</p>
+<p>AG1：<a href="https://drinkag1.com/huberman">https://drinkag1.com/huberman</a></p>
+<p>LMNT：<a href="https://drinklmnt.com/huberman">https://drinklmnt.com/huberman</a></p>
+<p>Mateina：<a href="https://drinkmateina.com/huberman">https://drinkmateina.com/huberman</a></p>
+<p>时间戳</p>
+<p>(00:00:00) Andy Galpin</p>
+<p>(00:00:20) 耐力；工具：运动零食</p>
+<p>(00:03:19) 运动选择、强度</p>
+<p>(00:05:02) 赞助商：LMNT</p>
+<p>(00:06:34) 冲刺、组数、HIIT、最大心率、持续时间、休息、每周方案</p>
+<p>（00:11:21）工具：“Sugarcane”耐力方案</p>
+<p>（00:15:15）赞助商：AG1</p>
+<p>（00:16:26）工具：最大有氧输出、训练与运动选择</p>
+<p>（00:18:29）工具：长时间耐力、训练、循环训练；疲劳与呼吸训练</p>
+<p>（00:23:33）长时间耐力、时长、时机</p>
+<p>（00:27:18）赞助商：Mateina</p>
+<p>（00:28:28）每周组合训练、代谢灵活性与长寿</p>
+<p>（00:31:27）工具：混合耐力训练，半程马拉松示例</p>
+<p>（00:36:55）致谢</p>
+<p>免责声明与披露
+
+了解你的广告选择，请访问 megaphone.fm/adchoices</p>
+<hr><p><a href="https://www.hubermanlab.com/episode/essentials-how-to-build-physical-fitness-and-endurance-andy-galpin">阅读原文</a> · Essentials: How to Build Physical Fitness &amp; Endurance | Dr. Andy Galpin</p>]]></content:encoded>
+    <dc:creator>Scicomm Media</dc:creator>
+    <enclosure url="https://traffic.megaphone.fm/SCIM4573943508.mp3" type="audio/mpeg" length="0"/>
+  </item>
+</channel>
+</rss>
